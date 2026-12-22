@@ -17,62 +17,57 @@
     overflow-x: auto;
   }
 
-  /* ESTRUCTURA RACK 19" FOTOREALISTA */
+  /* ESTRUCTURA RACK 19" ALUMINIO NEGRO MATE */
   .rack-unit {
     width: 1140px;
     min-width: 1140px;
     height: 520px;
     margin: auto;
     display: flex;
-    background: #111216;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.22);
-    border-bottom: 1.5px solid #050507;
-    border-left: 1px solid #1C1E24;
-    border-right: 1px solid #1C1E24;
+    background: #101114;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1.5px solid #040406;
+    border-left: 1px solid #18191E;
+    border-right: 1px solid #18191E;
     box-shadow: 0 40px 100px rgba(0, 0, 0, 1);
     position: relative;
   }
 
-  /* TEXTURA DE METAL ANODIZADO GRANULADO */
-  .metal-grain {
+  /* MICRO-TEXTURA ORGÁNICA SIN PUNTITOS */
+  .anodized-finish {
     position: absolute;
     inset: 0;
-    opacity: 0.045;
+    opacity: 0.025;
     pointer-events: none;
-    background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px), radial-gradient(#000000 0.75px, #16171c 0.75px);
-    background-size: 4px 4px;
-    background-position: 0 0, 2px 2px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     z-index: 2;
   }
 
   /* OREJAS LATERALES */
   .rack-ear {
-    width: 36px;
+    width: 38px;
     height: 100%;
-    background: linear-gradient(180deg, #191B20 0%, #111216 45%, #0D0E11 100%);
+    background: linear-gradient(180deg, #16171B 0%, #101114 55%, #0C0D10 100%);
     position: relative;
     flex-shrink: 0;
   }
   .rack-ear.left {
-    border-right: 2px solid #060608;
-    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.08);
+    border-right: 1.5px solid #050507;
+    box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.75);
   }
   .rack-ear.right {
-    border-left: 2px solid #060608;
-    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    border-left: 1.5px solid #050507;
+    box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.75);
   }
 
-  /* TORNILLOS PHILLIPS CON ARO METÁLICO BISELADO */
+  /* TORNILLOS PHILLIPS NEGROS CON REFLEJO SUPERIOR */
   .screw {
-    width: 15px;
-    height: 15px;
     border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #7C8190 0%, #2B2E37 52%, #0C0D10 100%);
-    border: 1px solid #525663;
+    background: radial-gradient(circle at 50% 18%, #555966 0%, #18191E 45%, #0A0B0D 100%);
+    border: 1px solid #060608;
     box-shadow:
-      0 0 0 2px #060608,
-      0 2px 4px rgba(0, 0, 0, 0.9),
-      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 1px 1px rgba(255, 255, 255, 0.25);
     position: absolute;
     display: flex;
     align-items: center;
@@ -82,24 +77,29 @@
   .screw::before, .screw::after {
     content: '';
     position: absolute;
-    background: #070709;
-    box-shadow: 0 0 1px rgba(255, 255, 255, 0.15);
+    background: #060608;
   }
-  .screw::before { width: 8px; height: 2px; }
-  .screw::after { width: 2px; height: 8px; }
 
-  /* Posición tornillos orejas (4) */
-  .ear-top { top: 13px; left: 10px; }
-  .ear-bot { bottom: 13px; left: 10px; }
+  /* Tornillos grandes en orejas (13px) */
+  .screw.ear { width: 13px; height: 13px; }
+  .screw.ear::before { width: 7px; height: 1.5px; }
+  .screw.ear::after { width: 1.5px; height: 7px; }
+  .ear-top { top: 14px; left: 12px; }
+  .ear-bot { bottom: 14px; left: 12px; }
+
+  /* Tornillos pequeños internos (11px) */
+  .screw.inner { width: 11px; height: 11px; }
+  .screw.inner::before { width: 6px; height: 1.5px; }
+  .screw.inner::after { width: 1.5px; height: 6px; }
 
   /* CUERPO CENTRAL METÁLICO */
   .rack-center {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(180deg, #1D1F25 0%, #14151A 40%, #101115 100%);
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(180deg, #191A1F 0%, #121317 50%, #0F1013 100%);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
     position: relative;
   }
 
@@ -107,77 +107,76 @@
   .top-plate {
     height: 118px;
     width: 100%;
-    background: linear-gradient(180deg, #21232A 0%, #17181E 65%, #131419 100%);
-    border-bottom: 2px solid #060709;
+    background: linear-gradient(180deg, #1C1D22 0%, #15161B 70%, #121317 100%);
+    border-bottom: 1.5px solid #060608;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 1px 0 rgba(255, 255, 255, 0.14);
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 1px 0 rgba(255, 255, 255, 0.10);
     position: relative;
   }
 
-  /* Tornillos internos franja superior (4) */
-  .tp-tl { top: 13px; left: 12px; }
-  .tp-tr { top: 13px; right: 12px; }
-  .tp-bl { bottom: 11px; left: 12px; }
-  .tp-br { bottom: 11px; right: 12px; }
+  .tp-tl { top: 14px; left: 14px; }
+  .tp-tr { top: 14px; right: 14px; }
+  .tp-bl { bottom: 12px; left: 14px; }
+  .tp-br { bottom: 12px; right: 14px; }
 
   /* PLACA INFERIOR CON BAHÍA HUNDIDA */
   .bottom-plate {
     flex: 1;
     padding: 13px 16px 34px 16px;
-    background: linear-gradient(180deg, #16171D 0%, #111216 100%);
+    background: linear-gradient(180deg, #141519 0%, #101114 100%);
     position: relative;
     display: flex;
   }
 
-  /* Tornillos inferiores placa frontal (2) */
-  .bp-bl { bottom: 11px; left: 12px; }
-  .bp-br { bottom: 11px; right: 12px; }
+  .bp-bl { bottom: 12px; left: 14px; }
+  .bp-br { bottom: 12px; right: 14px; }
 
-  /* DOBLE BISEL 3D DEL MARCO HUNDIDO */
+  /* DOBLE BISEL 3D CON ESQUINAS REDONDEADAS */
   .recess-outer {
     flex: 1;
-    border-top: 2px solid #07080A;
-    border-left: 2px solid #08090B;
-    border-right: 2px solid #08090B;
-    border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
-    border-radius: 3px;
-    background: #0D0E11;
+    border-top: 2px solid #060709;
+    border-left: 2px solid #07080A;
+    border-right: 2px solid #07080A;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    background: #0C0D10;
     padding: 5px;
     display: flex;
-    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.9);
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.92);
   }
 
   .recess-inner {
     flex: 1;
-    border-top: 2px solid #050507;
-    border-left: 1.5px solid #07080A;
-    border-right: 1.5px solid #07080A;
-    border-bottom: 1.5px solid rgba(255, 255, 255, 0.14);
-    background: radial-gradient(ellipse at 50% 35%, #17191F 0%, #0E0F13 65%, #0A0B0E 100%);
-    box-shadow: inset 0 10px 28px rgba(0, 0, 0, 0.95);
+    border-top: 1.5px solid #050507;
+    border-left: 1.5px solid #060709;
+    border-right: 1.5px solid #060709;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 4px;
+    background: radial-gradient(ellipse at 50% 35%, #14151A 0%, #0D0E11 65%, #0A0B0D 100%);
+    box-shadow: inset 0 10px 26px rgba(0, 0, 0, 0.95);
   }
 </style>
 </head>
 <body>
 
 <div class="rack-unit">
-  <div class="metal-grain"></div>
+  <div class="anodized-finish"></div>
 
   <!-- OREJA IZQUIERDA -->
   <div class="rack-ear left">
-    <div class="screw ear-top"></div>
-    <div class="screw ear-bot"></div>
+    <div class="screw ear ear-top"></div>
+    <div class="screw ear ear-bot"></div>
   </div>
 
   <!-- CUERPO CENTRAL -->
   <div class="rack-center">
     <!-- FRANJA SUPERIOR -->
     <div class="top-plate">
-      <div class="screw tp-tl"></div>
-      <div class="screw tp-tr"></div>
-      <div class="screw tp-bl"></div>
-      <div class="screw tp-br"></div>
+      <div class="screw inner tp-tl"></div>
+      <div class="screw inner tp-tr"></div>
+      <div class="screw inner tp-bl"></div>
+      <div class="screw inner tp-br"></div>
     </div>
 
     <!-- PLACA INFERIOR CON DOBLE BISEL 3D -->
@@ -185,15 +184,15 @@
       <div class="recess-outer">
         <div class="recess-inner"></div>
       </div>
-      <div class="screw bp-bl"></div>
-      <div class="screw bp-br"></div>
+      <div class="screw inner bp-bl"></div>
+      <div class="screw inner bp-br"></div>
     </div>
   </div>
 
   <!-- OREJA DERECHA -->
   <div class="rack-ear right">
-    <div class="screw ear-top"></div>
-    <div class="screw ear-bot"></div>
+    <div class="screw ear ear-top"></div>
+    <div class="screw ear ear-bot"></div>
   </div>
 </div>
 
