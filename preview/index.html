@@ -544,6 +544,112 @@
     background: #34EE77;
     box-shadow: 0 0 5px #2EE66B;
   }
+
+  /* SELECTOR CENTRAL SUPERIOR (MINI | NORMAL) */
+  .top-size-dock {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    background: #0A0B0E;
+    border: 1px solid #2A2C35;
+    border-radius: 6px;
+    padding: 3px;
+    gap: 3px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.06);
+    z-index: 6;
+  }
+
+  .size-btn {
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    border: 1px solid #2E303B;
+    color: #9CA3AF;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    padding: 6px 26px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .size-btn:hover { color: #FFFFFF; }
+
+  .size-btn.active {
+    background: linear-gradient(180deg, #3A205C 0%, #1F1133 100%);
+    border: 1px solid #C86BFF;
+    color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(184, 77, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* BOTONERA DERECHA (MONO, SIDES, DIM + VST3) */
+  .top-right-dock {
+    position: absolute;
+    top: 20px;
+    right: 42px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 6;
+  }
+
+  .led-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    border: 1px solid #323440;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #E5E7EB;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .led-pill.is-off { color: #6B7280; }
+
+  .led-orb {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+  }
+  .orb-red { background: #FF3B30; box-shadow: 0 0 8px #FF3B30; }
+  .orb-purp { background: #C061FF; box-shadow: 0 0 8px #C061FF; }
+  .led-pill.is-off .led-orb { opacity: 0.25; box-shadow: none; }
+
+  .vst3-logo {
+    border: 1px solid #525563;
+    border-radius: 4px;
+    overflow: hidden;
+    width: 36px;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    background: #1B1D24;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+  }
+  .vst3-top { display: block; font-size: 8px; color: #E5E7EB; padding: 2.5px 0; letter-spacing: 0.5px; }
+  .vst3-bot { display: block; font-size: 10px; background: #2EE66B; color: #050507; padding: 1.5px 0; }
+
+  /* TEXTO INFERIOR DEL RACK */
+  .rack-bottom-credits {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #6B7280;
+    pointer-events: none;
+  }
+
 </style>
 </head>
 <body>
@@ -569,6 +675,18 @@
       <div class="screw inner tp-tr"></div>
       <div class="screw inner tp-bl"></div>
       <div class="screw inner tp-br"></div>
+
+      <div class="top-size-dock">
+        <button class="size-btn" id="btnModeMini">MINI</button>
+        <button class="size-btn active" id="btnModeNorm">NORMAL</button>
+      </div>
+
+      <div class="top-right-dock">
+        <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-red"></span>MONO</button>
+        <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-purp"></span>SIDES</button>
+        <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-red"></span>DIM</button>
+        <div class="vst3-logo"><span class="vst3-top">VST</span><span class="vst3-bot">3</span></div>
+      </div>
     </div>
 
     <!-- PLACA INFERIOR CON DOBLE BISEL 3D -->
@@ -666,6 +784,8 @@
       </div>
       <div class="screw inner bp-bl"></div>
       <div class="screw inner bp-br"></div>
+
+      <div class="rack-bottom-credits">KINGMUSIC © 2026 &nbsp;|&nbsp; LATIN METERS v2.0 &nbsp;|&nbsp; VST3 &nbsp;|&nbsp; 64-BIT</div>
     </div>
   </div>
 
@@ -924,5 +1044,23 @@
   animTonal();
 })();
 </script>
+
+<script>
+(function() {
+  var bMini = document.getElementById('btnModeMini');
+  var bNorm = document.getElementById('btnModeNorm');
+  if (bMini && bNorm) {
+    bMini.onclick = function() {
+      bMini.classList.add('active');
+      bNorm.classList.remove('active');
+    };
+    bNorm.onclick = function() {
+      bNorm.classList.add('active');
+      bMini.classList.remove('active');
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
