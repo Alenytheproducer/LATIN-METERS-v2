@@ -383,6 +383,76 @@
     color: #34EE77;
     text-shadow: 0 0 8px rgba(46, 230, 107, 0.45);
   }
+
+  .vec-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 12px 9px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vec-canvas-wrap {
+    height: 215px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .vec-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .phase-section {
+    margin-top: auto;
+    padding: 0 4px;
+  }
+
+  .phase-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #9CA3AF;
+    margin-bottom: 4px;
+  }
+
+  .phase-rail {
+    height: 9px;
+    background: #0D0E12;
+    border: 1px solid #2C2E3A;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .phase-rail::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    z-index: 2;
+  }
+
+  .phase-glow-bar {
+    position: absolute;
+    left: 50%;
+    top: 1px;
+    bottom: 1px;
+    width: 36%;
+    background: linear-gradient(90deg, #2EE66B 0%, #86EFAC 100%);
+    box-shadow: 0 0 10px rgba(46, 230, 107, 0.75);
+    border-radius: 1px;
+  }
 </style>
 </head>
 <body>
@@ -449,7 +519,23 @@
               </div>
             </div>
 
-            <div></div>
+                        <div class="vec-panel">
+              <div class="spec-title">STEREO VECTORSCOPE</div>
+              <div class="vec-canvas-wrap">
+                <canvas id="vectorscopeCanvas"></canvas>
+              </div>
+              <div class="phase-section">
+                <div class="phase-labels">
+                  <span>-1</span>
+                  <span>0</span>
+                  <span>+1</span>
+                </div>
+                <div class="phase-rail">
+                  <div class="phase-glow-bar" id="phaseBarFill"></div>
+                </div>
+                <div class="spec-footer">PHASE</div>
+              </div>
+            </div>
             <div></div>
           </div>
         </div>
@@ -590,6 +676,106 @@
     requestAnimationFrame(animLoud);
   }
   animLoud();
+})();
+</script>
+
+<script>
+(function() {
+  var canvas = document.getElementById('vectorscopeCanvas');
+  if (!canvas) return;
+  var sc = window.devicePixelRatio || 1;
+  canvas.width = 245 * sc;
+  canvas.height = 215 * sc;
+  var ctx = canvas.getContext('2d');
+  var vt = 0;
+
+  function drawVector() {
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    var cx = w / 2;
+    var cy = h / 2;
+    var r = Math.min(w, h) * 0.39;
+
+    // Círculos concéntricos interiores tenues
+    var innerRings = new Array(0.35, 0.68);
+    for (var i = 0; i < innerRings.length; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * innerRings[i], 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(184, 77, 255, 0.14)';
+      ctx.lineWidth = 1 * sc;
+      ctx.stroke();
+    }
+
+    // Cruz y diagonales internas
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1 * sc;
+    ctx.beginPath();
+    ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+    ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+    var d = r * 0.707;
+    ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d);
+    ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d);
+    ctx.stroke();
+
+    // Aro exterior púrpura neón brillante
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#B84DFF';
+    ctx.lineWidth = 1.8 * sc;
+    ctx.shadowColor = '#B84DFF';
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Letras M, S, L, R
+    ctx.font = '700 ' + (10 * sc) + 'px sans-serif';
+    ctx.fillStyle = '#9CA3AF';
+    ctx.textAlign = 'center';
+    ctx.fillText('M', cx, cy - r - 6 * sc);
+    ctx.fillText('S', cx, cy + r + 13 * sc);
+    ctx.fillText('L', cx - r - 11 * sc, cy + 3 * sc);
+    ctx.fillText('R', cx + r + 11 * sc, cy + 3 * sc);
+
+    // Múltiples trazos de Lissajous (Cian y Verde Neón)
+    var traces = new Array(
+      { color: 'rgba(45, 212, 191, 0.35)', width: 1.2, phase: 0.7, spread: 0.32 },
+      { color: 'rgba(52, 238, 119, 0.45)', width: 1.4, phase: 0.35, spread: 0.26 },
+      { color: '#34EE77', width: 2.0, phase: 0.0, spread: 0.22 }
+    );
+
+    for (var l = 0; l < traces.length; l++) {
+      var tr = traces[l];
+      ctx.beginPath();
+      for (var p = 0; p <= 200; p++) {
+        var a = (p / 200) * Math.PI * 2;
+        var u = Math.sin(a * 2 + vt * 1.8 + tr.phase) * (0.84 + 0.08 * Math.cos(vt * 2.3))
+              + Math.sin(a * 3 - vt * 1.4) * 0.08;
+        var v = Math.cos(a * 2 + vt * 1.5 - tr.phase) * (tr.spread + 0.06 * Math.sin(vt * 1.9));
+        var rx = (u - v) * 0.707 * r * 0.88;
+        var ry = -(u + v) * 0.707 * r * 0.88;
+        p === 0 ? ctx.moveTo(cx + rx, cy + ry) : ctx.lineTo(cx + rx, cy + ry);
+      }
+      ctx.strokeStyle = tr.color;
+      ctx.lineWidth = tr.width * sc;
+      if (l === 2) {
+        ctx.shadowColor = '#2EE66B';
+        ctx.shadowBlur = 9;
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    var pBar = document.getElementById('phaseBarFill');
+    if (pBar) {
+      pBar.style.width = (35 + Math.sin(vt * 1.5) * 4) + '%';
+    }
+
+    vt += 0.02;
+    requestAnimationFrame(drawVector);
+  }
+  drawVector();
 })();
 </script>
 </body>
