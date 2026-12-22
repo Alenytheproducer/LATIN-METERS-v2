@@ -5,29 +5,113 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LATIN METERS v2.0 — KINGMUSIC</title>
 <style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#151a22;--line:#303a48;--cyan:#35d9e8;--green:#9be36d;--muted:#8c98a8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2632,#090b10 65%);font:14px system-ui,Arial;color:#eef4f8;padding:24px}
-.wrap{max-width:1100px;margin:auto}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand h1{font-size:clamp(22px,4vw,34px);letter-spacing:3px;margin:0}.brand small{color:var(--cyan);letter-spacing:3px}
-.rack{background:linear-gradient(145deg,#202833,#10151c);border:1px solid #465362;border-radius:14px;padding:18px;box-shadow:0 22px 60px #0009,inset 0 1px #ffffff18}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}.modes{display:flex;gap:8px}button{background:#242e3a;color:#dce7ef;border:1px solid #465464;border-radius:7px;padding:9px 15px;font-weight:700;cursor:pointer}button.active{background:var(--cyan);color:#071116;border-color:var(--cyan)}.status{color:var(--green);font-size:11px;letter-spacing:2px}
-.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:14px}.module{background:linear-gradient(180deg,#111820,#0b1016);border:1px solid var(--line);border-radius:9px;padding:14px;min-width:0}.module h2{font-size:12px;letter-spacing:2px;color:#b8c7d5;margin:0 0 12px}.screen{height:155px;background:linear-gradient(#0b171c,#071014);border:1px solid #263c42;border-radius:5px;position:relative;overflow:hidden}.screen canvas{width:100%;height:100%}.readout{font:700 28px ui-monospace,monospace;color:var(--green);text-align:center;padding:16px 0}.unit{font-size:11px;color:var(--muted);letter-spacing:2px}.meter{height:10px;background:#202a33;border-radius:8px;overflow:hidden;margin:9px 0}.meter span{display:block;height:100%;background:linear-gradient(90deg,#5ad86d,#d9e45a,#e58b42);width:72%}.mini .grid{grid-template-columns:1fr 1fr}.mini .module{padding:10px}.mini .screen{height:115px}.mini .readout{font-size:22px}.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:15px}
-@media(max-width:650px){body{padding:12px}.grid,.mini .grid{grid-template-columns:1fr}.screen{height:135px}.brand{align-items:flex-start;flex-direction:column}}
+:root{--bg:#121216;--panel:#0B0B0E;--metal:#25252D;--purple:#B84DFF;--green:#2EE66B;--cyan:#00E5FF;--red:#FF3B30;--yellow:#FACC15;--orange:#FB923C;--muted:#85818e}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#09090c;color:#f7f4fa;font-family:Inter,Montserrat,Arial,sans-serif}
+body{overflow-x:auto;padding:22px 12px 30px;background:radial-gradient(ellipse at 50% 0,#21152b 0,#101014 42%,#08080a 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+.rack{width:1120px;min-height:520px;margin:0 auto;position:relative;padding:20px 22px 15px;background:linear-gradient(145deg,#18181d,#111115 48%,#19191f);border:2px solid var(--metal);border-radius:12px;box-shadow:0 18px 55px #000b,inset 0 1px 0 #ffffff12,inset 0 -3px 8px #000}
+.screw{position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8a8b0,#4b4b55 42%,#17171b 76%);border:1px solid #55545d;box-shadow:0 1px 3px #000}
+.screw:after{content:"";position:absolute;width:7px;height:1px;background:#292930;left:2px;top:5px;transform:rotate(-35deg)}
+.tl{top:8px;left:8px}.tr{top:8px;right:8px}.bl{bottom:8px;left:8px}.br{bottom:8px;right:8px}
+.header{display:grid;grid-template-columns:255px 1fr 315px;gap:18px;align-items:center;padding:3px 7px 16px;border-bottom:1px solid #34303b}
+.brand h1{margin:0;font-size:29px;letter-spacing:2px;line-height:1;font-weight:900;text-shadow:0 0 8px #b84dff88,0 0 18px #b84dff55}
+.king{display:inline-block;margin-top:8px;padding:4px 11px;background:var(--green);color:#07140b;font-size:10px;font-weight:900;letter-spacing:2.5px;box-shadow:0 0 12px #2ee66b55}
+.selectors{display:flex;flex-direction:column;gap:8px;align-items:center}
+.button-row{display:flex;gap:7px}
+.hw{background:linear-gradient(#25242b,#111115);border:1px solid #48414f;border-radius:4px;padding:7px 13px;font-size:10px;font-weight:800;letter-spacing:1.3px;color:#aaa4b2;box-shadow:inset 0 1px #ffffff12,0 2px 3px #000}
+.hw.active{color:#fff;border-color:var(--purple);box-shadow:0 0 9px #b84dff55,inset 0 0 8px #b84dff20}
+.right-head{display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.switches{display:flex;gap:8px;align-items:center}
+.switch{display:flex;align-items:center;gap:5px;padding:6px 9px;background:#101014;border:1px solid #39343e;border-radius:5px;font-size:9px;letter-spacing:1px;font-weight:800}
+.led{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 8px currentColor}.sides .led{background:var(--purple)}.switch.on{border-color:#71617d}
+.vst{font-size:10px;font-weight:900;letter-spacing:1.5px;padding:6px 8px;border:1px solid #55505c;border-radius:3px;color:#d6d1da}
+.status{border:1px solid var(--green);color:var(--green);font-size:9px;font-weight:800;letter-spacing:1.15px;padding:7px 10px;width:100%;text-align:center;box-shadow:0 0 9px #2ee66b20}
+.modules{display:grid;grid-template-columns:1.4fr 1fr 1.1fr .9fr;gap:10px;margin-top:13px}
+.module{height:390px;min-width:0;background:var(--panel);border:1px solid #4A2B6B;border-radius:5px;padding:12px 10px;box-shadow:inset 0 0 18px #b84dff08,0 3px 9px #0008}
+.module h2{font-size:10px;letter-spacing:1.35px;margin:0 0 12px;color:#e9e1ef;font-weight:900}
+.spectrum-wrap{height:275px;position:relative}
+#spectrum{width:100%;height:100%;display:block}
+.legend{display:flex;justify-content:space-around;color:#aaa2b1;font-size:9px;letter-spacing:1px;margin-top:8px}.legend span:first-child{color:var(--green)}.legend span:nth-child(2){color:var(--purple)}.legend span:last-child{color:#fff}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.smallbtn{background:#17151b;border:1px solid #4b3c57;color:#d8cde0;border-radius:3px;padding:6px 8px;font-size:9px;font-weight:800;letter-spacing:1px}
+.loud-grid{display:grid;grid-template-columns:25px 1fr 25px;gap:8px;height:286px;align-items:center}
+.ledmeter{height:260px;display:flex;flex-direction:column-reverse;gap:3px;justify-content:flex-start}
+.segment{height:7px;border-radius:1px;background:#24242a;border:1px solid #333039}
+.segment.lit.g{background:var(--green);box-shadow:0 0 6px #2ee66b88}.segment.lit.y{background:var(--yellow);box-shadow:0 0 6px #facc1588}.segment.lit.r{background:var(--red);box-shadow:0 0 6px #ff3b3088}
+.readings{text-align:center}.big-num{font-size:37px;font-weight:800;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;text-shadow:0 0 10px #ffffff18}.unit{font-size:12px;color:var(--purple);font-weight:900;letter-spacing:2px}
+.metric{margin-top:18px;font-size:9px;letter-spacing:1px;color:#aaa2b1;font-weight:800}.metric b{display:block;font-size:17px;margin-top:5px;font-variant-numeric:tabular-nums}.peak b{color:var(--red)}.plr b{color:var(--green)}
+.scope-area{height:270px;display:flex;justify-content:center;align-items:center;position:relative}
+#scope{width:235px;height:235px;max-width:100%;display:block}
+.phase{margin-top:2px}.phase-label{font-size:9px;letter-spacing:1.5px;color:#aaa2b1;display:flex;justify-content:space-between;margin-bottom:6px}.phase-track{height:9px;border:1px solid #51435d;background:#1a1720;border-radius:8px;position:relative;overflow:hidden}.phase-track:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#aaa}.phase-fill{position:absolute;left:50%;width:35%;top:1px;bottom:1px;background:linear-gradient(90deg,#177d43,var(--green));box-shadow:0 0 8px #2ee66b}
+.neutral{text-align:center;color:var(--green);font-size:10px;font-weight:900;letter-spacing:1.5px;margin:4px 0 26px;text-shadow:0 0 8px #2ee66b55}
+.faders{display:flex;justify-content:space-around;height:265px;align-items:stretch}
+.fader{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:42px}
+.rail{height:205px;width:3px;background:linear-gradient(#b84dff55,var(--purple),#4a2b6b);position:relative;border-radius:4px;box-shadow:0 0 5px #b84dff44}
+.knob{position:absolute;left:50%;transform:translate(-50%,-50%);width:13px;height:13px;background:var(--green);border:1px solid #a4ffc0;box-shadow:0 0 9px #2ee66b,0 0 15px #2ee66b66;border-radius:2px}
+.fader label{font-size:8px;letter-spacing:.6px;color:#bcb4c4;font-weight:800;white-space:nowrap}
+.footer{border-top:1px solid #302b35;margin-top:12px;padding-top:10px;text-align:center;color:#8f8796;font-size:9px;letter-spacing:1.8px;font-weight:700}
+.mini-view{display:none;height:135px;align-items:center;gap:14px;padding:10px 13px}
+.rack.mini{height:135px;min-height:135px;padding:8px 18px}.rack.mini .header,.rack.mini .modules,.rack.mini .footer{display:none}.rack.mini .mini-view{display:flex}
+.mini-brand{width:170px;flex:none}.mini-brand strong{display:block;font-size:18px;letter-spacing:1.3px;text-shadow:0 0 8px #b84dff88}.mini-brand .king{margin-top:4px;padding:2px 7px;font-size:8px}
+.mini-toggle{display:flex;gap:5px;margin-top:7px}.mini-toggle button{padding:4px 7px;font-size:8px}
+.wavebox{width:255px;height:83px;flex:none;border:1px solid #4A2B6B;background:#08080b;border-radius:4px}.wavebox canvas{width:100%;height:100%}
+.mini-loud{width:175px;text-align:center;flex:none}.mini-loud .big-num{font-size:28px}.mini-stats{display:flex;justify-content:center;gap:12px;margin-top:6px;font-size:9px}.mini-stats b{display:block;font-size:12px;margin-top:3px}.mini-stats .red{color:var(--red)}.mini-stats .green{color:var(--green)}
+.mini-stereo{width:190px;display:flex;align-items:center;gap:8px;flex:none}.mini-stereo canvas{width:72px;height:72px}.mini-bars{flex:1}.lr{font-size:8px;color:#aaa;margin:4px 0}.lr i{display:block;height:5px;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));margin-top:3px;width:88%;box-shadow:0 0 5px #2ee66b55}.mini-phase{font-size:8px;color:var(--green);margin-top:5px}
+.mini-right{margin-left:auto;display:flex;flex-direction:column;gap:5px;align-items:stretch;width:110px}.mini-right .switch{padding:4px 6px}.mini-right .vst{text-align:center}.mini-ok{border:1px solid var(--green);color:var(--green);font-size:9px;text-align:center;padding:5px;font-weight:900;letter-spacing:1px}
+@media(max-width:700px){body{padding:10px 0}.rack{margin-left:8px;margin-right:8px}}
 </style>
 </head>
-<body><main class="wrap" id="app">
-<header class="brand"><div><h1>LATIN METERS <span style="color:var(--cyan)">v2.0</span></h1><small>KINGMUSIC • AUDIO ANALYSIS SUITE</small></div><div class="status">● SYSTEM READY</div></header>
-<section class="rack"><div class="top"><strong>MASTER ANALYZER RACK</strong><div class="modes"><button id="normal" class="active">NORMAL</button><button id="mini">MINI</button></div></div>
-<div class="grid">
-<section class="module"><h2>SPECTRUM ANALYZER</h2><div class="screen"><canvas id="spectrum"></canvas></div><div class="unit">20 Hz — 20 kHz · FREQUENCY</div></section>
-<section class="module"><h2>LOUDNESS METER</h2><div class="readout">-14.2 <span class="unit">LUFS</span></div><div class="meter"><span></span></div><div class="unit">INTEGRATED LOUDNESS</div><div class="readout" style="font-size:20px;color:var(--cyan)">-1.0 <span class="unit">dBTP</span></div></section>
-<section class="module"><h2>STEREO VECTORSCOPE</h2><div class="screen"><canvas id="vector"></canvas></div><div class="unit">STEREO IMAGE · L / R</div></section>
-<section class="module"><h2>TONAL BALANCE</h2><div class="readout" style="font-size:20px;color:var(--cyan)">BALANCED</div><div class="unit">LOW</div><div class="meter"><span style="width:58%"></span></div><div class="unit">MID</div><div class="meter"><span style="width:76%"></span></div><div class="unit">HIGH</div><div class="meter"><span style="width:64%"></span></div></section>
-<section class="module"><h2>STEREO CORRELATION</h2><div class="readout">+0.86</div><div class="meter"><span style="width:86%"></span></div><div class="unit">MONO COMPATIBILITY</div></section>
-<section class="module"><h2>PEAK / RMS</h2><div class="readout" style="font-size:21px">PEAK -1.0 dB</div><div class="readout" style="font-size:21px;color:var(--cyan)">RMS -9.8 dB</div></section>
-</div><footer class="foot"><span>LATIN METERS v2.0</span><span>DESIGNED BY KINGMUSIC</span><span>VISUAL PREVIEW</span></footer></section></main>
+<body>
+<main class="rack" id="rack">
+<i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+<header class="header">
+ <div class="brand"><h1>LATIN METERS</h1><span class="king">KINGMUSIC</span></div>
+ <div class="selectors">
+  <div class="button-row"><button class="hw" id="miniBtn">MINI</button><button class="hw active" id="normalBtn">NORMAL</button></div>
+  <div class="button-row"><button class="hw active viewBtn">SPECTRUM</button><button class="hw viewBtn">WAVEFORM</button><button class="hw viewBtn">TONAL</button></div>
+ </div>
+ <div class="right-head"><div class="switches"><button class="switch"><i class="led"></i>MONO</button><button class="switch sides"><i class="led"></i>SIDES</button><button class="switch"><i class="led"></i>DIM</button><span class="vst">VST3</span></div><div class="status">BALANCE ÓPTIMO - GRAVES CONTROLADOS</div></div>
+</header>
+<section class="modules">
+ <article class="module"><h2>SPECTRUM ANALYZER</h2><div class="spectrum-wrap"><canvas id="spectrum"></canvas></div><div class="legend"><span>SLOW</span><span>FAST</span><span>PEAK</span></div></article>
+ <article class="module"><h2>LOUDNESS &amp; DYNAMICS</h2><div class="controls"><button class="smallbtn">INTEGRATED ▼</button><button class="smallbtn" id="reset">RST</button></div><div class="loud-grid"><div class="ledmeter" id="meterL"></div><div class="readings"><div class="big-num">-8.2</div><div class="unit">LUFS</div><div class="metric peak">TRUE PEAK<b>-0.2 dBTP</b></div><div class="metric plr">DYNAMIC PLR<b>7.8 dB</b></div></div><div class="ledmeter" id="meterR"></div></div></article>
+ <article class="module"><h2>STEREO VECTORSCOPE</h2><div class="scope-area"><canvas id="scope" width="300" height="300"></canvas></div><div class="phase"><div class="phase-label"><span>-1</span><span>PHASE</span><span>+1</span></div><div class="phase-track"><i class="phase-fill"></i></div></div></article>
+ <article class="module"><h2>TONAL BALANCE</h2><div class="neutral">BALANCE NEUTRO</div><div class="faders"><div class="fader"><div class="rail"><i class="knob" style="top:62%"></i></div><label>SUB</label></div><div class="fader"><div class="rail"><i class="knob" style="top:39%"></i></div><label>LOW-MID</label></div><div class="fader"><div class="rail"><i class="knob" style="top:48%"></i></div><label>HIGH-MID</label></div><div class="fader"><div class="rail"><i class="knob" style="top:29%"></i></div><label>AIR</label></div></div></article>
+</section>
+<footer class="footer">KINGMUSIC © 2026&nbsp; | &nbsp;LATIN METERS v2.0&nbsp; | &nbsp;VST3&nbsp; | &nbsp;64-BIT</footer>
+<section class="mini-view">
+ <div class="mini-brand"><strong>LATIN METERS</strong><span class="king">KINGMUSIC</span><div class="mini-toggle"><button class="hw active" id="miniActive">MINI</button><button class="hw" id="normFromMini">NORM</button></div></div>
+ <div class="wavebox"><canvas id="wave"></canvas></div>
+ <div class="mini-loud"><div class="big-num">-8.2 <span class="unit">LUFS</span></div><div class="mini-stats"><span class="red">PEAK<b>-0.2</b></span><span class="green">PLR<b>7.8</b></span></div></div>
+ <div class="mini-stereo"><canvas id="miniScope" width="100" height="100"></canvas><div class="mini-bars"><div class="lr">L<i></i></div><div class="lr">R<i style="width:79%"></i></div><div class="mini-phase">PHASE&nbsp; +0.7</div></div></div>
+ <div class="mini-right"><button class="switch"><i class="led"></i>MONO</button><button class="switch sides"><i class="led"></i>SIDES</button><button class="switch"><i class="led"></i>DIM</button><span class="vst">VST3</span><span class="mini-ok">BALANCE: OK</span></div>
+</section>
+</main>
 <script>
-const app=document.getElementById('app'),normal=document.getElementById('normal'),mini=document.getElementById('mini');
-normal.onclick=()=>{app.classList.remove('mini');normal.classList.add('active');mini.classList.remove('active')};
-mini.onclick=()=>{app.classList.add('mini');mini.classList.add('active');normal.classList.remove('active')};
-function draw(id,kind){const c=document.getElementById(id),ctx=c.getContext('2d');function paint(){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;ctx.scale(d,d);ctx.strokeStyle='#29414a';ctx.lineWidth=1;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*i/5);ctx.lineTo(w,h*i/5);ctx.stroke()}for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(w*i/8,0);ctx.lineTo(w*i/8,h);ctx.stroke()}if(kind==='spectrum'){ctx.beginPath();ctx.moveTo(0,h*.82);for(let x=0;x<w;x+=3){let y=h*(.78-.53*Math.exp(-x/w*5)*Math.abs(Math.sin(x*.035))-.17*Math.abs(Math.sin(x*.009)));ctx.lineTo(x,y)}ctx.strokeStyle='#35d9e8';ctx.lineWidth=2;ctx.stroke()}else{ctx.beginPath();ctx.ellipse(w/2,h/2,w*.33,h*.28,-.45,0,Math.PI*2);ctx.strokeStyle='#9be36d';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.strokeStyle='#45606a';ctx.stroke()}}paint();new ResizeObserver(paint).observe(c)}draw('spectrum','spectrum');draw('vector','vector');
-</script></body></html>
+const $=id=>document.getElementById(id);
+const rack=$('rack');
+function setMode(mini){rack.classList.toggle('mini',mini);$('miniBtn').classList.toggle('active',mini);$('normalBtn').classList.toggle('active',!mini);$('miniActive').classList.toggle('active',mini);$('normFromMini').classList.toggle('active',!mini);setTimeout(resizeCanvases,30)}
+$('miniBtn').onclick=()=>setMode(true);$('normalBtn').onclick=()=>setMode(false);$('miniActive').onclick=()=>setMode(true);$('normFromMini').onclick=()=>setMode(false);
+document.querySelectorAll('.viewBtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.viewBtn').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
+document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+$('reset').onclick=()=>document.querySelectorAll('.ledmeter .segment').forEach(s=>s.classList.remove('lit'));
+function buildMeter(id){const el=$(id);for(let i=0;i<24;i++){const s=document.createElement('i');s.className='segment '+(i<16?'g':i<21?'y':'r');if(i<Math.round(17+Math.random()*5))s.classList.add('lit');el.appendChild(s)}}
+buildMeter('meterL');buildMeter('meterR');
+const dpr=()=>Math.min(devicePixelRatio||1,2);
+function sizeCanvas(c){const r=c.getBoundingClientRect();if(!r.width||!r.height)return;const d=dpr();c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+function resizeCanvases(){['spectrum','scope','wave','miniScope'].forEach(id=>sizeCanvas($(id)))}
+function line(ctx,pts,color,width=1.5){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function drawSpectrum(t){const c=$('spectrum'),ctx=c.getContext('2d'),w=c.width,h=c.height;if(!w||!h)return;ctx.clearRect(0,0,w,h);ctx.fillStyle='#08080b';ctx.fillRect(0,0,w,h);ctx.font=`${10*dpr()}px Arial`;ctx.strokeStyle='#302a37';ctx.lineWidth=1;
+for(let i=0;i<6;i++){let y=8+i*(h-31)/5;ctx.beginPath();ctx.moveTo(24*dpr(),y);ctx.lineTo(w-29*dpr(),y);ctx.stroke();ctx.fillStyle='#8f8796';ctx.textAlign='right';ctx.fillText(['0','-12','-24','-36','-48','-60'][i],w-2*dpr(),y+3*dpr())}
+const freqs=['50','100','250','500','1k','2k','5k','10k','20k'];freqs.forEach((f,i)=>{let x=25*dpr()+i*(w-59*dpr())/8;ctx.beginPath();ctx.moveTo(x,7*dpr());ctx.lineTo(x,h-22*dpr());ctx.stroke();ctx.fillStyle='#999';ctx.textAlign='center';ctx.fillText(f,x,h-5*dpr())});
+function curve(color,phase,base,amp){let pts=[];for(let x=0;x<=w-60*dpr();x+=3*dpr()){let v=base+Math.sin(x/(43*dpr())+t*.001+phase)*amp+Math.sin(x/(17*dpr())+phase)*amp*.25;pts.push([25*dpr()+x,Math.max(9*dpr(),Math.min(h-24*dpr(),v))])}let grad=ctx.createLinearGradient(0,base,0,h);grad.addColorStop(0,color+'55');grad.addColorStop(1,color+'00');ctx.beginPath();ctx.moveTo(pts[0][0],h-23*dpr());pts.forEach(p=>ctx.lineTo(...p));ctx.lineTo(pts[pts.length-1][0],h-23*dpr());ctx.closePath();ctx.fillStyle=grad;ctx.fill();line(ctx,pts,color,2*dpr())}
+curve('#2EE66B',0,h*.43,h*.12);curve('#B84DFF',1.4,h*.58,h*.1)}
+function drawScope(canvas,t,mini=false){const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;if(!w||!h)return;let d=w/300;ctx.clearRect(0,0,w,h);let cx=w/2,cy=h/2,r=Math.min(w,h)*.38;ctx.strokeStyle='#4A2B6B';ctx.lineWidth=1*d;[.33,.66,1].forEach(k=>{ctx.beginPath();ctx.arc(cx,cy,r*k,0,Math.PI*2);ctx.stroke()});ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();ctx.fillStyle='#b9b0c0';ctx.font=`${mini?9:12} ${'px Arial'}`;ctx.textAlign='center';ctx.fillText('M',cx,cy-r-7*d);ctx.fillText('S',cx,cy+r+14*d);ctx.fillText('L',cx-r-11*d,cy+4*d);ctx.fillText('R',cx+r+11*d,cy+4*d);
+for(let k=0;k<2;k++){ctx.beginPath();for(let i=0;i<=170;i++){let a=i/170*Math.PI*8+t*.001*(k?-.8:1),x=cx+Math.sin(a)*r*(.72+k*.08),y=cy+Math.sin(a*1.7+.8)*r*.48;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=k?'#00E5FF':'#2EE66B';ctx.lineWidth=(mini?1.4:2)*d;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=8*d;ctx.stroke();ctx.shadowBlur=0}}
+function drawWave(t){const c=$('wave'),ctx=c.getContext('2d'),w=c.width,h=c.height;if(!w||!h)return;ctx.clearRect(0,0,w,h);ctx.fillStyle='#08080b';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#33283d';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();[0,1,2].forEach(k=>{ctx.beginPath();for(let x=0;x<w;x++){let y=h/2+Math.sin(x*.08+t*.003+k)*Math.sin(x*.017+t*.001)*h*.35+(k-1)*h*.1;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=['#B84DFF','#00E5FF','#FF3B30'][k];ctx.lineWidth=k===2?1.5:1.2;ctx.stroke()})}
+function animate(t){drawSpectrum(t);drawScope($('scope'),t);drawScope($('miniScope'),t,true);drawWave(t);requestAnimationFrame(animate)}
+resizeCanvases();window.addEventListener('resize',resizeCanvases);requestAnimationFrame(animate);
+</script>
+</body>
+</html>
