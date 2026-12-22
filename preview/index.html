@@ -231,8 +231,7 @@
   }
 
   .spec-canvas-wrap {
-    flex: 1;
-    min-height: 0;
+    height: 255px;
     position: relative;
     width: 100%;
     overflow: hidden;
@@ -316,22 +315,10 @@
   var t = 0;
   var canvas = document.getElementById('spectrumCanvas');
   if (!canvas) return;
-  var ctx = canvas.getContext('2d');
   var sc = window.devicePixelRatio || 1;
-
-  function resizeSpectrumCanvas() {
-    var rect = canvas.parentElement.getBoundingClientRect();
-    var nextWidth = Math.max(1, Math.round(rect.width * (window.devicePixelRatio || 1)));
-    var nextHeight = Math.max(1, Math.round(rect.height * (window.devicePixelRatio || 1)));
-    if (nextWidth !== canvas.width || nextHeight !== canvas.height) {
-      canvas.width = nextWidth;
-      canvas.height = nextHeight;
-      sc = window.devicePixelRatio || 1;
-    }
-  }
-
-  resizeSpectrumCanvas();
-  window.addEventListener('resize', resizeSpectrumCanvas);
+  canvas.width = 330 * sc;
+  canvas.height = 255 * sc;
+  var ctx = canvas.getContext('2d');
 
   function drawSpectrum() {
     var w = canvas.width;
