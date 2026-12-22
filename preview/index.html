@@ -253,6 +253,127 @@
     color: #9CA3AF;
     margin-top: 7px;
   }
+
+
+  .loud-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 12px 12px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .loud-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 8px 0 14px 0;
+  }
+
+  .loud-select {
+    flex: 1;
+    background: linear-gradient(180deg, #211933 0%, #130E1F 100%);
+    border: 1px solid #B84DFF;
+    border-radius: 4px;
+    color: #F3F4F6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 10px rgba(184, 77, 255, 0.3);
+  }
+
+  .loud-rst {
+    background: linear-gradient(180deg, #24252E 0%, #16171D 100%);
+    border: 1px solid #454754;
+    border-radius: 4px;
+    color: #E5E7EB;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .loud-rst:active { background: #B84DFF; color: #FFF; }
+
+  .loud-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  .led-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    height: 238px;
+    justify-content: flex-end;
+    background: #050507;
+    padding: 4px;
+    border: 1px solid #252630;
+    border-radius: 3px;
+  }
+
+  .led-bar {
+    width: 12px;
+    height: 6px;
+    border-radius: 1px;
+    background: #16171E;
+  }
+
+  .loud-center {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lufs-val {
+    font-family: 'Segoe UI', system-ui, monospace;
+    font-size: 40px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1;
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.3);
+  }
+
+  .lufs-lbl {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #C061FF;
+    margin: 4px 0 22px 0;
+  }
+
+  .metric-tag {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #9CA3AF;
+  }
+
+  .metric-tp {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: #FF3B30;
+    text-shadow: 0 0 8px rgba(255, 59, 48, 0.45);
+    margin-bottom: 16px;
+  }
+
+  .metric-plr {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: #2EE66B;
+    text-shadow: 0 0 8px rgba(46, 230, 107, 0.45);
+  }
 </style>
 </head>
 <body>
@@ -293,7 +414,25 @@
               <div class="spec-footer">SLOW &nbsp;/&nbsp; FAST &nbsp;/&nbsp; PEAK</div>
             </div>
             <div></div>
-            <div></div>
+            <div class="loud-panel">
+              <div class="spec-title">LOUDNESS &amp; DYNAMICS</div>
+              <div class="loud-top">
+                <div class="loud-select"><span>INTEGRATED</span><span>▼</span></div>
+                <button class="loud-rst" id="btnRstLoud">RST</button>
+              </div>
+              <div class="loud-body">
+                <div class="led-col" id="ledColL"></div>
+                <div class="loud-center">
+                  <div class="lufs-val" id="lufsReadout">-8.2</div>
+                  <div class="lufs-lbl">LUFS</div>
+                  <div class="metric-tag">TRUE PEAK</div>
+                  <div class="metric-tp">-0.2 dBTP</div>
+                  <div class="metric-tag">DYNAMIC PLR</div>
+                  <div class="metric-plr">7.8 dB</div>
+                </div>
+                <div class="led-col" id="ledColR"></div>
+              </div>
+            </div>
             <div></div>
           </div>
         </div>
@@ -380,6 +519,50 @@
     requestAnimationFrame(drawSpectrum);
   }
   drawSpectrum();
+})();
+</script>
+
+<script>
+(function() {
+  var colL = document.getElementById('ledColL');
+  var colR = document.getElementById('ledColR');
+  if (!colL || !colR) return;
+
+  for (var i = 0; i < 24; i++) {
+    var bL = document.createElement('div'); bL.className = 'led-bar'; colL.appendChild(bL);
+    var bR = document.createElement('div'); bR.className = 'led-bar'; colR.appendChild(bR);
+  }
+
+  document.getElementById('btnRstLoud').onclick = function() {
+    document.getElementById('lufsReadout').textContent = '-8.2';
+  };
+
+  function paintCol(col, lvl) {
+    var bars = col.children;
+    for (var i = 0; i < 24; i++) {
+      var idx = 23 - i;
+      var ratio = i / 24;
+      if (ratio <= lvl) {
+        var color = ratio > 0.85 ? '#FF3B30' : (ratio > 0.70 ? '#FACC15' : '#2EE66B');
+        bars[idx].style.background = color;
+        bars[idx].style.boxShadow = '0 0 5px ' + color;
+      } else {
+        bars[idx].style.background = '#16171E';
+        bars[idx].style.boxShadow = 'none';
+      }
+    }
+  }
+
+  var lt = 0;
+  function animLoud() {
+    lt += 0.04;
+    paintCol(colL, 0.75 + Math.sin(lt * 2.2) * 0.13);
+    paintCol(colR, 0.73 + Math.cos(lt * 2.0) * 0.13);
+    var v = (-8.2 + Math.sin(lt * 0.6) * 0.1).toFixed(1);
+    document.getElementById('lufsReadout').textContent = v;
+    requestAnimationFrame(animLoud);
+  }
+  animLoud();
 })();
 </script>
 </body>
