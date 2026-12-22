@@ -395,11 +395,10 @@
   }
 
   .vec-canvas-wrap {
-    height: 215px;
-    width: 100%;
+    width: 260px;
+    height: 205px;
+    margin: 6px auto 0 auto;
     position: relative;
-    overflow: hidden;
-    margin-top: 4px;
   }
 
   .vec-canvas-wrap canvas {
@@ -684,8 +683,8 @@
   var canvas = document.getElementById('vectorscopeCanvas');
   if (!canvas) return;
   var sc = window.devicePixelRatio || 1;
-  canvas.width = 245 * sc;
-  canvas.height = 215 * sc;
+  canvas.width = 260 * sc;
+  canvas.height = 205 * sc;
   var ctx = canvas.getContext('2d');
   var vt = 0;
 
