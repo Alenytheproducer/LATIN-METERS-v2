@@ -198,7 +198,61 @@
       0 0 12px rgba(46, 230, 107, 0.25),
       inset 0 1px 0 rgba(255, 255, 255, 0.15);
     line-height: 1;
-  }</style>
+  }  .recess-inner {
+    padding: 10px;
+    display: flex;
+  }
+
+  .modules-stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.48fr 0.95fr 1.05fr 0.85fr;
+    gap: 12px;
+    height: 100%;
+  }
+
+  .spec-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 12px 9px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .spec-title {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #F3F4F6;
+    margin-bottom: 8px;
+  }
+
+  .spec-canvas-wrap {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: #08080B;
+  }
+
+  .spec-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .spec-footer {
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    color: #9CA3AF;
+    margin-top: 7px;
+  }
+</style>
 </head>
 <body>
 
@@ -228,7 +282,20 @@
     <!-- PLACA INFERIOR CON DOBLE BISEL 3D -->
     <div class="bottom-plate">
       <div class="recess-outer">
-        <div class="recess-inner"></div>
+        <div class="recess-inner">
+          <div class="modules-stage">
+            <div class="spec-panel">
+              <div class="spec-title">SPECTRUM ANALYZER</div>
+              <div class="spec-canvas-wrap">
+                <canvas id="spectrumCanvas"></canvas>
+              </div>
+              <div class="spec-footer">SLOW &nbsp;/&nbsp; FAST &nbsp;/&nbsp; PEAK</div>
+            </div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+        </div>
       </div>
       <div class="screw inner bp-bl"></div>
       <div class="screw inner bp-br"></div>
@@ -242,5 +309,79 @@
   </div>
 </div>
 
+<script>
+(function() {
+  var t = 0;
+  function drawSpectrum() {
+    var canvas = document.getElementById('spectrumCanvas');
+    if (!canvas) return;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var sc = window.devicePixelRatio || 1;
+    if (rect.width > 0 && rect.height > 0) {
+      canvas.width = rect.width * sc;
+      canvas.height = rect.height * sc;
+    }
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    var padR = 32 * sc;
+    var padB = 18 * sc;
+    var gw = w - padR;
+    var gh = h - padB;
+    var dbs = new Array('0 dB', '-12', '-24', '-36', '-48', '-60');
+    ctx.font = (9 * sc) + 'px sans-serif';
+    ctx.fillStyle = '#71717A';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 1;
+    for (var i = 0; i < dbs.length; i++) {
+      var y = (gh / 5) * i + 6 * sc;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      ctx.fillText(dbs[i], gw + 5 * sc, y + 3 * sc);
+    }
+    var freqs = new Array('50', '100', '250', '500', '1k', '2k', '5k', '10k', '20k');
+    for (var j = 0; j < freqs.length; j++) {
+      var x = (gw / 9) * (j + 0.85);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, gh); ctx.stroke();
+      ctx.fillText(freqs[j], x - 7 * sc, gh + 13 * sc);
+    }
+    var ptsG = new Array(), ptsP = new Array(), steps = 130;
+    for (var k = 0; k <= steps; k++) {
+      var nx = k / steps, kx = nx * gw;
+      var rise = Math.min(1, nx / 0.14);
+      var bassPeak = Math.exp(-Math.pow((nx - 0.19) / 0.075, 2)) * 0.36;
+      var midSlope = (0.52 - nx * 0.44) * rise;
+      var ripples = (Math.sin(nx * 68 + t * 3.5) * 0.048 + Math.cos(nx * 135 - t * 2.5) * 0.028) * (nx > 0.18 ? 1 : 0.3);
+      var rollOff = nx > 0.85 ? Math.pow((nx - 0.85) / 0.15, 2) * 0.22 : 0;
+      var valG = Math.min(0.88, Math.max(0.04, bassPeak + midSlope + ripples - rollOff + Math.sin(t * 4) * 0.015));
+      var valP = Math.min(0.82, Math.max(0.02, valG - 0.075 + Math.cos(nx * 55 + t * 2) * 0.02));
+      ptsG.push({ x: kx, y: gh * (1 - valG) });
+      ptsP.push({ x: kx, y: gh * (1 - valP) });
+    }
+    ctx.beginPath(); ctx.moveTo(0, gh);
+    for (var a = 0; a < ptsG.length; a++) ctx.lineTo(ptsG[a].x, ptsG[a].y);
+    ctx.lineTo(gw, gh); ctx.closePath();
+    var gradG = ctx.createLinearGradient(0, 0, 0, gh);
+    gradG.addColorStop(0, 'rgba(46, 230, 107, 0.26)'); gradG.addColorStop(1, 'rgba(46, 230, 107, 0.0)');
+    ctx.fillStyle = gradG; ctx.fill();
+    ctx.beginPath();
+    for (var b = 0; b < ptsG.length; b++) b === 0 ? ctx.moveTo(ptsG[b].x, ptsG[b].y) : ctx.lineTo(ptsG[b].x, ptsG[b].y);
+    ctx.strokeStyle = '#34EE77'; ctx.lineWidth = 2 * sc; ctx.shadowColor = '#2EE66B'; ctx.shadowBlur = 8; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, gh);
+    for (var c = 0; c < ptsP.length; c++) ctx.lineTo(ptsP[c].x, ptsP[c].y);
+    ctx.lineTo(gw, gh); ctx.closePath();
+    var gradP = ctx.createLinearGradient(0, 0, 0, gh);
+    gradP.addColorStop(0, 'rgba(184, 77, 255, 0.52)'); gradP.addColorStop(1, 'rgba(184, 77, 255, 0.04)');
+    ctx.fillStyle = gradP; ctx.fill();
+    ctx.beginPath();
+    for (var d = 0; d < ptsP.length; d++) d === 0 ? ctx.moveTo(ptsP[d].x, ptsP[d].y) : ctx.lineTo(ptsP[d].x, ptsP[d].y);
+    ctx.strokeStyle = '#C061FF'; ctx.lineWidth = 2 * sc; ctx.shadowColor = '#B84DFF'; ctx.shadowBlur = 8; ctx.stroke();
+    ctx.shadowBlur = 0;
+    t += 0.02;
+    requestAnimationFrame(drawSpectrum);
+  }
+  drawSpectrum();
+})();
+</script>
 </body>
 </html>
