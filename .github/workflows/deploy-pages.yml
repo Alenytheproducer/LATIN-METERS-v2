@@ -1,4 +1,5 @@
 name: Deploy LATIN METERS preview to GitHub Pages
+run-name: Publish LATIN METERS preview
 
 on:
   push:
