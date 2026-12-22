@@ -232,8 +232,10 @@
 
   .spec-canvas-wrap {
     flex: 1;
+    min-height: 0;
     position: relative;
     width: 100%;
+    overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.06);
     background: #08080B;
   }
@@ -312,16 +314,26 @@
 <script>
 (function() {
   var t = 0;
-  function drawSpectrum() {
-    var canvas = document.getElementById('spectrumCanvas');
-    if (!canvas) return;
+  var canvas = document.getElementById('spectrumCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var sc = window.devicePixelRatio || 1;
+
+  function resizeSpectrumCanvas() {
     var rect = canvas.parentElement.getBoundingClientRect();
-    var sc = window.devicePixelRatio || 1;
-    if (rect.width > 0 && rect.height > 0) {
-      canvas.width = rect.width * sc;
-      canvas.height = rect.height * sc;
+    var nextWidth = Math.max(1, Math.round(rect.width * (window.devicePixelRatio || 1)));
+    var nextHeight = Math.max(1, Math.round(rect.height * (window.devicePixelRatio || 1)));
+    if (nextWidth !== canvas.width || nextHeight !== canvas.height) {
+      canvas.width = nextWidth;
+      canvas.height = nextHeight;
+      sc = window.devicePixelRatio || 1;
     }
-    var ctx = canvas.getContext('2d');
+  }
+
+  resizeSpectrumCanvas();
+  window.addEventListener('resize', resizeSpectrumCanvas);
+
+  function drawSpectrum() {
     var w = canvas.width;
     var h = canvas.height;
     ctx.clearRect(0, 0, w, h);
