@@ -452,6 +452,98 @@
     box-shadow: 0 0 10px rgba(46, 230, 107, 0.75);
     border-radius: 1px;
   }
+
+  .tonal-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 10px 14px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tonal-status-box {
+    align-self: center;
+    margin: 9px 0 14px 0;
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(46, 230, 107, 0.55);
+    background: rgba(46, 230, 107, 0.08);
+    color: #34EE77;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    box-shadow: 0 0 8px rgba(46, 230, 107, 0.18);
+  }
+
+  .tonal-grid {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 0 4px;
+  }
+
+  .tonal-ch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .tonal-ch-lbl {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #9CA3AF;
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+
+  .tonal-rail {
+    flex: 1;
+    width: 11px;
+    background: #060608;
+    border: 1px solid #282A36;
+    border-radius: 4px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  .tonal-purp-stem {
+    position: absolute;
+    bottom: 1px;
+    width: 4px;
+    background: linear-gradient(180deg, #D896FF 0%, #8B2FC9 100%);
+    box-shadow: 0 0 8px #B84DFF;
+    border-radius: 2px;
+  }
+
+  .tonal-cap {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(180deg, #23242E 0%, #13141A 100%);
+    border: 1.8px solid #2EE66B;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(46, 230, 107, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(50%);
+    z-index: 3;
+  }
+
+  .tonal-cap::after {
+    content: '';
+    width: 12px;
+    height: 2px;
+    background: #34EE77;
+    box-shadow: 0 0 5px #2EE66B;
+  }
 </style>
 </head>
 <body>
@@ -535,7 +627,40 @@
                 <div class="spec-footer">PHASE</div>
               </div>
             </div>
-            <div></div>
+                        <div class="tonal-panel">
+              <div class="spec-title">TONAL BALANCE</div>
+              <div class="tonal-status-box">BALANCE NEUTRO</div>
+              <div class="tonal-grid">
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">SUB</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem0"></div>
+                    <div class="tonal-cap" id="tCap0"></div>
+                  </div>
+                </div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">LOW-MID</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem1"></div>
+                    <div class="tonal-cap" id="tCap1"></div>
+                  </div>
+                </div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">HIGH-MID</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem2"></div>
+                    <div class="tonal-cap" id="tCap2"></div>
+                  </div>
+                </div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">AIR</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem3"></div>
+                    <div class="tonal-cap" id="tCap3"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -775,6 +900,28 @@
     requestAnimationFrame(drawVector);
   }
   drawVector();
+})();
+</script>
+
+<script>
+(function() {
+  var tt = 0;
+  var baseLevels = new Array(46, 72, 64, 58);
+
+  function animTonal() {
+    tt += 0.035;
+    for (var i = 0; i < 4; i++) {
+      var stem = document.getElementById('tStem' + i);
+      var cap = document.getElementById('tCap' + i);
+      if (stem && cap) {
+        var val = baseLevels[i] + Math.sin(tt * 1.8 + i * 1.3) * 3.5;
+        stem.style.height = val + '%';
+        cap.style.bottom = val + '%';
+      }
+    }
+    requestAnimationFrame(animTonal);
+  }
+  animTonal();
 })();
 </script>
 </body>
