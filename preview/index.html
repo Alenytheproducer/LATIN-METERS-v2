@@ -6,109 +6,20 @@
 <title>LATIN METERS v2.0 | KINGMUSIC</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-
-  body {
-    background-color: #030304;
-    color: #E5E7EB;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: safe center;
-    padding: 16px;
-    overflow-x: auto;
-  }
-
-  /* CHASIS RACK 19" COMPLETO CON OREJAS LATERALES */
-  .rack-unit {
-    width: 1140px;
-    min-width: 1140px;
-    margin: auto;
-    display: flex;
-    background: #141519;
-    border: 1px solid #282A30;
-    border-radius: 4px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.08);
-    position: relative;
-  }
-
-  /* OREJAS LATERALES DE RACK */
-  .rack-ear {
-    width: 34px;
-    background: linear-gradient(90deg, #111215 0%, #191A1F 50%, #101114 100%);
-    border-right: 1px solid #09090B;
-    position: relative;
-    flex-shrink: 0;
-  }
-  .rack-ear.right {
-    border-right: none;
-    border-left: 1px solid #09090B;
-  }
-
-  /* TORNILLOS PHILLIPS REALISTAS */
-  .screw {
-    width: 14px; height: 14px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #4A4D57, #1A1B20 65%, #09090B);
-    border: 1px solid #08080A;
-    box-shadow: 0 1px 2px rgba(255,255,255,0.12), inset 0 1px 1px rgba(255,255,255,0.2);
-    position: absolute;
-    display: flex; align-items: center; justify-content: center;
-    z-index: 10;
-  }
-  .screw::before, .screw::after {
-    content: ''; position: absolute; background: #0B0B0E;
-  }
+  body { background-color: #030304; color: #E5E7EB; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: safe center; padding: 16px; overflow-x: auto; }
+  .rack-unit { width: 1140px; min-width: 1140px; margin: auto; display: flex; background: #141519; border: 1px solid #282A30; border-radius: 4px; box-shadow: 0 30px 80px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.08); position: relative; }
+  .rack-ear { width: 34px; background: linear-gradient(90deg, #111215 0%, #191A1F 50%, #101114 100%); border-right: 1px solid #09090B; position: relative; flex-shrink: 0; }
+  .rack-ear.right { border-right: none; border-left: 1px solid #09090B; }
+  .screw { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #4A4D57, #1A1B20 65%, #09090B); border: 1px solid #08080A; box-shadow: 0 1px 2px rgba(255,255,255,0.12), inset 0 1px 1px rgba(255,255,255,0.2); position: absolute; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .screw::before, .screw::after { content: ''; position: absolute; background: #0B0B0E; }
   .screw::before { width: 8px; height: 1.8px; }
   .screw::after { width: 1.8px; height: 8px; }
-
-  /* Posición tornillos orejas */
-  .ear-t { top: 14px; left: 9px; }
-  .ear-b { bottom: 14px; left: 9px; }
-
-  /* CUERPO CENTRAL METÁLICO */
-  .rack-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(180deg, #1B1C21 0%, #141519 100%);
-    position: relative;
-  }
-
-  /* FRANJA SUPERIOR (HEADER CON BISEL INFERIOR) */
-  .rack-top-band {
-    height: 112px;
-    background: linear-gradient(180deg, #1E1F25 0%, #16171C 100%);
-    border-bottom: 2px solid #0B0C0E;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
-    padding: 16px 34px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative;
-  }
-
-  /* Tornillos internos franja superior */
-  .in-tl { top: 14px; left: 10px; }
-  .in-tr { top: 14px; right: 10px; }
-  .in-bl { bottom: 12px; left: 10px; }
-  .in-br { bottom: 12px; right: 10px; }
-
-  /* CONTENEDOR INFERIOR HUNDIDO (DONDE VAN LOS 4 MEDIDORES) */
-  .rack-lower-bay {
-    padding: 12px 16px 10px 16px;
-    background: #131418;
-    position: relative;
-  }
-
-  .rack-recess {
-    border: 1.5px solid #272930;
-    border-radius: 4px;
-    background: #0F1013;
-    box-shadow: inset 0 3px 12px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.05);
-    padding: 12px;
-  }
-
-  /* CONTROLES SUPERIORES NEÓN */
+  .ear-t { top: 14px; left: 9px; } .ear-b { bottom: 14px; left: 9px; }
+  .rack-body { flex: 1; display: flex; flex-direction: column; background: linear-gradient(180deg, #1B1C21 0%, #141519 100%); position: relative; }
+  .rack-top-band { height: 112px; background: linear-gradient(180deg, #1E1F25 0%, #16171C 100%); border-bottom: 2px solid #0B0C0E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.07); padding: 16px 34px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+  .in-tl { top: 14px; left: 10px; } .in-tr { top: 14px; right: 10px; } .in-bl { bottom: 12px; left: 10px; } .in-br { bottom: 12px; right: 10px; }
+  .rack-lower-bay { padding: 12px 16px 10px; background: #131418; position: relative; }
+  .rack-recess { border: 1.5px solid #272930; border-radius: 4px; background: #0F1013; box-shadow: inset 0 3px 12px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.05); padding: 12px; }
   .brand-title { font-size: 27px; font-weight: 900; letter-spacing: 2.5px; color: #FFF; text-shadow: 0 0 16px rgba(192,97,255,0.75); line-height: 1; }
   .brand-sub { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 800; letter-spacing: 2.5px; color: #34EE77; border: 1px solid #2EE66B; background: rgba(46,230,107,0.08); padding: 3px 12px; border-radius: 3px; }
   .center-ctrls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -119,69 +30,33 @@
   .led-strip { display: flex; align-items: center; gap: 8px; }
   .led-btn { display: flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #22242C, #14151A); border: 1px solid #32343F; padding: 5px 11px; border-radius: 5px; font-size: 10px; font-weight: 700; color: #E5E7EB; cursor: pointer; }
   .dot { width: 7px; height: 7px; border-radius: 50%; }
-  .dot-r { background: #FF3B30; box-shadow: 0 0 7px #FF3B30; }
-  .dot-p { background: #C061FF; box-shadow: 0 0 7px #C061FF; }
-  .dot-off { opacity: 0.25; box-shadow: none; }
+  .dot-r { background: #FF3B30; box-shadow: 0 0 7px #FF3B30; } .dot-p { background: #C061FF; box-shadow: 0 0 7px #C061FF; } .dot-off { opacity: 0.25; box-shadow: none; }
   .vst-tag { border: 1px solid #525563; border-radius: 3px; overflow: hidden; width: 34px; font-weight: 900; line-height: 1; text-align: center; }
   .vst-t { display: block; font-size: 8px; background: #1F2229; color: #E5E7EB; padding: 2px 0; }
   .vst-b { display: block; font-size: 9px; background: #2EE66B; color: #050507; padding: 1px 0; }
   .status-pill { border: 1px solid #2EE66B; background: rgba(46,230,107,0.09); color: #34EE77; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; padding: 5px 15px; border-radius: 4px; }
-
-  /* 4 PANELES INTERNOS */
   .panels-grid { display: grid; grid-template-columns: 1.48fr 0.95fr 1.05fr 0.85fr; gap: 12px; height: 350px; }
   .panel-box { background: #0A0A0D; border: 1px solid #5D3391; border-radius: 6px; box-shadow: inset 0 2px 15px rgba(0,0,0,0.9), 0 0 10px rgba(184,77,255,0.15); padding: 11px; display: flex; flex-direction: column; }
   .panel-title { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #F3F4F6; }
-
   .rack-footer { text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 2px; color: #6B7280; margin-top: 10px; }
 </style>
 </head>
 <body>
-
 <div class="rack-unit">
-  <!-- OREJA IZQUIERDA -->
-  <div class="rack-ear left">
-    <div class="screw ear-t"></div>
-    <div class="screw ear-b"></div>
-  </div>
-
-  <!-- CUERPO CENTRAL DEL RACK -->
+  <div class="rack-ear left"><div class="screw ear-t"></div><div class="screw ear-b"></div></div>
   <div class="rack-body">
-    <!-- FRANJA SUPERIOR METÁLICA -->
     <div class="rack-top-band">
-      <div class="screw in-tl"></div>
-      <div class="screw in-tr"></div>
-      <div class="screw in-bl"></div>
-      <div class="screw in-br"></div>
-
-      <div>
-        <div class="brand-title">LATIN METERS</div>
-        <div class="brand-sub">KINGMUSIC</div>
-      </div>
-
+      <div class="screw in-tl"></div><div class="screw in-tr"></div><div class="screw in-bl"></div><div class="screw in-br"></div>
+      <div><div class="brand-title">LATIN METERS</div><div class="brand-sub">KINGMUSIC</div></div>
       <div class="center-ctrls">
-        <div class="btn-strip">
-          <button class="hw-btn" onclick="pickBtn(this)">MINI</button>
-          <button class="hw-btn active" onclick="pickBtn(this)">NORMAL</button>
-        </div>
-        <div class="btn-strip">
-          <button class="hw-btn active" onclick="pickBtn(this)">SPECTRUM</button>
-          <button class="hw-btn" onclick="pickBtn(this)">WAVEFORM</button>
-          <button class="hw-btn" onclick="pickBtn(this)">TONAL</button>
-        </div>
+        <div class="btn-strip"><button class="hw-btn" onclick="pickBtn(this)">MINI</button><button class="hw-btn active" onclick="pickBtn(this)">NORMAL</button></div>
+        <div class="btn-strip"><button class="hw-btn active" onclick="pickBtn(this)">SPECTRUM</button><button class="hw-btn" onclick="pickBtn(this)">WAVEFORM</button><button class="hw-btn" onclick="pickBtn(this)">TONAL</button></div>
       </div>
-
       <div class="right-ctrls">
-        <div class="led-strip">
-          <button class="led-btn" onclick="flipDot(this)"><span class="dot dot-r"></span>MONO</button>
-          <button class="led-btn" onclick="flipDot(this)"><span class="dot dot-p"></span>SIDES</button>
-          <button class="led-btn" onclick="flipDot(this)"><span class="dot dot-r"></span>DIM</button>
-          <div class="vst-tag"><span class="vst-t">VST</span><span class="vst-b">3</span></div>
-        </div>
+        <div class="led-strip"><button class="led-btn" onclick="flipDot(this)"><span class="dot dot-r"></span>MONO</button><button class="led-btn" onclick="flipDot(this)"><span class="dot dot-p"></span>SIDES</button><button class="led-btn" onclick="flipDot(this)"><span class="dot dot-r"></span>DIM</button><div class="vst-tag"><span class="vst-t">VST</span><span class="vst-b">3</span></div></div>
         <div class="status-pill">BALANCE ÓPTIMO - GRAVES CONTROLADOS</div>
       </div>
     </div>
-
-    <!-- BAHÍA INFERIOR HUNDIDA -->
     <div class="rack-lower-bay">
       <div class="rack-recess">
         <div class="panels-grid">
@@ -194,14 +69,8 @@
       <div class="rack-footer">KINGMUSIC © 2026 &nbsp;|&nbsp; LATIN METERS v2.0 &nbsp;|&nbsp; VST3 &nbsp;|&nbsp; 64-BIT</div>
     </div>
   </div>
-
-  <!-- OREJA DERECHA -->
-  <div class="rack-ear right">
-    <div class="screw ear-t"></div>
-    <div class="screw ear-b"></div>
-  </div>
+  <div class="rack-ear right"><div class="screw ear-t"></div><div class="screw ear-b"></div></div>
 </div>
-
 <script>
 function pickBtn(el) {
   el.parentElement.querySelectorAll('.hw-btn').forEach(function(b) { b.classList.remove('active'); });
