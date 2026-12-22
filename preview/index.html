@@ -558,15 +558,15 @@
     document.getElementById('lufsReadout').textContent = '-8.2';
   };
 
-  function paintStrip(col, lvl, isPurple) {
+  function paintStrip(col, lvl) {
     var segs = col.children;
     for (var i = 0; i < 28; i++) {
       var idx = 27 - i;
       var ratio = i / 28;
       if (ratio <= lvl) {
-        var color = isPurple
-          ? (ratio > 0.82 ? '#FF3B30' : '#C061FF')
-          : (ratio > 0.86 ? '#FF3B30' : (ratio > 0.72 ? '#FACC15' : '#2EE66B'));
+        var color = ratio > 0.82
+          ? '#FF3B30'
+          : (ratio > 0.54 ? '#C061FF' : '#2EE66B');
         segs[idx].style.background = color;
         segs[idx].style.boxShadow = '0 0 4px ' + color;
       } else {
@@ -579,12 +579,12 @@
   var lt = 0;
   function animLoud() {
     lt += 0.04;
-    var l1 = 0.72 + Math.sin(lt * 2.1) * 0.14;
-    var l2 = 0.76 + Math.cos(lt * 2.4) * 0.13;
-    paintStrip(cols[0], l1 * 0.88, true);
-    paintStrip(cols[1], l2, false);
-    paintStrip(cols[2], l2 * 0.98, false);
-    paintStrip(cols[3], l1 * 0.86, true);
+    var l1 = 0.78 + Math.sin(lt * 2.1) * 0.14;
+    var l2 = 0.82 + Math.cos(lt * 2.4) * 0.13;
+    paintStrip(cols[0], l1 * 0.94);
+    paintStrip(cols[1], l2);
+    paintStrip(cols[2], l2 * 0.98);
+    paintStrip(cols[3], l1 * 0.92);
     var v = (-8.2 + Math.sin(lt * 0.6) * 0.1).toFixed(1);
     document.getElementById('lufsReadout').textContent = v;
     requestAnimationFrame(animLoud);
