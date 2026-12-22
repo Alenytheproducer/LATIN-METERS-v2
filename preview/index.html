@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LATIN METERS v2.0 — KINGMUSIC</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#151a22;--line:#303a48;--cyan:#35d9e8;--green:#9be36d;--muted:#8c98a8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2632,#090b10 65%);font:14px system-ui,Arial;color:#eef4f8;padding:24px}
+.wrap{max-width:1100px;margin:auto}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand h1{font-size:clamp(22px,4vw,34px);letter-spacing:3px;margin:0}.brand small{color:var(--cyan);letter-spacing:3px}
+.rack{background:linear-gradient(145deg,#202833,#10151c);border:1px solid #465362;border-radius:14px;padding:18px;box-shadow:0 22px 60px #0009,inset 0 1px #ffffff18}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}.modes{display:flex;gap:8px}button{background:#242e3a;color:#dce7ef;border:1px solid #465464;border-radius:7px;padding:9px 15px;font-weight:700;cursor:pointer}button.active{background:var(--cyan);color:#071116;border-color:var(--cyan)}.status{color:var(--green);font-size:11px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:14px}.module{background:linear-gradient(180deg,#111820,#0b1016);border:1px solid var(--line);border-radius:9px;padding:14px;min-width:0}.module h2{font-size:12px;letter-spacing:2px;color:#b8c7d5;margin:0 0 12px}.screen{height:155px;background:linear-gradient(#0b171c,#071014);border:1px solid #263c42;border-radius:5px;position:relative;overflow:hidden}.screen canvas{width:100%;height:100%}.readout{font:700 28px ui-monospace,monospace;color:var(--green);text-align:center;padding:16px 0}.unit{font-size:11px;color:var(--muted);letter-spacing:2px}.meter{height:10px;background:#202a33;border-radius:8px;overflow:hidden;margin:9px 0}.meter span{display:block;height:100%;background:linear-gradient(90deg,#5ad86d,#d9e45a,#e58b42);width:72%}.mini .grid{grid-template-columns:1fr 1fr}.mini .module{padding:10px}.mini .screen{height:115px}.mini .readout{font-size:22px}.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:15px}
+@media(max-width:650px){body{padding:12px}.grid,.mini .grid{grid-template-columns:1fr}.screen{height:135px}.brand{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="wrap" id="app">
+<header class="brand"><div><h1>LATIN METERS <span style="color:var(--cyan)">v2.0</span></h1><small>KINGMUSIC • AUDIO ANALYSIS SUITE</small></div><div class="status">● SYSTEM READY</div></header>
+<section class="rack"><div class="top"><strong>MASTER ANALYZER RACK</strong><div class="modes"><button id="normal" class="active">NORMAL</button><button id="mini">MINI</button></div></div>
+<div class="grid">
+<section class="module"><h2>SPECTRUM ANALYZER</h2><div class="screen"><canvas id="spectrum"></canvas></div><div class="unit">20 Hz — 20 kHz · FREQUENCY</div></section>
+<section class="module"><h2>LOUDNESS METER</h2><div class="readout">-14.2 <span class="unit">LUFS</span></div><div class="meter"><span></span></div><div class="unit">INTEGRATED LOUDNESS</div><div class="readout" style="font-size:20px;color:var(--cyan)">-1.0 <span class="unit">dBTP</span></div></section>
+<section class="module"><h2>STEREO VECTORSCOPE</h2><div class="screen"><canvas id="vector"></canvas></div><div class="unit">STEREO IMAGE · L / R</div></section>
+<section class="module"><h2>TONAL BALANCE</h2><div class="readout" style="font-size:20px;color:var(--cyan)">BALANCED</div><div class="unit">LOW</div><div class="meter"><span style="width:58%"></span></div><div class="unit">MID</div><div class="meter"><span style="width:76%"></span></div><div class="unit">HIGH</div><div class="meter"><span style="width:64%"></span></div></section>
+<section class="module"><h2>STEREO CORRELATION</h2><div class="readout">+0.86</div><div class="meter"><span style="width:86%"></span></div><div class="unit">MONO COMPATIBILITY</div></section>
+<section class="module"><h2>PEAK / RMS</h2><div class="readout" style="font-size:21px">PEAK -1.0 dB</div><div class="readout" style="font-size:21px;color:var(--cyan)">RMS -9.8 dB</div></section>
+</div><footer class="foot"><span>LATIN METERS v2.0</span><span>DESIGNED BY KINGMUSIC</span><span>VISUAL PREVIEW</span></footer></section></main>
+<script>
+const app=document.getElementById('app'),normal=document.getElementById('normal'),mini=document.getElementById('mini');
+normal.onclick=()=>{app.classList.remove('mini');normal.classList.add('active');mini.classList.remove('active')};
+mini.onclick=()=>{app.classList.add('mini');mini.classList.add('active');normal.classList.remove('active')};
+function draw(id,kind){const c=document.getElementById(id),ctx=c.getContext('2d');function paint(){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;ctx.scale(d,d);ctx.strokeStyle='#29414a';ctx.lineWidth=1;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*i/5);ctx.lineTo(w,h*i/5);ctx.stroke()}for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(w*i/8,0);ctx.lineTo(w*i/8,h);ctx.stroke()}if(kind==='spectrum'){ctx.beginPath();ctx.moveTo(0,h*.82);for(let x=0;x<w;x+=3){let y=h*(.78-.53*Math.exp(-x/w*5)*Math.abs(Math.sin(x*.035))-.17*Math.abs(Math.sin(x*.009)));ctx.lineTo(x,y)}ctx.strokeStyle='#35d9e8';ctx.lineWidth=2;ctx.stroke()}else{ctx.beginPath();ctx.ellipse(w/2,h/2,w*.33,h*.28,-.45,0,Math.PI*2);ctx.strokeStyle='#9be36d';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.strokeStyle='#45606a';ctx.stroke()}}paint();new ResizeObserver(paint).observe(c)}draw('spectrum','spectrum');draw('vector','vector');
+</script></body></html>
