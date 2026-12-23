@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LATIN METERS | Spectrum Diagnostics</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#08090d;color:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;max-width:900px;margin-inline:auto}
+header{margin:12px 0 24px}
+h1{font-size:clamp(24px,5vw,36px);letter-spacing:.08em;margin:0 0 8px}
+.sub{color:#9ca3af;line-height:1.55}
+.panel{background:#11131a;border:1px solid #34303f;border-radius:12px;padding:18px;margin:14px 0}
+button{background:#54258a;border:1px solid #b84dff;color:white;border-radius:8px;padding:12px 18px;font-weight:700;font-size:14px}
+button:disabled{opacity:.55}
+#status{margin-left:12px;color:#a7f3d0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #292b35}
+th{color:#a78bfa;font-size:12px;letter-spacing:.08em}
+.pass{color:#4ade80;font-weight:700}.warn{color:#fbbf24;font-weight:700}.fail{color:#fb7185;font-weight:700}
+small{color:#9ca3af;line-height:1.55;display:block}
+code{color:#d8b4fe}
+#summary{font-size:18px;font-weight:700;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LATIN METERS</h1>
+  <div class="sub">SPECTRUM · DIAGNÓSTICO TÉCNICO DE NAVEGADOR</div>
+</header>
+<section class="panel">
+  <p>Esta página ejecuta pruebas con el <code>AnalyserNode</code> real del navegador, señales generadas localmente y una reproducción aislada de la agrupación por píxel usada actualmente por SPECTRUM.</p>
+  <p><small>No necesita micrófono ni archivos MP3. No modifica el medidor principal. Los resultados describen el navegador/dispositivo donde se ejecuta; no certifican el VST3 ni FL Studio.</small></p>
+  <button id="run">EJECUTAR DIAGNÓSTICO</button><span id="status" role="status"></span>
+</section>
+<section class="panel">
+  <div id="summary">Esperando ejecución…</div>
+  <table>
+    <thead><tr><th>PRUEBA</th><th>RESULTADO</th><th>DETALLE</th></tr></thead>
+    <tbody id="results"><tr><td colspan="3">Pulsa «Ejecutar diagnóstico» para comenzar.</td></tr></tbody>
+  </table>
+</section>
+<section class="panel">
+  <b>Qué comprueba</b>
+  <small>• Calibración de senoides en bins enteros y fraccionarios, con interpolación parabólica.</small>
+  <small>• Nivel medio esperado de ruido blanco según la ventana Blackman.</small>
+  <small>• Tendencia espectral del ruido rosa.</small>
+  <small>• Separación de frecuencias entre canales izquierdo y derecho.</small>
+  <small>• Frecuencia con la que la lógica de píxel actual elige máximo frente a promedio en ruido.</small>
+</section>
+<script>
+(function(){
+'use strict';
+var N=16384, TARGET_DB=-12, BIN_LIMIT=0.20;
+var runButton=document.getElementById('run'),statusNode=document.getElementById('status');
+var resultsNode=document.getElementById('results'),summaryNode=document.getElementById('summary');
+var report=[];
+function wait(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+function fmt(v,d){return Number(v).toFixed(d===undefined?2:d);}
+function row(name,ok,detail){
+  report.push({test:name,passed:!!ok,detail:detail});
+  var tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');
+  a.textContent=name;b.textContent=ok?'PASS':'REVISAR';b.className=ok?'pass':'warn';c.textContent=detail;
+  tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);resultsNode.appendChild(tr);
+}
+function makeAnalyser(ctx){
+  var a=ctx.createAnalyser();a.fftSize=N;a.smoothingTimeConstant=0;
+  var mute=ctx.createGain();mute.gain.value=0;a.connect(mute);mute.connect(ctx.destination);
+  return {node:a,mute:mute,data:new Float32Array(a.frequencyBinCount)};
+}
+function getPeak(data,expectedHz,sampleRate){
+  var binHz=sampleRate/N,center=Math.round(expectedHz/binHz),lo=Math.max(1,center-4),hi=Math.min(data.length-2,center+4),idx=lo;
+  for(var i=lo+1;i<=hi;i++)if(data[i]>data[idx])idx=i;
+  var ym=data[idx-1],y0=data[idx],yp=data[idx+1],den=ym-2*y0+yp,delta=0;
+  if(Number.isFinite(ym)&&Number.isFinite(y0)&&Number.isFinite(yp)&&den < -1e-12){
+    delta=Math.max(-0.5,Math.min(0.5,0.5*(ym-yp)/den));
+  }
+  var peakDb=y0-0.25*(ym-yp)*delta;
+  var gain=0.42;
+  var correction=-20*Math.log10(gain*0.5);
+  return {hz:(idx+delta)*binHz,db:peakDb+correction,rawDb:y0,index:idx,offset:delta};
+}
+function pixelDecision(data,hz,sampleRate){
+  var gw=298,nyquist=sampleRate/2,binHz=sampleRate/N;
+  var x=Math.max(0,Math.min(gw,Math.round(gw*Math.log(hz/20)/Math.log(1000))));
+  var fLow=Math.max(20,Math.min(nyquist,20*Math.pow(1000,Math.max(0,x-0.5)/gw)));
+  var fHigh=Math.max(fLow,Math.min(nyquist,20*Math.pow(1000,Math.min(gw,x+0.5)/gw)));
+  var first=Math.max(1,Math.min(data.length-1,Math.ceil(fLow/binHz-0.5)));
+  var last=Math.max(1,Math.min(data.length-1,Math.floor(fHigh/binHz+0.5)));
+  if(last<first){var nearest=Math.max(1,Math.min(data.length-1,Math.round(((fLow+fHigh)*0.5)/binHz)));first=nearest;last=nearest;}
+  var sum=0,count=0,max=-120;
+  for(var bi=first;bi<=last;bi++){
+    var v=data[bi];if(Number.isFinite(v)){sum+=Math.pow(10,v/10);count++;if(v>max)max=v;}
+  }
+  if(!count)return null;
+  var avg=10*Math.log10(sum/count),harmonic=0;
+  for(var k=1;k<=count;k++)harmonic+=1/k;
+  var threshold=10*Math.log10(harmonic);
+  var useMax=count<=4||(max-avg)>threshold;
+  return {mode:useMax?'MAX':'AVG',count:count,avg:avg,max:max,delta:max-avg};
+}
+function seededNoise(length,variance,pink){
+  var out=new Float32Array(length),seed=0x13579bdf;
+  function random(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296*2-1;}
+  var scale=Math.sqrt(3*variance),b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(var i=0;i<length;i++){
+    var white=random();
+    if(pink){
+      b0=0.99886*b0+white*0.0555179;b1=0.99332*b1+white*0.0750759;b2=0.969*b2+white*0.153852;
+      b3=0.8665*b3+white*0.3104856;b4=0.55*b4+white*0.5329522;b5=-0.7616*b5-white*0.016898;
+      out[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11*scale;b6=white*0.115926;
+    }else out[i]=white*scale;
+  }
+  return out;
+}
+function bandMeanPower(data,sampleRate,low,high){
+  var first=Math.max(1,Math.ceil(low*N/sampleRate)),last=Math.min(data.length-1,Math.floor(high*N/sampleRate));
+  var sum=0,count=0;
+  for(var i=first;i<=last;i++)if(Number.isFinite(data[i])){sum+=Math.pow(10,data[i]/10);count++;}
+  return count?sum/count:0;
+}
+function pixelNoiseModeShare(data,sampleRate){
+  var maxCount=0,total=0;
+  for(var x=0;x<=298;x++){
+    var hz=20*Math.pow(1000,x/298),p=pixelDecision(data,hz,sampleRate);
+    if(p){total++;if(p.mode==='MAX')maxCount++;}
+  }
+  return total?100*maxCount/total:0;
+}
+async function runTone(ctx,sampleRate,k,offset){
+  var freq=(k+offset)*sampleRate/N,an=makeAnalyser(ctx),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=freq;gain.gain.value=Math.pow(10,TARGET_DB/20);
+  osc.connect(gain);gain.connect(an.node);osc.start();
+  await wait(430);an.node.getFloatFrequencyData(an.data);
+  var p=getPeak(an.data,freq,sampleRate),errDb=p.db-TARGET_DB,errBins=(p.hz-freq)/(sampleRate/N);
+  var pixel=pixelDecision(an.data,freq,sampleRate);
+  osc.stop();osc.disconnect();gain.disconnect();an.node.disconnect();an.mute.disconnect();
+  return {freq:freq,peak:p,errDb:errDb,errBins:errBins,pixel:pixel};
+}
+async function run(){
+  runButton.disabled=true;statusNode.textContent='Preparando AudioContext…';resultsNode.textContent='';report=[];
+  var ctx=null;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)throw new Error('Este navegador no ofrece Web Audio API.');
+    ctx=new AC({sampleRate:48000});await ctx.resume();
+    var sr=ctx.sampleRate;
+    var n=N,winSum=0,winSq=0;
+    for(var i=0;i<n;i++){var w=0.42-0.5*Math.cos(2*Math.PI*i/n)+0.08*Math.cos(4*Math.PI*i/n);winSum+=w;winSq+=w*w;}
+    var coherent=winSum/n,enbw=n*winSq/(winSum*winSum),correction=-20*Math.log10(coherent*0.5);
+    row('Contexto de audio',sr===48000,'sampleRate='+sr+' Hz; FFT='+N+'; bin='+fmt(sr/N,5)+' Hz.');
+    row('Constantes Blackman',Math.abs(coherent-0.42)<0.001&&Math.abs(enbw-1.7268)<0.01,
+      'Ganancia coherente='+fmt(coherent,6)+'; ENBW='+fmt(enbw,5)+' bins; corrección senoide='+fmt(correction,4)+' dB.');
+    if(sr!==48000)throw new Error('El navegador abrió '+sr+' Hz; esta batería requiere 48000 Hz, igual que la configuración actual del proyecto.');
+    statusNode.textContent='Midiendo tonos…';
+    var toneCases=[{k:7,o:0},{k:34,o:0.5},{k:150,o:0.25},{k:341,o:0.5},{k:1707,o:0.25},{k:3413,o:0.5},{k:6827,o:0.25}];
+    var tonePass=0,toneDetails=[];
+    for(var t=0;t<toneCases.length;t++){
+      var tc=toneCases[t],r=await runTone(ctx,sr,tc.k,tc.o);
+      var ok=Math.abs(r.errDb)<=0.25&&Math.abs(r.errBins)<=BIN_LIMIT;
+      if(ok)tonePass++;
+      toneDetails.push(fmt(r.freq,2)+' Hz: '+fmt(r.errDb,3)+' dB / '+fmt(r.errBins,4)+' bins');
+      row('Senoide '+(t+1),ok,toneDetails[t]+'; píxel='+r.pixel.mode+' ('+r.pixel.count+' bins).');
+    }
+    row('Resumen de calibración tonal',tonePass===toneCases.length,tonePass+'/'+toneCases.length+' tonos dentro de ±0,25 dB y ±'+BIN_LIMIT+' bins.');
+    statusNode.textContent='Midiendo ruido blanco…';
+    var variance=0.01,whiteData=seededNoise(sr*2,variance,false),whiteBuffer=ctx.createBuffer(1,whiteData.length,sr);
+    whiteBuffer.copyToChannel(whiteData,0);
+    var whiteAnalyser=makeAnalyser(ctx),whiteSource=ctx.createBufferSource();whiteSource.buffer=whiteBuffer;whiteSource.loop=true;whiteSource.connect(whiteAnalyser.node);whiteSource.start();
+    await wait(500);whiteAnalyser.node.getFloatFrequencyData(whiteAnalyser.data);
+    var measured=bandMeanPower(whiteAnalyser.data,sr,100,18000),expected=variance*winSq/(N*N);
+    var whiteErr=10*Math.log10(measured/expected),whiteOk=Math.abs(whiteErr)<=1.5;
+    var whiteModes=pixelNoiseModeShare(whiteAnalyser.data,sr);
+    row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; lógica actual selecciona MAX en '+fmt(whiteModes,1)+'% de píxeles.');
+    whiteSource.stop();whiteSource.disconnect();whiteAnalyser.node.disconnect();whiteAnalyser.mute.disconnect();
+    statusNode.textContent='Midiendo ruido rosa…';
+    var pinkData=seededNoise(sr*2,variance,true),pinkBuffer=ctx.createBuffer(1,pinkData.length,sr);pinkBuffer.copyToChannel(pinkData,0);
+    var pinkAnalyser=makeAnalyser(ctx),pinkSource=ctx.createBufferSource();pinkSource.buffer=pinkBuffer;pinkSource.loop=true;pinkSource.connect(pinkAnalyser.node);pinkSource.start();
+    await wait(500);pinkAnalyser.node.getFloatFrequencyData(pinkAnalyser.data);
+    var lowPower=bandMeanPower(pinkAnalyser.data,sr,80,300),highPower=bandMeanPower(pinkAnalyser.data,sr,3000,10000);
+    var slope=10*Math.log10(lowPower/highPower),pinkOk=slope>5;
+    var pinkModes=pixelNoiseModeShare(pinkAnalyser.data,sr);
+    row('Ruido rosa',pinkOk,'Banda 80–300 Hz frente a 3–10 kHz: '+fmt(slope,2)+' dB; lógica actual selecciona MAX en '+fmt(pinkModes,1)+'% de píxeles.');
+    pinkSource.stop();pinkSource.disconnect();pinkAnalyser.node.disconnect();pinkAnalyser.mute.disconnect();
+    statusNode.textContent='Comprobando estéreo…';
+    var merger=ctx.createChannelMerger(2),splitter=ctx.createChannelSplitter(2);
+    var leftAn=makeAnalyser(ctx),rightAn=makeAnalyser(ctx);
+    var leftOsc=ctx.createOscillator(),rightOsc=ctx.createOscillator(),leftGain=ctx.createGain(),rightGain=ctx.createGain();
+    leftOsc.frequency.value=440;rightOsc.frequency.value=1000;leftGain.gain.value=0.1;rightGain.gain.value=0.1;
+    leftOsc.connect(leftGain);rightOsc.connect(rightGain);leftGain.connect(merger,0,0);rightGain.connect(merger,0,1);
+    merger.connect(splitter);splitter.connect(leftAn.node,0);splitter.connect(rightAn.node,1);leftOsc.start();rightOsc.start();
+    await wait(430);leftAn.node.getFloatFrequencyData(leftAn.data);rightAn.node.getFloatFrequencyData(rightAn.data);
+    var lp=getPeak(leftAn.data,440,sr),rp=getPeak(rightAn.data,1000,sr);
+    var stereoOk=Math.abs(lp.hz-440)<sr/N&&Math.abs(rp.hz-1000)<sr/N;
+    row('Separación estéreo',stereoOk,'L='+fmt(lp.hz,2)+' Hz (esperado 440); R='+fmt(rp.hz,2)+' Hz (esperado 1000).');
+    leftOsc.stop();rightOsc.stop();[leftOsc,rightOsc,leftGain,rightGain,merger,splitter,leftAn.node,rightAn.node,leftAn.mute,rightAn.mute].forEach(function(node){try{node.disconnect();}catch(e){}});
+    var failures=report.filter(function(x){return !x.passed;}).length;
+    summaryNode.textContent=failures===0?'Diagnóstico completado: todas las comprobaciones pasaron.':'Diagnóstico completado: '+failures+' comprobación(es) requieren revisión.';
+    summaryNode.className=failures===0?'pass':'warn';
+    statusNode.textContent='Finalizado · '+report.length+' comprobaciones.';
+  }catch(err){
+    summaryNode.textContent='Diagnóstico incompleto: '+err.message;summaryNode.className='warn';statusNode.textContent='Se detuvo la ejecución.';
+    var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='No se completó la batería. '+err.message;tr.appendChild(td);resultsNode.appendChild(tr);
+  }finally{
+    if(ctx&&ctx.state!=='closed'){try{await ctx.close();}catch(e){}}
+    runButton.disabled=false;
+  }
+}
+runButton.addEventListener('click',run);
+})();
+</script>
+</body>
+</html>
