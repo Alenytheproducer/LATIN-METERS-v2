@@ -499,24 +499,39 @@
   }
 
   .tonal-grid {
+    position: relative;
     flex: 1;
     display: flex;
     justify-content: space-between;
     align-items: stretch;
     padding: 0 4px;
+    gap: 12px;
+  }
+
+  .tonal-curve-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.20;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .tonal-ch {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     flex: 1;
+    min-width: 0;
   }
 
   .tonal-ch-lbl {
-    font-size: 8px;
+    font-size: 7.5px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.25px;
     color: #9CA3AF;
     margin-bottom: 10px;
     white-space: nowrap;
@@ -1113,8 +1128,9 @@
                         <div class="tonal-panel">
               <div class="spec-title">TONAL BALANCE</div>
               <div class="tonal-status-box" id="tonalStatus">SIN SEÑAL</div>
-              <div class="tonal-reference-note" id="tonalReferenceNote">REFERENCIA NEUTRA · PERFIL DE GÉNERO PENDIENTE</div>
+              <div class="tonal-reference-note" id="tonalReferenceNote">PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO</div>
               <div class="tonal-grid">
+                <canvas id="tonalCurveCanvas" class="tonal-curve-background" aria-hidden="true"></canvas>
                 <div class="tonal-ch">
                   <div class="tonal-ch-lbl">SUB</div>
                   <div class="tonal-rail">
@@ -1256,6 +1272,18 @@
   var leftTime = null, rightTime = null, leftFreq = null, rightFreq = null, tonalLeftFreq = null, tonalRightFreq = null;
   var tonalPowerAccum = new Float64Array(4), tonalSpectrumAccum = new Float64Array(31), tonalAccumSeconds = 0, tonalLastTime = 0;
   var tonalSpectrumCenters = [20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+  var REGGAETON_CURVE_DB = [
+    -11.5, -4.8, -0.6,  1.3,  3.3,  6.1,  2.7,  1.0,
+      0.2, -0.7, -1.8, -2.8, -1.9, -0.8, -0.3,  0.0,
+      0.2,  0.4,  0.6,  1.1,  1.9,  2.4,  1.3,  0.4,
+     -0.3, -1.0, -2.0, -3.3, -4.6, -5.7, -6.2
+  ];
+  var TONAL_GROUPS = [
+    { name: 'SUB', start: 0, end: 7 },
+    { name: 'LOW-MID', start: 8, end: 14 },
+    { name: 'HIGH-MID', start: 15, end: 23 },
+    { name: 'AIR', start: 24, end: 30 }
+  ];
   var stereoAvailable = false, sampleRate = 48000;
   var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, loudnessBlocks = [], lraShortTermValues = [];
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
@@ -1581,7 +1609,43 @@
       ctx.fillStyle=grad;ctx.shadowColor='rgba(220,225,240,0.22)';ctx.shadowBlur=3;ctx.fill();ctx.shadowBlur=0;
     }
   }
+  function drawTonalCurve() {
+    var canvas=byId('tonalCurveCanvas');
+    if(!canvas)return;
+    var rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    var dpr=Math.max(1,window.devicePixelRatio||1);
+    var width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    var ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    ctx.clearRect(0,0,width,height);
+    var minDb=-12,maxDb=7,padY=10*dpr;
+    var points=REGGAETON_CURVE_DB.map(function(value,index){
+      return {
+        x:(index/(REGGAETON_CURVE_DB.length-1))*width,
+        y:padY+(maxDb-value)/(maxDb-minDb)*(height-2*padY)
+      };
+    });
+    ctx.save();
+    ctx.lineWidth=1.7*dpr;
+    ctx.strokeStyle='#B84DFF';
+    ctx.shadowColor='#B84DFF';
+    ctx.shadowBlur=5*dpr;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x,points[0].y);
+    for(var i=1;i<points.length-1;i++){
+      var midX=(points[i].x+points[i+1].x)/2;
+      var midY=(points[i].y+points[i+1].y)/2;
+      ctx.quadraticCurveTo(points[i].x,points[i].y,midX,midY);
+    }
+    ctx.lineTo(points[points.length-1].x,points[points.length-1].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawTonal() {
+    drawTonalCurve();
     if(!leftFreq||!leftAnalyser)return;
     var now=performance.now(),dt=tonalLastTime?Math.min(0.1,Math.max(0,(now-tonalLastTime)/1000)):1/60;
     tonalLastTime=now;
@@ -1609,32 +1673,45 @@
       tonalAccumSeconds+=dt;
     }
 
-    // Baseline técnico temporal: promedio de las 31 bandas de 1/3 de octava.
-    // No representa todavía una curva comercial ni un objetivo certificado por género.
-    var bandDb=[],validDb=[];
+    // Aplica el tilt +3 dB/octava para llevar la medición a la misma escala
+    // de pendiente usada al construir la curva sintética RBJ de Reggaetón.
+    var bandDb=[],correctedDb=[],referenceBands=[];
     for(var bi=0;bi<tonalSpectrumCenters.length;bi++){
+      var freq=tonalSpectrumCenters[bi];
       var meanPower=tonalAccumSeconds>0?tonalSpectrumAccum[bi]/tonalAccumSeconds:0;
-      // Integra cada banda de 1/3 de octava por su ancho: evita comparar densidad por Hz como si fuera energía total.
-      var bandPower=meanPower*tonalSpectrumCenters[bi]*(Math.pow(2,1/6)-Math.pow(2,-1/6));
+      // Integra cada banda de 1/3 de octava por su ancho.
+      var bandPower=meanPower*freq*(Math.pow(2,1/6)-Math.pow(2,-1/6));
       var value=bandPower>1e-20?10*Math.log10(bandPower):null;
       bandDb.push(value);
-      if(value!==null&&isFinite(value))validDb.push(value);
+      var tiltDb=3.0*Math.log2(freq/1000);
+      correctedDb.push(value!==null&&isFinite(value)?value+tiltDb:null);
     }
-    var baselineDb=validDb.length?validDb.reduce(function(a,b){return a+b;},0)/validDb.length:null;
-    var groups=[[20,60],[60,250],[250,4000],[4000,20000]];
+
+    // Normaliza medición y referencia sobre las mismas bandas: 100 Hz–6300 Hz.
+    var normalizationValues=[];
+    for(var ni=0;ni<correctedDb.length;ni++){
+      if(ni>=7&&ni<=25&&correctedDb[ni]!==null)normalizationValues.push(correctedDb[ni]);
+    }
+    var baselineDb=normalizationValues.length
+      ?normalizationValues.reduce(function(a,b){return a+b;},0)/normalizationValues.length
+      :null;
+
     var deviations=[];
-    for(var g=0;g<groups.length;g++){
+    for(var g=0;g<TONAL_GROUPS.length;g++){
       var groupValues=[];
-      for(var gi=0;gi<tonalSpectrumCenters.length;gi++){
-        var freq=tonalSpectrumCenters[gi];
-        if(freq>=groups[g][0]&&freq<groups[g][1]&&bandDb[gi]!==null)groupValues.push(bandDb[gi]);
+      for(var gi=TONAL_GROUPS[g].start;gi<=TONAL_GROUPS[g].end;gi++){
+        if(correctedDb[gi]!==null&&baselineDb!==null){
+          groupValues.push((correctedDb[gi]-baselineDb)-REGGAETON_CURVE_DB[gi]);
+        }
       }
-      var groupDb=groupValues.length?groupValues.reduce(function(a,b){return a+b;},0)/groupValues.length:null;
-      var deviation=groupDb!==null&&baselineDb!==null?groupDb-baselineDb:0;
+      var deviation=groupValues.length
+        ?groupValues.reduce(function(a,b){return a+b;},0)/groupValues.length
+        :0;
       deviations.push(deviation);
       var stem=byId('tStem'+g),cap=byId('tCap'+g);
       var magnitude=clamp(Math.abs(deviation)/12,0,1)*46;
-      var color=Math.abs(deviation)>=6?'#FF3B30':(Math.abs(deviation)>=3?'#F59E0B':'#34EE77');
+      var absDeviation=Math.abs(deviation);
+      var color=absDeviation>6?'#FF3B30':(absDeviation>=3?'#F59E0B':'#34EE77');
       if(stem){
         stem.style.height=magnitude+'%';
         stem.style.top=deviation>=0?(50-magnitude)+'%':'50%';
@@ -1649,20 +1726,22 @@
         cap.style.boxShadow='0 0 10px '+color+', inset 0 1px 0 rgba(255,255,255,0.15)';
       }
     }
+
     var status=byId('tonalStatus');
     if(status){
       var maxDeviation=deviations.reduce(function(m,v){return Math.max(m,Math.abs(v));},0);
-      if(!validDb.length)status.textContent='SIN SEÑAL';
+      var hasSignal=normalizationValues.length>0;
+      if(!hasSignal)status.textContent='SIN SEÑAL';
       else if(tonalAccumSeconds<3)status.textContent='ANALIZANDO…';
-      else status.textContent=maxDeviation>=6?'DESVÍO ALTO':(maxDeviation>=3?'REVISAR BALANCE':'BASE NEUTRA');
-      var statusColor=!validDb.length?'#9CA3AF':(maxDeviation>=6?'#FF3B30':(maxDeviation>=3?'#F59E0B':'#34EE77'));
+      else status.textContent=maxDeviation>6?'DESVÍO ALTO':(maxDeviation>=3?'REVISAR PERFIL':'PERFIL EN RANGO');
+      var statusColor=!hasSignal?'#9CA3AF':(maxDeviation>6?'#FF3B30':(maxDeviation>=3?'#F59E0B':'#34EE77'));
       status.style.color=statusColor;
       status.style.borderColor=statusColor;
       status.style.background=statusColor+'14';
       status.style.boxShadow='0 0 8px '+statusColor+'30';
     }
     var note=byId('tonalReferenceNote');
-    if(note)note.textContent='BASE NEUTRA · ±3 dB AVISO · ±6 dB DESVÍO · NO ES PERFIL DE GÉNERO';
+    if(note)note.textContent='PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO';
   }
   function updateDisplays() {
     var lDb=db(leftPeakDb===-120?0:Math.pow(10,leftPeakDb/20));
