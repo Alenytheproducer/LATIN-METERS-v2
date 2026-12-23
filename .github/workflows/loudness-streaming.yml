@@ -8,6 +8,7 @@ on:
       - 'tests/loudness-streaming.mjs'
       - 'tests/loudness-kweighting.mjs'
       - 'tests/loudness-histograms.mjs'
+      - 'tests/loudness-windows.mjs'
       - '.github/workflows/loudness-streaming.yml'
   workflow_dispatch:
 
