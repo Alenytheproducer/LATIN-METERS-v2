@@ -1134,7 +1134,8 @@
   var stereoAvailable = false, sampleRate = 48000;
   var history = [], spectrumPeak = null, loudnessBlocks = [];
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
-  var integratedLufs = null, plrDb = null, correlation = null;
+  var integratedLufs = null, plrDb = null, correlation = null, correlationSmooth = null;
+  var correlationLastTime = 0;
   var leftRms = 0, rightRms = 0;
   var kFilters = null, loudnessProcessor = null, silentGain = null;
   var energyRing = null, energyWrite = 0, energyCount = 0, energySum = 0, energySinceHop = 0;
@@ -1231,9 +1232,25 @@
     return {peak:peak,rms:Math.sqrt(sum/Math.max(1,data.length)),energy:sum/Math.max(1,data.length)};
   }
   function calcCorrelation(l,r) {
-    var cross=0,ll=0,rr=0,n=Math.min(l.length,r.length);
-    for(var i=0;i<n;i++){cross+=l[i]*r[i];ll+=l[i]*l[i];rr+=r[i]*r[i];}
-    return ll>0 && rr>0 ? clamp(cross/Math.sqrt(ll*rr),-1,1) : null;
+    var n=Math.min(l.length,r.length),sumL=0,sumR=0;
+    for(var i=0;i<n;i++){sumL+=l[i];sumR+=r[i];}
+    var meanL=sumL/Math.max(1,n),meanR=sumR/Math.max(1,n);
+    var cross=0,ll=0,rr=0;
+    for(var j=0;j<n;j++){
+      var a=l[j]-meanL,b=r[j]-meanR;
+      cross+=a*b;ll+=a*a;rr+=b*b;
+    }
+    var energy=Math.sqrt(ll/Math.max(1,n))*Math.sqrt(rr/Math.max(1,n));
+    if(energy<1e-6)return 0;
+    return clamp(cross/Math.sqrt(ll*rr),-1,1);
+  }
+  function smoothCorrelation(value) {
+    var now=Date.now(),dt=correlationLastTime?Math.min(0.25,(now-correlationLastTime)/1000):0.05;
+    correlationLastTime=now;
+    var alpha=1-Math.exp(-dt/0.6);
+    if(correlationSmooth===null||!isFinite(correlationSmooth))correlationSmooth=value;
+    else correlationSmooth+=alpha*(value-correlationSmooth);
+    return clamp(correlationSmooth,-1,1);
   }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function paintStrip(col,lvl) {
@@ -1378,15 +1395,12 @@
     setText('miniPeakVal',formatDb(peakMax));
     setText('miniRmsVal',formatDb(rmsDb));
     setText('miniPlrVal',formatDb(plrDb));
-    if(stereoAvailable&&correlation!==null){
-      var pos=clamp((correlation+1)*50,0,100);
-      var bar=byId('phaseBarFill');if(bar)bar.style.left=pos+'%';
-      var cur=byId('miniPhaseCursor');if(cur)cur.style.left=pos+'%';
-    }else{
-      setText('lufsReadout',formatDb(integratedLufs));
-      var barOff=byId('phaseBarFill');if(barOff)barOff.style.left='50%';
-      var curOff=byId('miniPhaseCursor');if(curOff)curOff.style.left='50%';
-    }
+    var phaseValue=correlation===null?0:correlation;
+    var phasePos=clamp((phaseValue+1)*50,0,100);
+    var phaseColor=phaseValue<0?'#FF3B30':'#34EE77';
+    var phaseGlow=phaseValue<0?'#FF3B30':'#2EE66B';
+    var phaseBar=byId('phaseBarFill');if(phaseBar){phaseBar.style.left=phasePos+'%';phaseBar.style.background=phaseColor;phaseBar.style.boxShadow='0 0 8px '+phaseGlow;}
+    var phaseMini=byId('miniPhaseCursor');if(phaseMini){phaseMini.style.left=phasePos+'%';phaseMini.style.background=phaseColor;phaseMini.style.boxShadow='0 0 7px '+phaseGlow;}
   }
   function setupLoudnessProcessor() {
     blockSamples=Math.max(1,Math.round(sampleRate*0.4));
@@ -1433,14 +1447,18 @@
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
     rmsDb=db(stereoAvailable?Math.sqrt((l.energy+r.energy)/2):l.rms);
     truePeakDb=db(stereoAvailable?Math.max(truePeak(leftTime),truePeak(rightTime)):truePeak(leftTime));
-    correlation=stereoAvailable?calcCorrelation(leftTime,rightTime):null;
+    var phaseTarget;
+    if(l.rms<1e-6)phaseTarget=0;
+    else if(!stereoAvailable||!rightTime)phaseTarget=1;
+    else phaseTarget=calcCorrelation(leftTime,rightTime);
+    correlation=smoothCorrelation(phaseTarget);
     plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
     history.unshift(Math.min(1,Math.max(l.rms*2.8,l.peak*0.82)));
     if(history.length>280)history.pop();
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters() {
-    loudnessBlocks=[];integratedLufs=null;plrDb=null;history=[];
+    loudnessBlocks=[];integratedLufs=null;plrDb=null;history=[];correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
   }
@@ -1452,7 +1470,7 @@
     if(silentGain){try{silentGain.disconnect();}catch(e){}}
     loudnessProcessor=null;silentGain=null;
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;
-    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;stereoAvailable=false;
+    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
     window.__latinMicData=null;history=[];spectrumPeak=null;resetMeters();
     setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','MICRÓFONO APAGADO');
@@ -1486,7 +1504,7 @@
         splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
       }else source.connect(leftAnalyser);
       kFilters=makeKFilters();resetMeters();setupLoudnessProcessor();
-      setText('micStatus',stereoAvailable?'ENTRADA ESTÉREO REAL':'ENTRADA MONO · FASE N/A');
+      setText('micStatus',stereoAvailable?'ENTRADA ESTÉREO REAL':'ENTRADA MONO · FASE +1');
       micButton.classList.add('active');micButton.textContent='DESACTIVAR MICRÓFONO';
       loop();
     }catch(err){
