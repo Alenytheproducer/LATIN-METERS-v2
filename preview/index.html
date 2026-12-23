@@ -1365,6 +1365,8 @@
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0],tonalReleaseStartValues=[0,0,0,0],tonalReleaseDuration=0,tonalReleaseElapsed=0;
   var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120, maxSamplePeakDb = -120;
+  // Ventanas RMS solapadas observadas durante VOZ AISLADA; estadísticas descriptivas, no detector de voz.
+  var aiVocalRmsStats = {min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
   var loudnessElapsedSamples = 0;
@@ -2113,6 +2115,13 @@
       plrDb:plrDb,
       correlation:stereoAvailable?correlation:null,
       spectrum:spectrum,
+      vocalRmsStats:aiVocalRmsStats.count?{
+        minDbfs:db(aiVocalRmsStats.min),
+        averageDbfs:db(aiVocalRmsStats.sum/aiVocalRmsStats.count),
+        maxDbfs:db(aiVocalRmsStats.max),
+        maxCrestDb:aiVocalRmsStats.maxCrestDb,
+        windows:aiVocalRmsStats.count
+      }:null,
       readiness:{
         momentary:seconds>=0.4,
         shortTerm:seconds>=3,
@@ -2138,6 +2147,12 @@
       var vocalPeak=snapshot.maxSamplePeakDb>-119.9?snapshot.maxSamplePeakDb.toFixed(1)+' dBFS':'sin pico medible';
       var vocalRms=snapshot.rmsDbfs!==null?snapshot.rmsDbfs.toFixed(1)+' dBFS':'RMS no disponible';
       findings.push('LECTURA DE CAPTURA VOCAL · pico de muestra máximo: '+vocalPeak+'; RMS de la ventana actual: '+vocalRms+'; canales: '+snapshot.channels+'. Son mediciones de nivel, no una valoración de la interpretación ni de la calidad sonora.');
+      if(snapshot.vocalRmsStats){
+        findings.push('ESTADÍSTICAS RMS · mínimo '+snapshot.vocalRmsStats.minDbfs.toFixed(1)+' dBFS; promedio '+snapshot.vocalRmsStats.averageDbfs.toFixed(1)+' dBFS; máximo '+snapshot.vocalRmsStats.maxDbfs.toFixed(1)+' dBFS; factor de cresta máximo observado '+(snapshot.vocalRmsStats.maxCrestDb===null?'no disponible':snapshot.vocalRmsStats.maxCrestDb.toFixed(1)+' dB')+'. '+snapshot.vocalRmsStats.windows+' ventanas RMS solapadas.');
+        findings.push('INTERPRETACIÓN LIMITADA: estas estadísticas describen nivel y variación de la señal completa, incluidas pausas; no separan automáticamente voz, respiraciones, silencios o ruido de fondo.');
+      }else{
+        findings.push('ESTADÍSTICAS RMS: esperando las primeras ventanas de análisis vocal.');
+      }
       findings.push('PARA EL SIGUIENTE DIAGNÓSTICO VOCAL hacen falta escucha y comprobaciones específicas: ruido entre frases, consonantes/sibilancia, plosivas, afinación, proximidad y consistencia de interpretación. Este medidor no puede confirmar esos aspectos por sí solo.');
     }
     if(snapshot.maxSamplePeakDb>=0) {
@@ -2184,6 +2199,10 @@
       'CORRELACIÓN '+(snapshot.correlation===null?'NO DISPONIBLE':snapshot.correlation.toFixed(2)),
       'BANDAS ESPECTRALES · NIVEL MEDIO POR BIN (dB):'
     ];
+    if(snapshot.context==='vocal'&&snapshot.vocalRmsStats){
+      rows.push('VOZ · RMS MIN / PROM / MAX '+fmt(snapshot.vocalRmsStats.minDbfs,' / ') +fmt(snapshot.vocalRmsStats.averageDbfs,' / ') +fmt(snapshot.vocalRmsStats.maxDbfs,' dBFS'));
+      rows.push('VOZ · FACTOR DE CRESTA MÁX. '+fmt(snapshot.vocalRmsStats.maxCrestDb,' dB')+' · '+snapshot.vocalRmsStats.windows+' ventanas solapadas');
+    }
     snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
     rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
     if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
@@ -2202,6 +2221,16 @@
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);maxSamplePeakDb=Math.max(maxSamplePeakDb,leftPeakDb,rightPeakDb);leftRms=l.rms;rightRms=r.rms;
+    if(aiSignalContext==='vocal'){
+      var vocalWindowRms=stereoAvailable?Math.sqrt((l.rms*l.rms+r.rms*r.rms)/2):l.rms;
+      var vocalWindowPeak=Math.max(l.peak,stereoAvailable?r.peak:l.peak);
+      if(vocalWindowRms>0&&isFinite(vocalWindowRms)){
+        aiVocalRmsStats.min=Math.min(aiVocalRmsStats.min,vocalWindowRms);
+        aiVocalRmsStats.max=Math.max(aiVocalRmsStats.max,vocalWindowRms);
+        aiVocalRmsStats.sum+=vocalWindowRms;aiVocalRmsStats.count++;
+        if(vocalWindowPeak>0){var crestDb=20*Math.log10(vocalWindowPeak/vocalWindowRms);if(isFinite(crestDb))aiVocalRmsStats.maxCrestDb=aiVocalRmsStats.maxCrestDb===null?crestDb:Math.max(aiVocalRmsStats.maxCrestDb,crestDb);}
+      }
+    }
     
     // True Peak is measured continuously in the audio processor, not on RAF snapshots.
     var phaseTarget;
@@ -2218,6 +2247,7 @@
   function resetMeters(preserveSpectrum) {
     // Reset instantaneous peak and RMS state together with accumulated measurements.
     leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;maxSamplePeakDb=-120;leftRms=0;rightRms=0;
+    aiVocalRmsStats={min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
     integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
