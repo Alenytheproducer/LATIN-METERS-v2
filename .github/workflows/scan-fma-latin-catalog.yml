@@ -17,6 +17,13 @@ jobs:
         run: python -m pip install pandas
       - name: Scan FMA metadata (no audio download)
         run: python research/tonal_reference/scan_fma_metadata.py
+      - name: Scan Openverse (no audio download)
+        run: python research/tonal_reference/scan_openverse_latin.py
+      - name: Upload Openverse candidate report
+        uses: actions/upload-artifact@v4
+        with:
+          name: openverse-latin-candidates
+          path: openverse_latin_scan/
       - name: Upload candidate report
         uses: actions/upload-artifact@v4
         with:
