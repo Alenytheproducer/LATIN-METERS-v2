@@ -11,7 +11,7 @@ function extract(name) {
 }
 
 const calcChannel = vm.runInNewContext(`${extract('calcChannel')}; calcChannel;`);
-const rmsMatch = html.match(/function rmsAes17Db\\(value\\) \\{[^\\n]*\\}/);
+const rmsMatch = html.match(/function rmsAes17Db\(value\) \{[^\n]*\}/);
 assert.ok(rmsMatch, 'No se encontró rmsAes17Db().');
 const rmsAes17Db = vm.runInNewContext(`${rmsMatch[0]}; rmsAes17Db;`);
 
@@ -45,7 +45,7 @@ for (const amplitude of [1,0.5,0.1,0.01]) {
     `RMS AES17 incorrecto para senoide de amplitud ${amplitude}: ${rmsAes17Db(measured.rms)} dBFS`);
 }
 
-const displayCode = html.match(/var rmsCombined=stereoAvailable\\?Math\\.sqrt\\(\\(leftRms\\*leftRms\\+rightRms\\*rightRms\\)\\/2\\):leftRms;\\s*var rmsDisplayDb = rmsAes17Db\\(rmsCombined\\);/);
+const displayCode = html.match(/var rmsCombined=stereoAvailable\?Math\.sqrt\(\(leftRms\*leftRms\+rightRms\*rightRms\)\/2\):leftRms;\s*var rmsDisplayDb = rmsAes17Db\(rmsCombined\);/);
 assert.ok(displayCode, 'No se encontró la combinación RMS estéreo del display.');
 function displayRms(left,right,stereo) {
   const ctx=vm.createContext({leftRms:left,rightRms:right,stereoAvailable:stereo,rmsAes17Db});
@@ -59,7 +59,7 @@ assert.ok(Math.abs(displayRms(halfSineRms,0,true)-(-9.0309))<0.001,
 assert.ok(Math.abs(displayRms(halfSineRms,0,false)-(-6.0206))<0.001,
   'El modo mono debe usar el RMS del canal izquierdo.');
 
-const firMatch=html.match(/var truePeakFir = (\\[[\\s\\S]*?\\n  \\]);/);
+const firMatch=html.match(/var truePeakFir = (\[[\s\S]*?\n  \]);/);
 assert.ok(firMatch,'No se encontró la matriz FIR de True Peak.');
 const sourceFir=vm.runInNewContext(firMatch[1]);
 const officialFir=[
@@ -73,7 +73,7 @@ const officialFir=[
  [-0.1022949218750,-0.2003173828125,-0.16650390625,-0.0594482421875],
  [0.0476074218750,0.1015625,0.0891113281250,0.033203125],
  [-0.0266113281250,-0.0582275390625,-0.0517578125,-0.0196533203125],
- [0.0148925781250,0.0330810546875,0.029296875,-0.0109863281250],
+ [0.0148925781250,0.0330810546875,0.0292968750,0.0109863281250],
  [-0.00830078125,-0.0189208984375,-0.0291748046875,0.001708984375]
 ];
 assert.deepEqual(JSON.parse(JSON.stringify(sourceFir)),officialFir,
