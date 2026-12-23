@@ -1533,16 +1533,6 @@
           wCtx.fill();
           wCtx.shadowBlur = 0;
         }
-        // Cabezal visible: comienza a la derecha y recorre la waveform hacia la izquierda.
-        if (micWaveHistory.length > 0) {
-          var playheadX = gw - ((micWaveHistory.length - 1) / 279) * gw;
-          wCtx.beginPath();
-          wCtx.moveTo(playheadX, limitTop);
-          wCtx.lineTo(playheadX, limitBot);
-          wCtx.strokeStyle = 'rgba(255,255,255,0.72)';
-          wCtx.lineWidth = 1.2 * sc;
-          wCtx.stroke();
-        }
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#9CA3AF';
         wCtx.fillText('LIVE MIC', 5 * sc, 10 * sc);
