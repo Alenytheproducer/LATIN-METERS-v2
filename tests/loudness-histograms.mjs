@@ -13,9 +13,9 @@ function extract(name) {
 }
 const declarations = `
 var integratedHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/INTEGRATED_HIST_STEP)+1);
-var integratedHistPower=new Float64Array(integratedHistCount.length),integratedHistTotal=0;
+var integratedHistPower=new Float64Array(integratedHistCount.length),integratedHistTotal=0,integratedHistPowerTotal=0,integratedHistMaxIndex=-1;
 var lraHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/LRA_HIST_STEP)+1);
-var lraHistPower=new Float64Array(lraHistCount.length),lraHistTotal=0;
+var lraHistPower=new Float64Array(lraHistCount.length),lraHistTotal=0,lraHistPowerTotal=0,lraHistMaxIndex=-1;
 `;
 const source = [
   constants,declarations,clampFn,
@@ -28,8 +28,8 @@ assert.equal(ctx.integratedHistCount.length,120001,'El histograma integrado debe
 assert.equal(ctx.lraHistCount.length,120001,'El histograma LRA debe ser fijo y de alta resolución.');
 
 function reset() {
-  ctx.integratedHistCount.fill(0);ctx.integratedHistPower.fill(0);ctx.integratedHistTotal=0;
-  ctx.lraHistCount.fill(0);ctx.lraHistPower.fill(0);ctx.lraHistTotal=0;
+  ctx.integratedHistCount.fill(0);ctx.integratedHistPower.fill(0);ctx.integratedHistTotal=0;ctx.integratedHistPowerTotal=0;ctx.integratedHistMaxIndex=-1;
+  ctx.lraHistCount.fill(0);ctx.lraHistPower.fill(0);ctx.lraHistTotal=0;ctx.lraHistPowerTotal=0;ctx.lraHistMaxIndex=-1;
 }
 function directIntegrated(levels) {
   const abs=levels.filter(v=>Number.isFinite(v)&&v>=-70);
