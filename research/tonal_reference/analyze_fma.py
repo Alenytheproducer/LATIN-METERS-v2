@@ -21,7 +21,7 @@ TRACKS = [
     ("Chris Wolverine Matthew", "DONT WORRY", "https://freemusicarchive.org/music/chris-wolverine-matthew/single/dont-worry-1/"),
     ("Elijah_K", "Slow Fire", "https://freemusicarchive.org/music/elijah-k/single/slow-fire/"),
     ("Tadiwanaishe", "La Discoteca", "https://freemusicarchive.org/music/tadiwanaishe/wi-fi/la-discoteca/"),
-    ("1000 Handz", "Turquoise Water", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/turquoise-water/"),
+    ("1000 Handz", "Turqouise Water", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/turqouise-water/"),
 ]
 
 def get_page(url):
