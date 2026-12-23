@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LATIN METERS v2.0 | CHASIS</title>
+<style>
+  @import url('https://googleapis.com');
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    background-color: #020203;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    padding: 20px;
+    overflow-x: auto;
+  }
+
+  /* ESTRUCTURA RACK 19" ALUMINIO NEGRO MATE */
+  .rack-unit {
+    width: 1140px;
+    min-width: 1140px;
+    height: 520px;
+    margin: auto;
+    display: flex;
+    background: #101114;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1.5px solid #040406;
+    border-left: 1px solid #18191E;
+    border-right: 1px solid #18191E;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 1);
+    position: relative;
+  }
+
+  /* MICRO-TEXTURA ORGÁNICA SIN PUNTITOS */
+  .anodized-finish {
+    position: absolute;
+    inset: 0;
+    opacity: 0.025;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 2;
+  }
+
+  /* OREJAS LATERALES */
+  .rack-ear {
+    width: 38px;
+    height: 100%;
+    background: linear-gradient(180deg, #16171B 0%, #101114 55%, #0C0D10 100%);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .rack-ear.left {
+    border-right: 1.5px solid #050507;
+    box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.75);
+  }
+  .rack-ear.right {
+    border-left: 1.5px solid #050507;
+    box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.75);
+  }
+
+  /* TORNILLOS PHILLIPS NEGROS CON REFLEJO SUPERIOR */
+  .screw {
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 18%, #555966 0%, #18191E 45%, #0A0B0D 100%);
+    border: 1px solid #060608;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .screw::before, .screw::after {
+    content: '';
+    position: absolute;
+    background: #060608;
+  }
+
+  /* Tornillos grandes en orejas (13px) */
+  .screw.ear { width: 13px; height: 13px; }
+  .screw.ear::before { width: 7px; height: 1.5px; }
+  .screw.ear::after { width: 1.5px; height: 7px; }
+  .ear-top { top: 14px; left: 12px; }
+  .ear-bot { bottom: 14px; left: 12px; }
+
+  /* Tornillos pequeños internos (11px) */
+  .screw.inner { width: 11px; height: 11px; }
+  .screw.inner::before { width: 6px; height: 1.5px; }
+  .screw.inner::after { width: 1.5px; height: 6px; }
+
+  /* CUERPO CENTRAL METÁLICO */
+  .rack-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #191A1F 0%, #121317 50%, #0F1013 100%);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+  }
+
+  /* FRANJA SUPERIOR CON LUZ DE ESTUDIO */
+  .top-plate {
+    height: 118px;
+    width: 100%;
+    background: linear-gradient(180deg, #1C1D22 0%, #15161B 70%, #121317 100%);
+    border-bottom: 1.5px solid #060608;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 1px 0 rgba(255, 255, 255, 0.10);
+    position: relative;
+  }
+
+  .tp-tl { top: 14px; left: 14px; }
+  .tp-tr { top: 14px; right: 14px; }
+  .tp-bl { bottom: 12px; left: 14px; }
+  .tp-br { bottom: 12px; right: 14px; }
+
+  /* PLACA INFERIOR CON BAHÍA HUNDIDA */
+  .bottom-plate {
+    flex: 1;
+    padding: 13px 16px 34px 16px;
+    background: linear-gradient(180deg, #141519 0%, #101114 100%);
+    position: relative;
+    display: flex;
+  }
+
+  .bp-bl { bottom: 12px; left: 14px; }
+  .bp-br { bottom: 12px; right: 14px; }
+
+  /* DOBLE BISEL 3D CON ESQUINAS REDONDEADAS */
+  .recess-outer {
+    flex: 1;
+    border-top: 2px solid #060709;
+    border-left: 2px solid #07080A;
+    border-right: 2px solid #07080A;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    background: #0C0D10;
+    padding: 5px;
+    display: flex;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.92);
+  }
+
+  .recess-inner {
+    flex: 1;
+    border-top: 1.5px solid #050507;
+    border-left: 1.5px solid #060709;
+    border-right: 1.5px solid #060709;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 4px;
+    background: radial-gradient(ellipse at 50% 35%, #14151A 0%, #0D0E11 65%, #0A0B0D 100%);
+    box-shadow: inset 0 10px 26px rgba(0, 0, 0, 0.95);
+  }
+
+  .brand-container {
+    position: absolute;
+    top: 23px;
+    left: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    z-index: 5;
+  }
+
+  .latin-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    transform: scaleX(1.08);
+    transform-origin: left center;
+    color: #FFFFFF;
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.8),
+      0 0 16px rgba(184, 77, 255, 0.95),
+      0 0 30px rgba(168, 85, 247, 0.7);
+    line-height: 1;
+  }
+
+  .king-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.6px;
+    color: #5EEAD4;
+    background: linear-gradient(180deg, rgba(46, 230, 107, 0.14) 0%, rgba(16, 185, 129, 0.04) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.65);
+    border-radius: 4px;
+    padding: 5px 15px;
+    box-shadow:
+      0 0 12px rgba(46, 230, 107, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    line-height: 1;
+  }  .recess-inner {
+    padding: 10px;
+    display: flex;
+  }
+
+  .modules-stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.48fr 0.95fr 1.05fr 0.85fr;
+    gap: 12px;
+    height: 100%;
+  }
+
+  .spec-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 12px 9px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .spec-title {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #F3F4F6;
+    margin-bottom: 8px;
+  }
+
+  .spec-canvas-wrap {
+    height: 255px;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: #08080B;
+  }
+
+  .spec-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .spec-footer {
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    color: #9CA3AF;
+    margin-top: 7px;
+  }
+
+
+  .loud-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .loud-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 8px 0 14px 0;
+  }
+
+  .loud-select {
+    flex: 1;
+    background: linear-gradient(180deg, #211933 0%, #130E1F 100%);
+    border: 1px solid #B84DFF;
+    border-radius: 4px;
+    color: #F3F4F6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 5px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 10px rgba(184, 77, 255, 0.3);
+    cursor: pointer;
+    min-width: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+  .loud-select option { background: #130E1F; color: #F3F4F6; }
+
+  .loud-rst {
+    background: linear-gradient(180deg, #24252E 0%, #16171D 100%);
+    border: 1px solid #454754;
+    border-radius: 4px;
+    color: #E5E7EB;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 9px;
+    cursor: pointer;
+  }
+
+  .loud-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* CAJA CON DOBLE COLUMNA DE LEDS */
+  .dual-meter-box {
+    display: flex;
+    gap: 3px;
+    height: 238px;
+    background: #050507;
+    padding: 4px;
+    border: 1px solid #2A2B36;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+  }
+
+  .led-strip-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+    justify-content: flex-end;
+  }
+
+  .led-seg-item {
+    width: 8px;
+    height: 5.5px;
+    border-radius: 1px;
+    background: #171820;
+  }
+
+  .loud-center {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  /* NÚMERO -8.2 EN PÚRPURA NEÓN COMO LA FOTO */
+  .lufs-val {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: #C86BFF;
+    line-height: 1;
+    text-shadow: 0 0 14px rgba(184, 77, 255, 0.75), 0 0 28px rgba(168, 85, 247, 0.45);
+  }
+
+  .lufs-lbl {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #C86BFF;
+    text-shadow: 0 0 10px rgba(184, 77, 255, 0.6);
+    margin: 4px 0 24px 0;
+  }
+
+  .metric-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .metric-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .metric-tag {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #9CA3AF;
+    margin: 0;
+  }
+
+  .metric-tp {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #34EE77;
+    text-shadow: 0 0 8px rgba(255, 59, 48, 0.45);
+    margin: 0;
+  }
+
+  .metric-plr {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #34EE77;
+    text-shadow: 0 0 8px rgba(46, 230, 107, 0.45);
+  }
+
+  .vec-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 12px 9px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vec-canvas-wrap {
+    width: 260px;
+    height: 205px;
+    margin: 6px auto 0 auto;
+    position: relative;
+  }
+
+  .vec-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .phase-section {
+    margin-top: auto;
+    padding: 0 4px;
+  }
+
+  .phase-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #9CA3AF;
+    margin-bottom: 4px;
+  }
+
+  .phase-rail {
+    height: 9px;
+    background: #0D0E12;
+    border: 1px solid #2C2E3A;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .phase-rail::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    z-index: 2;
+  }
+
+  .phase-glow-bar {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: #34EE77;
+    box-shadow: 0 0 10px #2EE66B;
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+
+  .tonal-panel {
+    background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 12px rgba(184, 77, 255, 0.18);
+    padding: 11px 10px 14px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tonal-status-box {
+    align-self: center;
+    margin: 9px 0 14px 0;
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(46, 230, 107, 0.55);
+    background: rgba(46, 230, 107, 0.08);
+    color: #34EE77;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    box-shadow: 0 0 8px rgba(46, 230, 107, 0.18);
+  }
+
+  .tonal-grid {
+    position: relative;
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 0 4px;
+    gap: 12px;
+  }
+
+  .tonal-curve-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.20;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tonal-ch {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tonal-ch-lbl {
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.25px;
+    color: #9CA3AF;
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+
+  .tonal-rail {
+    flex: 1;
+    width: 18px;
+    min-height: 150px;
+    background: linear-gradient(180deg, rgba(255,59,48,0.07) 0%, #060608 35%, #060608 65%, rgba(255,59,48,0.07) 100%);
+    border: 1px solid #282A36;
+    border-radius: 4px;
+    position: relative;
+    display: block;
+    overflow: visible;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  .tonal-rail::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: 50%;
+    height: 1px;
+    background: rgba(255,255,255,0.55);
+    box-shadow: 0 0 5px rgba(255,255,255,0.25);
+  }
+
+  .tonal-purp-stem {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 0;
+    background: #34EE77;
+    box-shadow: 0 0 8px currentColor;
+    border-radius: 3px;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+
+  .tonal-cap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    background: linear-gradient(180deg, #23242E 0%, #13141A 100%);
+    border: 2px solid #34EE77;
+    border-radius: 3px;
+    box-shadow: 0 0 10px rgba(46, 230, 107, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+  }
+
+  .tonal-cap::after {
+    content: '';
+    width: 7px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 0 5px currentColor;
+  }
+
+  .tonal-reference-note {
+    text-align: center;
+    color: #9CA3AF;
+    font-size: 7px;
+    letter-spacing: 0.6px;
+    margin: -7px 0 9px;
+  }
+
+  /* SELECTOR CENTRAL SUPERIOR (MINI | NORMAL) */
+  .top-size-dock {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    background: #0A0B0E;
+    border: 1px solid #2A2C35;
+    border-radius: 6px;
+    padding: 3px;
+    gap: 3px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.06);
+    z-index: 6;
+  }
+
+  .size-btn {
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    border: 1px solid #2E303B;
+    color: #9CA3AF;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    padding: 6px 26px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .size-btn:hover { color: #FFFFFF; }
+
+  .size-btn.active {
+    background: linear-gradient(180deg, #3A205C 0%, #1F1133 100%);
+    border: 1px solid #C86BFF;
+    color: #FFFFFF;
+    box-shadow: 0 0 14px rgba(184, 77, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* BOTONERA DERECHA (MONO, SIDES, DIM + VST3) */
+  .top-right-dock {
+    position: absolute;
+    top: 20px;
+    right: 42px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 6;
+  }
+
+  .led-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    border: 1px solid #323440;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #E5E7EB;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .led-pill.is-off { color: #6B7280; }
+
+  .led-orb {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+  }
+  .orb-red { background: #FF3B30; box-shadow: 0 0 8px #FF3B30; }
+  .orb-purp { background: #C061FF; box-shadow: 0 0 8px #C061FF; }
+  .led-pill.is-off .led-orb { opacity: 0.25; box-shadow: none; }
+
+  .vst3-logo {
+    border: 1px solid #525563;
+    border-radius: 4px;
+    overflow: hidden;
+    width: 36px;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    background: #1B1D24;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+  }
+  .vst3-top { display: block; font-size: 8px; color: #E5E7EB; padding: 2.5px 0; letter-spacing: 0.5px; }
+  .vst3-bot { display: block; font-size: 10px; background: #2EE66B; color: #050507; padding: 1.5px 0; }
+
+  /* TEXTO INFERIOR DEL RACK */
+  .rack-bottom-credits {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #6B7280;
+    pointer-events: none;
+  }
+
+
+/* TRANSICIÓN Y CHASIS REDONDEADO SIN OREJAS PARA MODO MINI */
+  .rack-unit {
+    transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease;
+  }
+  .rack-unit.is-mini {
+    height: 122px;
+    border-radius: 10px;
+    border: 1.5px solid #2E303A;
+    background: linear-gradient(180deg, #1E2026 0%, #131418 50%, #0E0F12 100%);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .rack-unit.is-mini .rack-ear,
+  .rack-unit.is-mini .top-plate,
+  .rack-unit.is-mini .bottom-plate {
+    display: none;
+  }
+  .rack-unit.is-mini .rack-center {
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+  }
+
+  .mini-rack-view {
+    display: none;
+    height: 100%;
+    width: 100%;
+    padding: 12px 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rack-unit.is-mini .mini-rack-view {
+    display: flex;
+  }
+
+  /* 4 Tornillos en las esquinas del chasis Mini */
+  .m-scr-tl { top: 8px; left: 8px; }
+  .m-scr-tr { top: 8px; right: 8px; }
+  .m-scr-bl { bottom: 8px; left: 8px; }
+  .m-scr-br { bottom: 8px; right: 8px; }
+
+  /* Izquierda Mini */
+  .mini-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 145px;
+    flex-shrink: 0;
+  }
+  .mini-logo-txt {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #E5E7EB;
+    text-shadow: 0 0 12px rgba(184, 77, 255, 0.65);
+    line-height: 1;
+  }
+  .mini-sub-txt {
+    font-family: system-ui, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #9CA3AF;
+    margin-bottom: 6px;
+  }
+  .mini-switch-row {
+    display: flex;
+    background: #0A0B0E;
+    border: 1px solid #2A2C35;
+    border-radius: 5px;
+    padding: 2px;
+    gap: 3px;
+    width: fit-content;
+  }
+  .mini-sw-btn {
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    border: 1px solid #2D2F3A;
+    color: #9CA3AF;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .mini-sw-btn.active {
+    background: linear-gradient(180deg, #3A205C 0%, #1F1133 100%);
+    border-color: #C86BFF;
+    color: #FFFFFF;
+    box-shadow: 0 0 10px rgba(184, 77, 255, 0.55);
+  }
+
+  /* Waveform Mini */
+  .mini-wave-panel {
+    width: 295px;
+    height: 92px;
+    flex-shrink: 0;
+    background: #08090C;
+    border: 1px solid #5D3391;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 8px rgba(184, 77, 255, 0.15);
+    overflow: hidden;
+  }
+  .mini-wave-panel canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Loudness Mini (Número -8.2 en blanco brillante como la foto) */
+  .mini-loud-panel {
+    width: 260px;
+    flex: 0 0 260px;
+    box-sizing: border-box;
+    height: 92px;
+    flex-shrink: 0;
+    background: #0B0C10;
+    border: 1px solid #2A2C38;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-loud-panel > div:first-child {
+    flex: 0 0 135px;
+    min-width: 135px;
+  }
+  .mini-loud-panel > div:last-child {
+    flex: 0 0 75px;
+    width: 75px;
+  }
+  .mini-loud-panel > div:last-child span {
+    display: inline-block;
+    width: 5ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-lufs-num {
+    display: inline-block;
+    width: 6ch;
+    flex: 0 0 6ch;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
+    font-weight: 800;
+    color: #C86BFF;
+    text-shadow: 0 0 14px rgba(184, 77, 255, 0.75), 0 0 28px rgba(168, 85, 247, 0.45);
+    line-height: 1;
+  }
+
+  /* Stereo & Fase Mini */
+  .mini-stereo-panel {
+    height: 92px;
+    flex-shrink: 0;
+    background: #0B0C10;
+    border: 1px solid #2A2C38;
+    border-radius: 6px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-vec-box {
+    width: 74px;
+    height: 74px;
+  }
+  .mini-vec-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mini-bars-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 118px;
+  }
+  .mini-h-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #9CA3AF;
+  }
+  .mini-h-track {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+  }
+  .mini-h-seg {
+    height: 8px;
+    flex: 1;
+    background: #171820;
+    border-radius: 1px;
+  }
+  /* Indicador vertical verde en barra PHASE */
+  .mini-phase-cursor {
+    position: absolute;
+    left: 76%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: #34EE77;
+    box-shadow: 0 0 10px #2EE66B;
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+
+  /* Derecha Mini */
+  .mini-right-col {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-led-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mini-led-stack .led-pill {
+    padding: 3.5px 10px;
+    font-size: 9px;
+    border-radius: 4px;
+  }
+  .mini-vst-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+  .mini-vst-pill {
+    border: 1px solid #4B4E5C;
+    background: #181920;
+    color: #D1D5DB;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  .mini-mix-ok {
+    border: 1px solid #2EE66B;
+    background: rgba(46, 230, 107, 0.1);
+    color: #34EE77;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(46, 230, 107, 0.25);
+  }
+
+
+  .mic-control-outside {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    z-index: 9999; display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border: 1px solid #343640; border-radius: 10px;
+    background: rgba(15,16,20,.96); box-shadow: 0 10px 35px rgba(0,0,0,.65);
+    color: #d1d5db; font: 700 11px Inter, sans-serif; letter-spacing: .7px;
+  }
+  .mic-control-outside button {
+    border: 1px solid #525560; border-radius: 6px; padding: 9px 15px;
+    color: #e5e7eb; background: #20222a; font-weight: 800; letter-spacing: .8px;
+    cursor: pointer;
+  }
+  .mic-control-outside button.active { color: #34ee77; border-color: #34ee77; box-shadow: 0 0 12px rgba(46,230,107,.22); }
+  #micStatus { color: #9ca3af; font-size: 10px; min-width: 92px; }
+  .test-controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .test-controls select,.test-controls input { accent-color:#34ee77; }
+  .test-controls select { max-width:105px; background:#20222a; color:#e5e7eb; border:1px solid #525560; border-radius:5px; padding:7px 5px; font-size:10px; }
+  .test-controls label { display:flex; align-items:center; gap:4px; color:#9ca3af; font-size:9px; white-space:nowrap; }
+  .test-controls input[type=range] { width:65px; }
+  #testSignalBtn.active { color:#34ee77; border-color:#34ee77; box-shadow:0 0 12px rgba(46,230,107,.22); }
+  .meter-over { color:#FF3B30 !important; text-shadow:0 0 9px rgba(255,59,48,.75) !important; }
+  #testClipStatus { color:#FF3B30; font-size:10px; font-weight:900; letter-spacing:1px; display:none; }
+  #testClipStatus.active { display:inline-block; text-shadow:0 0 8px rgba(255,59,48,.8); }
+  @media(max-width:650px) { .mic-control-outside { width:calc(100% - 20px); bottom:8px; justify-content:center; gap:6px; padding:7px; flex-wrap:wrap; } .mic-control-outside button { padding:7px 9px; font-size:10px; } .test-controls { gap:4px; } .test-controls select { max-width:82px; } .test-controls input[type=range] { width:48px; } #micStatus { min-width:0; font-size:9px; } }
+
+
+  /* LOUDNESS & DYNAMICS: interfaz enfocada en los cuatro medidores principales.
+     Los cálculos internos de LUFS se conservan para alimentar DYNAMIC PLR. */
+  .loud-panel .metric-item:nth-child(4),
+  .loud-panel .metric-item:nth-child(5),
+  .loud-panel .metric-item:nth-child(6) {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<div class="rack-unit">
+  <div class="anodized-finish"></div>
+
+  <!-- OREJA IZQUIERDA -->
+  <div class="rack-ear left">
+    <div class="screw ear ear-top"></div>
+    <div class="screw ear ear-bot"></div>
+  </div>
+
+  <!-- CUERPO CENTRAL -->
+  <div class="rack-center">
+    <!-- FRANJA SUPERIOR -->
+    <div class="top-plate">
+      <div class="brand-container">
+        <div class="latin-logo">LATIN METERS</div>
+        <div class="king-badge">KINGMUSIC</div>
+      </div>
+      <div class="screw inner tp-tl"></div>
+      <div class="screw inner tp-tr"></div>
+      <div class="screw inner tp-bl"></div>
+      <div class="screw inner tp-br"></div>
+
+      <div class="top-size-dock">
+        <button class="size-btn" id="btnModeMini">MINI</button>
+        <button class="size-btn active" id="btnModeNorm">NORMAL</button>
+      </div>
+
+      <div class="top-right-dock">
+        <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-red"></span>MONO</button>
+        <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-purp"></span>SIDES</button>
+        <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-red"></span>DIM</button>
+        <div class="vst3-logo"><span class="vst3-top">VST</span><span class="vst3-bot">3</span></div>
+      </div>
+    </div>
+
+    <!-- PLACA INFERIOR CON DOBLE BISEL 3D -->
+    <div class="bottom-plate">
+      <div class="recess-outer">
+        <div class="recess-inner">
+          <div class="modules-stage">
+            <div class="spec-panel">
+              <div class="spec-title">SPECTRUM ANALYZER</div>
+              <div class="spec-canvas-wrap">
+                <canvas id="spectrumCanvas"></canvas>
+              </div>
+              <div class="spec-footer">SLOW &nbsp;/&nbsp; FAST &nbsp;/&nbsp; PEAK</div>
+            </div>
+
+            <div class="loud-panel">
+              <div class="spec-title">LOUDNESS &amp; DYNAMICS</div>
+              <div class="loud-top">
+                <select class="loud-select" id="lufsModeNormal" aria-label="Modo de medición LUFS"><option value="momentary">MOMENTARY</option><option value="short-term">SHORT-TERM</option><option value="integrated" selected>INTEGRATED</option></select>
+                <button class="loud-rst" id="btnRstLoud">RST</button>
+              </div>
+              <div class="loud-body">
+                <div class="dual-meter-box">
+                  <div class="led-strip-col" id="mPurpL"></div>
+                  <div class="led-strip-col" id="mMainL"></div>
+                </div>
+                <div class="loud-center">
+                  <div class="lufs-val" id="lufsReadout">--.-</div>
+                  <div class="lufs-lbl">LUFS</div>
+                  <div class="metric-stack">
+                    <div class="metric-item">
+                      <div class="metric-tag">PEAK</div>
+                      <div class="metric-plr" id="peakReadout" style="color:#34EE77;">--.- dBFS</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">TRUE PEAK</div>
+                      <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">DYNAMIC PLR</div>
+                      <div class="metric-plr" id="plrReadout">--.- dB</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">LOUDNESS RANGE</div>
+                      <div class="metric-plr" id="lraReadout">--.- LU</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">MAX MOMENTARY</div>
+                      <div class="metric-plr" id="maxMomentaryReadout">--.- LUFS</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">MAX SHORT-TERM</div>
+                      <div class="metric-plr" id="maxShortTermReadout">--.- LUFS</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">RMS AES17</div>
+                      <div class="metric-plr" id="rmsReadout" style="color:#34EE77;text-shadow:0 0 8px rgba(52,238,119,0.45);">--.- dBFS</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="dual-meter-box">
+                  <div class="led-strip-col" id="mMainR"></div>
+                  <div class="led-strip-col" id="mPurpR"></div>
+                </div>
+              </div>
+            </div>
+
+                        <div class="vec-panel">
+              <div class="spec-title">STEREO VECTORSCOPE</div>
+              <div class="vec-canvas-wrap">
+                <canvas id="vectorscopeCanvas"></canvas>
+              </div>
+              <div class="phase-section">
+                <div class="phase-labels">
+                  <span>-1</span>
+                  <span>0</span>
+                  <span>+1</span>
+                </div>
+                <div class="phase-rail">
+                  <div class="phase-glow-bar" id="phaseBarFill"></div>
+                </div>
+                <div class="spec-footer">PHASE</div>
+              </div>
+            </div>
+                        <div class="tonal-panel">
+              <div class="spec-title">TONAL BALANCE</div>
+              <div class="tonal-status-box" id="tonalStatus">SIN SEÑAL</div>
+              <div class="tonal-reference-note" id="tonalReferenceNote">PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO</div>
+              <div class="tonal-grid">
+                <canvas id="tonalCurveCanvas" class="tonal-curve-background" aria-hidden="true"></canvas>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">SUB</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem0"></div>
+                    <div class="tonal-cap" id="tCap0"></div>
+                  </div>
+                </div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">LOW-MID</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem1"></div>
+                    <div class="tonal-cap" id="tCap1"></div>
+                  </div>
+                </div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">HIGH-MID</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem2"></div>
+                    <div class="tonal-cap" id="tCap2"></div>
+                  </div>
+                </div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">AIR</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem3"></div>
+                    <div class="tonal-cap" id="tCap3"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screw inner bp-bl"></div>
+      <div class="screw inner bp-br"></div>
+
+      <div class="rack-bottom-credits">KINGMUSIC © 2026 &nbsp;|&nbsp; LATIN METERS v2.0 &nbsp;|&nbsp; VST3 &nbsp;|&nbsp; 64-BIT</div>
+    </div>
+    <div class="mini-rack-view">
+        <div class="screw ear m-scr-tl"></div>
+        <div class="screw ear m-scr-tr"></div>
+        <div class="screw ear m-scr-bl"></div>
+        <div class="screw ear m-scr-br"></div>
+
+        <div class="mini-brand-col">
+          <div class="mini-logo-txt">LATIN METERS</div>
+          <div class="mini-sub-txt">KINGMUSIC</div>
+          <div class="mini-switch-row">
+            <button class="mini-sw-btn active" id="miniStayBtn">MINI</button>
+            <button class="mini-sw-btn" id="miniToNormBtn">NORM</button>
+          </div>
+        </div>
+
+        <div class="mini-wave-panel">
+          <canvas id="miniWaveCanvas"></canvas>
+        </div>
+
+        <div class="mini-loud-panel">
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; gap:5px;">
+              <select class="loud-select" id="lufsModeMini" aria-label="Modo de medición LUFS" style="padding:3px 8px; font-size:9px;"><option value="momentary">MOMENTARY</option><option value="short-term">SHORT-TERM</option><option value="integrated" selected>INTEGRATED</option></select>
+              <button class="loud-rst" style="padding:3px 8px; font-size:9px;" id="miniRstBtn">RST</button>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:6px;">
+              <span class="mini-lufs-num" id="miniLufsVal">--.-</span>
+              <span style="font-size:10px; font-weight:700; color:#9CA3AF;">LUFS</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; font-size:10px; font-weight:700;">
+            <div style="color:#9CA3AF;">PEAK <span id="miniPeakVal" style="color:#FF3B30; font-size:12px;">--.-</span></div>
+            <div style="color:#9CA3AF;">RMS <span id="miniRmsVal" style="color:#C86BFF; font-size:12px;">--.-</span></div>
+            <div style="color:#9CA3AF;">PLR <span id="miniPlrVal" style="color:#34EE77; font-size:12px;">--.-</span></div>
+          </div>
+        </div>
+
+        <div class="mini-stereo-panel">
+          <div class="mini-vec-box">
+            <canvas id="miniVecCanvas"></canvas>
+          </div>
+          <div class="mini-bars-col">
+            <div class="mini-h-row"><span>L</span><div class="mini-h-track" id="miniBarL"></div></div>
+            <div class="mini-h-row"><span>R</span><div class="mini-h-track" id="miniBarR"></div></div>
+            <div style="margin-top:3px;">
+              <div class="phase-rail" style="height:6px;"><div class="mini-phase-cursor" id="miniPhaseCursor"></div></div>
+              <div class="phase-labels" style="font-size:8px; margin-top:3px;"><span>-1</span><span>PHASE</span><span>+1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-right-col">
+          <div class="mini-led-stack">
+            <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-purp"></span>MONO</button>
+            <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb" style="background:#2EE66B;box-shadow:0 0 8px #2EE66B;"></span>SIDES</button>
+            <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb" style="background:#F59E0B;box-shadow:0 0 8px #F59E0B;"></span>DIM</button>
+          </div>
+          <div class="mini-vst-stack">
+            <div class="mini-vst-pill">VST3</div>
+            <div class="mini-mix-ok">MIX: OK</div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <!-- OREJA DERECHA -->
+  <div class="rack-ear right">
+    <div class="screw ear ear-top"></div>
+    <div class="screw ear ear-bot"></div>
+  </div>
+</div>
+
+<div class="mic-control-outside" aria-label="Entradas de audio">
+  <button id="micToggleBtn" type="button">ACTIVAR MICRÓFONO</button>
+  <div class="test-controls">
+    <select id="testWave" aria-label="Tipo de señal"><option value="sine">SINE</option><option value="square">SQUARE</option><option value="triangle">TRIANGLE</option><option value="sawtooth">SAW</option><option value="white">WHITE NOISE</option><option value="pink">PINK NOISE</option></select>
+    <select id="testMode" aria-label="Modo de canales"><option value="c">C · CENTER</option><option value="l">L · LEFT</option><option value="r">R · RIGHT</option><option value="s">S · SIDE</option><option value="stereo">STEREO WIDE</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
+    <label>Hz <input id="testFreq" type="range" min="0" max="1000" value="566"><span id="testFreqVal">1k</span></label>
+    <label>dBFS <input id="testLevel" type="range" min="-60" max="6" value="-18"><span id="testLevelVal">-18</span></label>
+    <span id="testClipStatus">CLIP</span>
+    <button id="testSignalBtn" type="button">SEÑAL INTERNA</button>
+  </div>
+  <span id="micStatus">ENTRADA APAGADA</span>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var micButton = document.getElementById('micToggleBtn');
+  var micStatus = document.getElementById('micStatus');
+  var testButton = document.getElementById('testSignalBtn');
+  var testNodes = [], testActive = false, testGains = [], testDelays = [], testClipHold = 0;
+  var spectrumCanvas = document.getElementById('spectrumCanvas');
+  var vectorCanvas = document.getElementById('vectorscopeCanvas');
+  var miniWaveCanvas = document.getElementById('miniWaveCanvas');
+  var miniVectorCanvas = document.getElementById('miniVecCanvas');
+  var dpr = Math.max(1, window.devicePixelRatio || 1);
+  var audioContext = null, stream = null, source = null, splitter = null;
+  var leftAnalyser = null, rightAnalyser = null, tonalLeftAnalyser = null, tonalRightAnalyser = null, frameId = 0;
+  var leftTime = null, rightTime = null, leftFreq = null, rightFreq = null, tonalLeftFreq = null, tonalRightFreq = null;
+  var tonalPowerAccum = new Float64Array(4), tonalSpectrumAccum = new Float64Array(31), tonalAccumSeconds = 0, tonalLastTime = 0;
+  var tonalSpectrumCenters = [20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+  var REGGAETON_CURVE_DB = [
+    -11.5, -4.8, -0.6,  1.3,  3.3,  6.1,  2.7,  1.0,
+      0.2, -0.7, -1.8, -2.8, -1.9, -0.8, -0.3,  0.0,
+      0.2,  0.4,  0.6,  1.1,  1.9,  2.4,  1.3,  0.4,
+     -0.3, -1.0, -2.0, -3.3, -4.6, -5.7, -6.2
+  ];
+  var TONAL_GROUPS = [
+    { name: 'SUB', start: 0, end: 7 },
+    { name: 'LOW-MID', start: 8, end: 14 },
+    { name: 'HIGH-MID', start: 15, end: 23 },
+    { name: 'AIR', start: 24, end: 30 }
+  ];
+  var stereoAvailable = false, sampleRate = 48000;
+  var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumBinPower = null, spectrumBinPowerReady = false, spectrumPeakHoldUntil = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0;
+  // Fixed-size loudness histograms keep long sessions memory- and CPU-bounded.
+  var LOUDNESS_HIST_MIN=-100, LOUDNESS_HIST_MAX=20, INTEGRATED_HIST_STEP=0.001, LRA_HIST_STEP=0.001;
+  var integratedHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/INTEGRATED_HIST_STEP)+1);
+  var integratedHistPower=new Float64Array(integratedHistCount.length), integratedHistTotal=0,integratedHistPowerTotal=0,integratedHistMaxIndex=-1;
+  var lraHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/LRA_HIST_STEP)+1);
+  var lraHistPower=new Float64Array(lraHistCount.length), lraHistTotal=0,lraHistPowerTotal=0,lraHistMaxIndex=-1;
+  var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
+  var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0],tonalReleaseStartValues=[0,0,0,0],tonalReleaseDuration=0,tonalReleaseElapsed=0;
+  var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120;
+  var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
+  var integratedUpdateHops = 0;
+  var loudnessElapsedSamples = 0;
+  var lufsMode = "integrated";
+  var correlationLastTime = 0;
+  var leftRms = 0, rightRms = 0;
+  var kFilters = null, loudnessProcessor = null, silentGain = null;
+  var energyRing = null, energyWrite = 0, energyCount = 0, energySum = 0, energySinceHop = 0, maxEnergySinceHop = 0;
+  var shortEnergyRing = null, shortEnergyWrite = 0, shortEnergyCount = 0, shortEnergySum = 0;
+  var blockSamples = 0, hopSamples = 0, maxHopSamples = 0, shortBlockSamples = 0;
+  var truePeakBufferL = null, truePeakBufferR = null;
+
+  function byId(id) { return document.getElementById(id); }
+  function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
+  function rmsAes17Db(value) { return value > 0 ? Math.max(-120,20*Math.log10(value)+3.0103) : -120; }
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+  function formatDb(value, suffix) {
+    return value === null || !isFinite(value) ? '--.-' : value.toFixed(1) + (suffix || '');
+  }
+  function sizeCanvas(canvas, width, height) {
+    if (!canvas) return null;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+  var spectrumCtx = sizeCanvas(spectrumCanvas, 330, 255);
+  var vectorCtx = sizeCanvas(vectorCanvas, 260, 205);
+  var miniWaveCtx = sizeCanvas(miniWaveCanvas, 295, 92);
+  var miniVectorCtx = sizeCanvas(miniVectorCanvas, 74, 74);
+
+  function makeBiquad(type, frequency, q, gainDb) {
+    var w = 2 * Math.PI * frequency / sampleRate;
+    var c = Math.cos(w), sn = Math.sin(w), alpha, A, b0, b1, b2, a0, a1, a2;
+    if (type === 'highpass') {
+      alpha = sn / (2 * q);
+      b0 = (1 + c) / 2; b1 = -(1 + c); b2 = (1 + c) / 2;
+      a0 = 1 + alpha; a1 = -2 * c; a2 = 1 - alpha;
+    } else {
+      A = Math.pow(10, gainDb / 40);
+      alpha = sn / 2 * Math.sqrt((A + 1 / A) * (1 / q - 1) + 2);
+      var beta = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * c + beta);
+      b1 = -2 * A * ((A - 1) + (A + 1) * c);
+      b2 = A * ((A + 1) + (A - 1) * c - beta);
+      a0 = (A + 1) - (A - 1) * c + beta;
+      a1 = 2 * ((A - 1) - (A + 1) * c);
+      a2 = (A + 1) - (A - 1) * c - beta;
+    }
+    return { b0:b0/a0, b1:b1/a0, b2:b2/a0, a1:a1/a0, a2:a2/a0, x1:0, x2:0, y1:0, y2:0 };
+  }
+  function filterSample(f, x) {
+    var y = f.b0*x + f.b1*f.x1 + f.b2*f.x2 - f.a1*f.y1 - f.a2*f.y2;
+    f.x2=f.x1; f.x1=x; f.y2=f.y1; f.y1=y;
+    return y;
+  }
+  function makeKFilters(rate) {
+    // ITU-R BS.1770 K-weighting, redesigned for the actual AudioContext rate.
+    // Bilinear-transform analog prototype; reproduces the published 48 kHz values.
+    var fs=Number(rate);
+    if(!isFinite(fs)||fs<8000)throw new Error("Frecuencia de muestreo no válida para K-weighting.");
+    function stage(b0,b1,b2,a1,a2) {
+      return {b0:b0,b1:b1,b2:b2,a1:a1,a2:a2,x1:0,x2:0,y1:0,y2:0};
+    }
+    var f0=1681.974450955533,gainDb=3.999843853973347,q=0.7071752369554196;
+    var k=Math.tan(Math.PI*f0/fs),vh=Math.pow(10,gainDb/20),vb=Math.pow(vh,0.4996667741545416);
+    var den=1+k/q+k*k;
+    var shelf=stage(
+      (vh+vb*k/q+k*k)/den,
+      2*(k*k-vh)/den,
+      (vh-vb*k/q+k*k)/den,
+      2*(k*k-1)/den,
+      (1-k/q+k*k)/den
+    );
+    f0=38.13547087602444;q=0.5003270373238773;
+    k=Math.tan(Math.PI*f0/fs);den=1+k/q+k*k;
+    var hp=stage(1,-2,1,2*(k*k-1)/den,(1-k/q+k*k)/den);
+    return {
+      lShelf:stage(shelf.b0,shelf.b1,shelf.b2,shelf.a1,shelf.a2),
+      lHp:stage(hp.b0,hp.b1,hp.b2,hp.a1,hp.a2),
+      rShelf:stage(shelf.b0,shelf.b1,shelf.b2,shelf.a1,shelf.a2),
+      rHp:stage(hp.b0,hp.b1,hp.b2,hp.a1,hp.a2)
+    };
+  }
+  function kWeightedEnergy(data, hp, shelf) {
+    var sum = 0;
+    for (var i=0;i<data.length;i++) {
+      var y = filterSample(hp, filterSample(shelf, data[i]));
+      sum += y*y;
+    }
+    return sum / Math.max(1,data.length);
+  }
+  function addIntegratedBlock(power) {
+    if(!(power>0)||!isFinite(power))return;
+    var level=-0.691+10*Math.log10(power);
+    if(level < -70)return;
+    var index=clamp(Math.round((level-LOUDNESS_HIST_MIN)/INTEGRATED_HIST_STEP),0,integratedHistCount.length-1);
+    integratedHistCount[index]++;
+    integratedHistPower[index]+=power;
+    integratedHistTotal++;
+    integratedHistPowerTotal+=power;
+    if(index>integratedHistMaxIndex)integratedHistMaxIndex=index;
+  }
+  function integratedLoudness() {
+    if(!integratedHistTotal||!(integratedHistPowerTotal>0))return null;
+    var relativeGatePower=(integratedHistPowerTotal/integratedHistTotal)*0.1;
+    var relativeGateLevel=-0.691+10*Math.log10(relativeGatePower);
+    var startIndex=Math.max(0,Math.floor((relativeGateLevel-LOUDNESS_HIST_MIN)/INTEGRATED_HIST_STEP));
+    while(startIndex<integratedHistCount.length&&LOUDNESS_HIST_MIN+startIndex*INTEGRATED_HIST_STEP<relativeGateLevel)startIndex++;
+    var gatedPower=0,gatedCount=0;
+    for(var j=startIndex;j<=integratedHistMaxIndex;j++){
+      gatedPower+=integratedHistPower[j];
+      gatedCount+=integratedHistCount[j];
+    }
+    if(!gatedCount||!(gatedPower>0))return null;
+    return -0.691+10*Math.log10(gatedPower/gatedCount);
+  }
+  function addLraShortTerm(value) {
+    if(!Number.isFinite(value)||value < -70)return;
+    var index=clamp(Math.round((value-LOUDNESS_HIST_MIN)/LRA_HIST_STEP),0,lraHistCount.length-1);
+    var power=Math.pow(10,value/10);
+    lraHistCount[index]++;
+    lraHistPower[index]+=power;
+    lraHistTotal++;
+    lraHistPowerTotal+=power;
+    if(index>lraHistMaxIndex)lraHistMaxIndex=index;
+  }
+  // EBU Tech 3342: 3 s short-term values, -70 LUFS absolute gate,
+  // -20 LU relative gate, and the 95th minus 10th percentile.
+  function calculateLra() {
+    if(lraHistTotal<2||!(lraHistPowerTotal>0))return null;
+    var relativeGate=10*Math.log10(lraHistPowerTotal/lraHistTotal)-20;
+    var startIndex=Math.max(0,Math.floor((relativeGate-LOUDNESS_HIST_MIN)/LRA_HIST_STEP));
+    while(startIndex<lraHistCount.length&&LOUDNESS_HIST_MIN+startIndex*LRA_HIST_STEP<relativeGate)startIndex++;
+    var gatedCount=0;
+    for(var j=startIndex;j<=lraHistMaxIndex;j++)gatedCount+=lraHistCount[j];
+    if(gatedCount<2)return null;
+    var lowIndex=Math.round((gatedCount-1)*0.10);
+    var highIndex=Math.round((gatedCount-1)*0.95);
+    var cumulative=0,lowValue=null,highValue=null;
+    for(var k=startIndex;k<=lraHistMaxIndex;k++){
+      var next=cumulative+lraHistCount[k];
+      if(lowValue===null&&lowIndex<next)lowValue=LOUDNESS_HIST_MIN+k*LRA_HIST_STEP;
+      if(highValue===null&&highIndex<next)highValue=LOUDNESS_HIST_MIN+k*LRA_HIST_STEP;
+      cumulative=next;
+      if(lowValue!==null&&highValue!==null)break;
+    }
+    return lowValue===null||highValue===null?null:Math.max(0,highValue-lowValue);
+  }
+  function updateLraReadout() {
+    var value = loudnessElapsedSamples < audioContext.sampleRate*60
+      ? "WAIT 60s" : (lraValue===null ? "--.- LU" : lraValue.toFixed(1)+" LU");
+    setText("lraReadout",value);
+  }
+  function updateLoudnessMaxReadouts() {
+    setText("maxMomentaryReadout",formatDb(maxMomentaryLufs," LUFS"));
+    setText("maxShortTermReadout",formatDb(maxShortTermLufs," LUFS"));
+  }
+  function selectedLufs() {
+    if (lufsMode === "momentary") return momentaryLufs;
+    if (lufsMode === "short-term") return shortTermLufs;
+    return integratedLufs;
+  }
+  function setLufsMode(mode) {
+    if (mode !== "momentary" && mode !== "short-term" && mode !== "integrated") return;
+    lufsMode = mode;
+    var normal = byId("lufsModeNormal"), mini = byId("lufsModeMini");
+    if (normal && normal.value !== mode) normal.value = mode;
+    if (mini && mini.value !== mode) mini.value = mode;
+    updateLufsReadouts();
+  }
+  function updateLufsReadouts() {
+    var value = formatDb(selectedLufs());
+    setText("lufsReadout", value);
+    setText("miniLufsVal", value);
+  }
+  // ITU-R BS.1770-5 Annex 2: 48-tap, 4-phase FIR true-peak interpolation.
+  // Coefficients are arranged as 12 taps for each oversampling phase.
+  var truePeakFir = [
+    [0.0017089843750,-0.0291748046875,-0.0189208984375,-0.0083007812500],
+    [0.0109863281250,0.0292968750000,0.0330810546875,0.0148925781250],
+    [-0.0196533203125,-0.0517578125000,-0.0582275390625,-0.0266113281250],
+    [0.0332031250000,0.0891113281250,0.1015625000000,0.0476074218750],
+    [-0.0594482421875,-0.1665039062500,-0.2003173828125,-0.1022949218750],
+    [0.1373291015625,0.4650878906250,0.7797851562500,0.9721679687500],
+    [0.9721679687500,0.7797851562500,0.4650878906250,0.1373291015625],
+    [-0.1022949218750,-0.2003173828125,-0.1665039062500,-0.0594482421875],
+    [0.0476074218750,0.1015625000000,0.0891113281250,0.0332031250000],
+    [-0.0266113281250,-0.0582275390625,-0.0517578125,-0.0196533203125],
+    [0.0148925781250,0.0330810546875,0.0292968750,0.0109863281250],
+    [-0.0083007812500,-0.0189208984375,-0.0291748046875,0.0017089843750]
+  ];
+  function truePeak(samples) {
+    var peak=0;
+    for(var i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));
+    // The FIR needs six samples on either side; buffer edges are covered by
+    // subsequent overlapping analyser frames, while sample peaks remain exact.
+    for(var n=6;n<samples.length-6;n++) {
+      for(var phase=0;phase<4;phase++) {
+        var value=0;
+        for(var tap=0;tap<12;tap++)value+=samples[n-6+tap]*truePeakFir[tap][phase];
+        if(Math.abs(value)>peak)peak=Math.abs(value);
+      }
+    }
+    return peak;
+  }
+  function calcChannel(data) {
+    var peak=0,sum=0;
+    for(var i=0;i<data.length;i++){var a=Math.abs(data[i]);if(a>peak)peak=a;sum+=data[i]*data[i];}
+    return {peak:peak,rms:Math.sqrt(sum/Math.max(1,data.length)),energy:sum/Math.max(1,data.length)};
+  }
+  function calcCorrelation(l,r) {
+    var n=Math.min(l.length,r.length);
+    if(!n)return 0;
+    var sumL=0,sumR=0;
+    for(var i=0;i<n;i++){sumL+=l[i];sumR+=r[i];}
+    var meanL=sumL/n,meanR=sumR/n;
+    var cross=0,ll=0,rr=0;
+    for(var j=0;j<n;j++){
+      var a=l[j]-meanL,b=r[j]-meanR;
+      cross+=a*b;ll+=a*a;rr+=b*b;
+    }
+    // Silence guard is per-channel (-120 dBFS RMS), not a product threshold
+    // that incorrectly muted valid low-level stereo correlation below -60 dBFS.
+    var minimumEnergy=n*1e-12;
+    if(ll<minimumEnergy||rr<minimumEnergy)return 0;
+    return clamp(cross/Math.sqrt(ll*rr),-1,1);
+  }
+  function smoothCorrelation(value, returningToCenter) {
+    var now=performance.now(),dt=correlationLastTime?clamp((now-correlationLastTime)/1000,0,0.25):0.05;
+    correlationLastTime=now;
+    var returnTime=returningToCenter?1.6:0.6;
+    var alpha=1-Math.exp(-dt/returnTime);
+    if(correlationSmooth===null||!isFinite(correlationSmooth))correlationSmooth=value;
+    else correlationSmooth+=alpha*(value-correlationSmooth);
+    return clamp(correlationSmooth,-1,1);
+  }
+  function setDynamicPlrColor(value){
+    var color='#34EE77';
+    if(value!==null&&isFinite(value)){
+      color=value<6?'#FF3B30':(value<=8?'#F59E0B':(value<=12?'#34EE77':'#38BDF8'));
+    }
+    var glow=color+'73';
+    ['plrReadout','miniPlrVal'].forEach(function(id){
+      var el=byId(id);
+      if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
+    });
+  }
+  function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
+  function paintStrip(col,lvl) {
+    if(!col)return;
+    var segs=col.children;
+    for(var i=0;i<segs.length;i++){
+      var ratio=(segs.length-i)/segs.length, on=ratio<=lvl;
+      var levelDb=-60+ratio*60;
+      var color=levelDb>-5?'#FF3B30':(levelDb>-10?'#C86BFF':'#34EE77');
+      segs[i].style.background=on?color:'#171820';
+      segs[i].style.boxShadow=on?'0 0 4px '+color:'none';
+    }
+  }
+  function makeLedColumns() {
+    var ids=['mPurpL','mMainL','mMainR','mPurpR'];
+    for(var c=0;c<ids.length;c++){
+      var el=byId(ids[c]); if(!el)continue;
+      if(el.children.length)continue;
+      for(var i=0;i<28;i++){var seg=document.createElement('div');seg.className='led-seg-item';el.appendChild(seg);}
+    }
+    ['miniBarL','miniBarR'].forEach(function(id){
+      var track=byId(id);if(!track||track.children.length)return;
+      for(var j=0;j<14;j++){var seg=document.createElement('div');seg.className='mini-h-seg';track.appendChild(seg);}
+    });
+  }
+  makeLedColumns();
+  function paintMiniBar(track,lvl){
+    if(!track)return;
+    for(var i=0;i<track.children.length;i++){
+      var ratio=(i+1)/track.children.length, on=ratio<=lvl;
+      var levelDb=-60+ratio*60;
+      var color=levelDb>-5?'#FF3B30':(levelDb>-10?'#C86BFF':'#34EE77');
+      track.children[i].style.background=on?color:'#171820';
+      track.children[i].style.boxShadow=on?'0 0 4px '+color:'none';
+    }
+  }
+  function meterLevel(dbValue){return clamp((dbValue+60)/60,0,1);}
+  function smoothMeterLevel(target, current, dt) {
+    var attack=0.025, release=0.65;
+    var tau=target>current?attack:release;
+    var next=current+(target-current)*(1-Math.exp(-dt/tau));
+    return next<0.002?0:next;
+  }
+  function drawSpectrum() {
+    if(!spectrumCtx)return;
+    var ctx=spectrumCtx,w=330,h=255,padR=32,padB=18,gw=w-padR,gh=h-padB;
+    ctx.clearRect(0,0,w,h);
+    ctx.font='9px sans-serif';ctx.fillStyle='#71717A';ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+    var labels=['0 dB','-12','-24','-36','-48','-60'];
+    for(var i=0;i<labels.length;i++){var y=(gh/5)*i+6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillText(labels[i],gw+5,y+3);}
+    if(!leftFreq&&(!spectrumSmooth||!spectrumSmooth.length)){ctx.fillStyle='#71717A';ctx.textAlign='center';ctx.fillText('ACTIVA EL MICRÓFONO',gw/2,gh/2);ctx.textAlign='left';return;}
+    var bins=gw+1,nyquist=sampleRate/2,binHz=sampleRate/(leftAnalyser?leftAnalyser.fftSize:8192),pts=[],peakPts=[];
+    var spectrumChannels=[leftFreq,rightFreq].filter(function(data){return !!data;});
+    var spectrumBinCount=spectrumChannels.length?Math.min.apply(null,spectrumChannels.map(function(data){return data.length;})):0;
+    if(!spectrumPeak||spectrumPeak.length!==bins){spectrumPeak=new Float32Array(bins);spectrumSmooth=new Float32Array(bins);spectrumPeakHoldUntil=new Float64Array(bins);for(var z=0;z<bins;z++){spectrumPeak[z]=-120;spectrumSmooth[z]=-120;spectrumPeakHoldUntil[z]=0;}spectrumLastTime=0;}
+    if(!spectrumBinPower||spectrumBinPower.length!==spectrumBinCount){spectrumBinPower=new Float32Array(spectrumBinCount);spectrumBinPowerReady=false;}
+    var now=performance.now(),dt=spectrumLastTime?Math.max(0,Math.min(0.1,(now-spectrumLastTime)/1000)):1/60;spectrumLastTime=now;
+    var hasSignal=!!spectrumChannels.length&&(leftRms>1e-6||rightRms>1e-6);
+    var attackAlpha=1-Math.exp(-dt/0.035),activeReleaseAlpha=1-Math.exp(-dt/0.18);
+    // Promedio temporal de potencia por bin antes de agrupar el espectro logarítmico.
+    if(hasSignal){var binPowerAlpha=1-Math.exp(-dt/0.25);for(var sb=1;sb<spectrumBinCount;sb++){var currentBinPower=0,currentChannels=0;for(var sc=0;sc<spectrumChannels.length;sc++){var sourceDb=spectrumChannels[sc][sb];if(isFinite(sourceDb)){currentBinPower+=Math.pow(10,sourceDb/10);currentChannels++;}}if(currentChannels){currentBinPower/=currentChannels;spectrumBinPower[sb]=spectrumBinPowerReady?spectrumBinPower[sb]+binPowerAlpha*(currentBinPower-spectrumBinPower[sb]):currentBinPower;}}spectrumBinPowerReady=true;}else{spectrumBinPowerReady=false;}
+    for(var x=0;x<=gw;x++){
+      var fLow=20*Math.pow(1000,Math.max(0,x-0.5)/gw),fHigh=20*Math.pow(1000,Math.min(gw,x+0.5)/gw);
+      fLow=Math.max(20,Math.min(nyquist,fLow));fHigh=Math.max(fLow,Math.min(nyquist,fHigh));
+      var first=clamp(Math.ceil(fLow/binHz-0.5),1,Math.max(1,spectrumBinCount-1)),last=clamp(Math.floor(fHigh/binHz+0.5),1,Math.max(1,spectrumBinCount-1));
+      if(last<first){var nearest=clamp(Math.round(((fLow+fHigh)*0.5)/binHz),1,Math.max(1,spectrumBinCount-1));first=nearest;last=nearest;}
+      var powerSum=0,powerCount=0,val=-120,maxVal=-120;
+      if(hasSignal&&spectrumBinPowerReady){
+        for(var bi=first;bi<=last;bi++){
+          var binPower=spectrumBinPower[bi];
+          if(isFinite(binPower)&&binPower>0){
+            var binVal=10*Math.log10(binPower),peakEstimate=binVal;
+            powerSum+=binPower;powerCount++;
+            if(bi>0&&bi<spectrumBinCount-1){
+              var prevPower=spectrumBinPower[bi-1],nextPower=spectrumBinPower[bi+1];
+              if(prevPower>0&&nextPower>0){
+                var prevVal=10*Math.log10(prevPower),nextVal=10*Math.log10(nextPower);
+                if(binVal>=prevVal&&binVal>=nextVal){
+                  var peakDenominator=prevVal-2*binVal+nextVal;
+                  if(peakDenominator< -1e-9){
+                    var peakOffset=clamp(0.5*(prevVal-nextVal)/peakDenominator,-0.5,0.5);
+                    var interpolatedPeak=binVal-0.25*(prevVal-nextVal)*peakOffset;
+                    if(isFinite(interpolatedPeak))peakEstimate=Math.min(binVal+1.1,Math.max(binVal,interpolatedPeak));
+                  }
+                }
+              }
+            }
+            if(peakEstimate>maxVal)maxVal=peakEstimate;
+          }
+        }
+        if(powerCount>0)val=10*Math.log10(powerSum/powerCount);
+      }
+      var smoothVal=spectrumSmooth[x];
+      if(hasSignal){
+        var alpha=val>smoothVal?attackAlpha:activeReleaseAlpha;
+        spectrumSmooth[x]=smoothVal+alpha*(val-smoothVal);
+        // Peak Hold solo captura crestas claramente separadas del nivel medio local.
+        if(maxVal>val+6&&maxVal>spectrumPeak[x]+0.25){
+          spectrumPeak[x]=maxVal;
+          spectrumPeakHoldUntil[x]=now+1500;
+        }else if(now>spectrumPeakHoldUntil[x]){
+          spectrumPeak[x]=Math.max(spectrumSmooth[x],spectrumPeak[x]-13.2*dt);
+        }else{
+          spectrumPeak[x]=Math.max(spectrumSmooth[x],spectrumPeak[x]);
+        }
+      }else{
+        spectrumSmooth[x]=Math.max(-120,smoothVal-3.2*dt);
+        spectrumPeak[x]=Math.max(spectrumSmooth[x],Math.max(-120,spectrumPeak[x]-3.2*dt));
+      }
+      var y=clamp((0-spectrumSmooth[x])/60,0,1)*gh;
+      var py=clamp((0-spectrumPeak[x])/60,0,1)*gh;
+      pts.push({x:x,y:y});peakPts.push({x:x,y:py});
+    }
+    if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bins;si++){if(spectrumSmooth[si]>-119.5||spectrumPeak[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
+    ctx.beginPath();ctx.moveTo(0,gh);for(var p=0;p<pts.length;p++)ctx.lineTo(pts[p].x,pts[p].y);ctx.lineTo(gw,gh);ctx.closePath();
+    var grad=ctx.createLinearGradient(0,0,0,gh);grad.addColorStop(0,'rgba(46,230,107,0.28)');grad.addColorStop(1,'rgba(46,230,107,0)');ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();for(var q=0;q<pts.length;q++)q?ctx.lineTo(pts[q].x,pts[q].y):ctx.moveTo(pts[q].x,pts[q].y);
+    ctx.strokeStyle='rgba(52,238,119,0.72)';ctx.lineWidth=1.6;ctx.shadowColor='rgba(46,230,107,0.8)';ctx.shadowBlur=11;ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();for(var k=0;k<peakPts.length;k++)k?ctx.lineTo(peakPts[k].x,peakPts[k].y):ctx.moveTo(peakPts[k].x,peakPts[k].y);
+    ctx.strokeStyle='rgba(192,97,255,0.68)';ctx.lineWidth=1.15;ctx.shadowColor='rgba(192,97,255,0.72)';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+    var freqs=[50,100,250,500,1000,2000,5000,10000,20000];
+    for(var j=0;j<freqs.length;j++){var freq=freqs[j];if(freq>nyquist)continue;var xx=gw*Math.log(freq/20)/Math.log(1000);ctx.beginPath();ctx.moveTo(xx,0);ctx.lineTo(xx,gh);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.stroke();ctx.fillStyle='#71717A';var label=freq>=1000?(freq/1000)+'k':String(freq);ctx.fillText(label,clamp(xx-7,0,gw-20),gh+13);}
+  }
+  function drawGrid(ctx,w,h,r,cx,cy,showLabels) {
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);
+    var d=r*0.707;ctx.moveTo(cx-d,cy-d);ctx.lineTo(cx+d,cy+d);ctx.moveTo(cx+d,cy-d);ctx.lineTo(cx-d,cy+d);ctx.stroke();
+    [0.35,0.68,1].forEach(function(v){ctx.beginPath();ctx.arc(cx,cy,r*v,0,Math.PI*2);ctx.strokeStyle=v===1?'#B84DFF':'rgba(184,77,255,0.16)';ctx.lineWidth=v===1?1.5:1;ctx.stroke();});
+    if(showLabels){ctx.fillStyle='#9CA3AF';ctx.font='700 9px sans-serif';ctx.textAlign='center';ctx.fillText('M',cx,cy-r-5);ctx.fillText('S',cx,cy+r+11);ctx.fillText('L',cx-r*0.72,cy-r*0.72);ctx.fillText('R',cx+r*0.72,cy-r*0.72);}
+    ctx.textAlign='left';
+  }
+  function drawVector(ctx,w,h,mini) {
+    if(!ctx)return;
+    var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.39);
+    drawGrid(ctx,w,h,r,cx,cy,!mini);
+    if(!leftTime)return;
+    var hasRight=stereoAvailable&&rightTime;
+    var n=hasRight?Math.min(leftTime.length,rightTime.length):leftTime.length;
+    // Retain enough temporal samples to avoid the severe aliasing caused by
+    // plotting only ~500 points from a 16k-sample audio window.
+    var stride=Math.max(1,Math.floor(n/(mini?2048:4096)));
+    // Clip only the trace to the scope circle; audio samples and metering stay untouched.
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,Math.max(1,r-1),0,Math.PI*2);ctx.clip();
+    ctx.beginPath();var started=false;
+    for(var i=0;i<n;i+=stride){
+      var mid=hasRight?(leftTime[i]+rightTime[i])*0.5:leftTime[i];
+      var side=hasRight?(rightTime[i]-leftTime[i])*0.5:0;
+      var x=cx+side*r,y=cy-mid*r;
+      if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='#34EE77';ctx.lineWidth=mini?1:1.5;ctx.shadowColor='#2EE66B';ctx.shadowBlur=mini?3:7;ctx.stroke();ctx.restore();
+  }
+  function drawMiniWave() {
+    if(!miniWaveCtx)return;
+    var ctx=miniWaveCtx,w=295,h=92,mid=h/2,gw=w-32,top=14,bot=h-14;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#08090C';ctx.fillRect(0,0,w,h);
+    ctx.lineWidth=1;ctx.beginPath();
+    ctx.strokeStyle='rgba(255,255,255,0.10)';ctx.moveTo(0,mid);ctx.lineTo(gw,mid);ctx.stroke();
+    ctx.strokeStyle='#34EE77';ctx.shadowColor='#2EE66B';ctx.shadowBlur=3;ctx.beginPath();
+    ctx.moveTo(0,top);ctx.lineTo(gw,top);ctx.moveTo(0,bot);ctx.lineTo(gw,bot);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#34EE77';ctx.font='700 8px sans-serif';ctx.textAlign='left';
+    ctx.fillText('0 dB',gw+5,top+3);ctx.fillText('0 dB',gw+5,bot+3);
+    if(!history.length){ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText('SIN SEÑAL',gw/2,mid+3);ctx.textAlign='left';return;}
+    var upper=[],lower=[];
+    for(var i=0;i<history.length;i++){var x=gw-(i/279)*gw,amp=history[i],height=Math.max(1,amp*(mid-top));upper.push({x:x,y:mid-height});lower.push({x:x,y:mid+height});}
+    if(upper.length>1){
+      ctx.beginPath();ctx.moveTo(upper[0].x,mid);for(var u=0;u<upper.length;u++)ctx.lineTo(upper[u].x,upper[u].y);
+      for(var d=lower.length-1;d>=0;d--)ctx.lineTo(lower[d].x,lower[d].y);ctx.lineTo(lower[0].x,mid);ctx.closePath();
+      var grad=ctx.createLinearGradient(0,top,0,bot);grad.addColorStop(0,'rgba(225,228,235,0.92)');grad.addColorStop(0.5,'rgba(155,160,172,0.78)');grad.addColorStop(1,'rgba(225,228,235,0.92)');
+      ctx.fillStyle=grad;ctx.shadowColor='rgba(220,225,240,0.22)';ctx.shadowBlur=3;ctx.fill();ctx.shadowBlur=0;
+    }
+  }
+  function drawTonalCurve() {
+    var canvas=byId('tonalCurveCanvas');
+    if(!canvas)return;
+    var rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    var dpr=Math.max(1,window.devicePixelRatio||1);
+    var width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    var ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    ctx.clearRect(0,0,width,height);
+    var minDb=-12,maxDb=7,padY=10*dpr;
+    var points=REGGAETON_CURVE_DB.map(function(value,index){
+      return {
+        x:(index/(REGGAETON_CURVE_DB.length-1))*width,
+        y:padY+(maxDb-value)/(maxDb-minDb)*(height-2*padY)
+      };
+    });
+    ctx.save();
+    ctx.lineWidth=1.7*dpr;
+    ctx.strokeStyle='#B84DFF';
+    ctx.shadowColor='#B84DFF';
+    ctx.shadowBlur=5*dpr;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x,points[0].y);
+    for(var i=1;i<points.length-1;i++){
+      var midX=(points[i].x+points[i+1].x)/2;
+      var midY=(points[i].y+points[i+1].y)/2;
+      ctx.quadraticCurveTo(points[i].x,points[i].y,midX,midY);
+    }
+    ctx.lineTo(points[points.length-1].x,points[points.length-1].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTonal() {
+    drawTonalCurve();
+    if(!leftFreq||!leftAnalyser)return;
+    var now=performance.now(),dt=tonalLastTime?Math.min(0.1,Math.max(0,(now-tonalLastTime)/1000)):1/60;
+    tonalLastTime=now;
+    if(dt>0){
+      if(tonalLeftAnalyser&&tonalLeftFreq)tonalLeftAnalyser.getFloatFrequencyData(tonalLeftFreq);
+      if(tonalRightAnalyser&&tonalRightFreq)tonalRightAnalyser.getFloatFrequencyData(tonalRightFreq);
+      var tonalChannels=[tonalLeftFreq,tonalRightFreq].filter(function(data){return !!data;});
+      var tonalFftSize=tonalLeftAnalyser?tonalLeftAnalyser.fftSize:leftAnalyser.fftSize;
+      if(!tonalChannels.length)tonalChannels=[leftFreq,rightFreq].filter(function(data){return !!data;});
+      var thirdOctFactor=Math.pow(2,1/6);
+      for(var sb=0;sb<tonalSpectrumCenters.length;sb++){
+        var center=tonalSpectrumCenters[sb];
+        var slo=Math.max(1,Math.ceil((center/thirdOctFactor)/sampleRate*tonalFftSize));
+        var shi=Math.min(tonalChannels[0].length-1,Math.floor((center*thirdOctFactor)/sampleRate*tonalFftSize));
+        var spectrumPower=0,spectrumBins=0;
+        for(var sc=0;sc<tonalChannels.length;sc++){
+          for(var si=slo;si<=shi;si++){
+            var spectrumAmp=Math.pow(10,tonalChannels[sc][si]/20);
+            spectrumPower+=spectrumAmp*spectrumAmp;
+            spectrumBins++;
+          }
+        }
+        tonalSpectrumAccum[sb]+=(spectrumBins?spectrumPower/spectrumBins:0)*dt;
+      }
+      tonalAccumSeconds+=dt;
+    }
+
+    // Aplica el tilt +3 dB/octava para llevar la medición a la misma escala
+    // de pendiente usada al construir la curva sintética RBJ de Reggaetón.
+    var bandDb=[],correctedDb=[],referenceBands=[];
+    for(var bi=0;bi<tonalSpectrumCenters.length;bi++){
+      var freq=tonalSpectrumCenters[bi];
+      var meanPower=tonalAccumSeconds>0?tonalSpectrumAccum[bi]/tonalAccumSeconds:0;
+      // Integra cada banda de 1/3 de octava por su ancho.
+      var bandPower=meanPower*freq*(Math.pow(2,1/6)-Math.pow(2,-1/6));
+      var value=bandPower>1e-20?10*Math.log10(bandPower):null;
+      bandDb.push(value);
+      var tiltDb=3.0*Math.log2(freq/1000);
+      correctedDb.push(value!==null&&isFinite(value)?value+tiltDb:null);
+    }
+
+    // Normaliza medición y referencia sobre las mismas bandas: 100 Hz–6300 Hz.
+    var normalizationValues=[];
+    for(var ni=0;ni<correctedDb.length;ni++){
+      if(ni>=7&&ni<=25&&correctedDb[ni]!==null)normalizationValues.push(correctedDb[ni]);
+    }
+    var baselineDb=normalizationValues.length
+      ?normalizationValues.reduce(function(a,b){return a+b;},0)/normalizationValues.length
+      :null;
+
+    var deviations=[];
+    for(var g=0;g<TONAL_GROUPS.length;g++){
+      var groupValues=[];
+      for(var gi=TONAL_GROUPS[g].start;gi<=TONAL_GROUPS[g].end;gi++){
+        if(correctedDb[gi]!==null&&baselineDb!==null){
+          groupValues.push((correctedDb[gi]-baselineDb)-REGGAETON_CURVE_DB[gi]);
+        }
+      }
+      var deviation=groupValues.length
+        ?groupValues.reduce(function(a,b){return a+b;},0)/groupValues.length
+        :0;
+      deviations.push(deviation);
+      tonalDisplayDeviations[g]=deviation;
+      var stem=byId('tStem'+g),cap=byId('tCap'+g);
+      var magnitude=clamp(Math.abs(deviation)/12,0,1)*46;
+      var absDeviation=Math.abs(deviation);
+      var color=absDeviation>6?'#FF3B30':(absDeviation>=3?'#F59E0B':'#34EE77');
+      if(stem){
+        stem.style.height=magnitude+'%';
+        stem.style.top=deviation>=0?(50-magnitude)+'%':'50%';
+        stem.style.bottom='auto';
+        stem.style.background=color;
+        stem.style.color=color;
+        stem.style.boxShadow='0 0 8px '+color;
+      }
+      if(cap){
+        cap.style.borderColor=color;
+        cap.style.color=color;
+        cap.style.boxShadow='0 0 10px '+color+', inset 0 1px 0 rgba(255,255,255,0.15)';
+      }
+    }
+
+    var status=byId('tonalStatus');
+    if(status){
+      var maxDeviation=deviations.reduce(function(m,v){return Math.max(m,Math.abs(v));},0);
+      var hasSignal=normalizationValues.length>0;
+      if(!hasSignal)status.textContent='SIN SEÑAL';
+      else if(tonalAccumSeconds<3)status.textContent='ANALIZANDO…';
+      else status.textContent=maxDeviation>6?'DESVÍO ALTO':(maxDeviation>=3?'REVISAR PERFIL':'PERFIL EN RANGO');
+      var statusColor=!hasSignal?'#9CA3AF':(maxDeviation>6?'#FF3B30':(maxDeviation>=3?'#F59E0B':'#34EE77'));
+      status.style.color=statusColor;
+      status.style.borderColor=statusColor;
+      status.style.background=statusColor+'14';
+      status.style.boxShadow='0 0 8px '+statusColor+'30';
+    }
+    var note=byId('tonalReferenceNote');
+    if(note)note.textContent='PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO';
+  }
+  function updateDisplays() {
+    var lDb=db(leftPeakDb===-120?0:Math.pow(10,leftPeakDb/20));
+    var peakL=leftPeakDb,peakR=stereoAvailable?rightPeakDb:leftPeakDb;
+    var peakMax=Math.max(peakL,peakR);
+    var overZero=peakMax>0;
+    var tpEl=byId("truePeakReadout"),miniPeakEl=byId("miniPeakVal");
+    if(tpEl)tpEl.classList.toggle("meter-over",maxTruePeakDb>0);
+    if(miniPeakEl)miniPeakEl.classList.toggle("meter-over",overZero);
+    var clipEl=byId("testClipStatus");
+    if(clipEl&&testActive){if(peakMax>=0||truePeakDb>=0)testClipHold=Date.now()+900;clipEl.classList.toggle("active",Date.now()<testClipHold);}
+    else if(clipEl)clipEl.classList.remove("active");
+    var targetL=meterLevel(rmsAes17Db(leftRms)),targetR=meterLevel(rmsAes17Db(rightRms));
+    var now=Date.now(),meterDt=meterLastTime?Math.min(0.1,(now-meterLastTime)/1000):1/60;meterLastTime=now;
+    meterSmoothL=smoothMeterLevel(targetL,meterSmoothL,meterDt);
+    meterSmoothR=smoothMeterLevel(targetR,meterSmoothR,meterDt);
+    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
+    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
+    paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
+    updateLufsReadouts();
+    setText('peakReadout',formatDb(peakMax,' dBFS'));
+    setText('truePeakReadout',formatDb(maxTruePeakDb,' dBTP'));
+    setText('plrReadout',formatDb(plrDb,' dB'));
+    var rmsCombined=stereoAvailable?Math.sqrt((leftRms*leftRms+rightRms*rightRms)/2):leftRms;
+    var rmsDisplayDb = rmsAes17Db(rmsCombined);
+    var rmsReadout = byId('rmsReadout');
+    setText('rmsReadout',formatDb(rmsDisplayDb,' dBFS'));
+    if(rmsReadout){
+      var rmsColor = rmsDisplayDb >= -7 && rmsDisplayDb <= 0 ? '#FF3B30' : '#34EE77';
+      rmsReadout.style.color = rmsColor;
+      rmsReadout.style.textShadow = rmsDisplayDb >= -7 && rmsDisplayDb <= 0
+        ? '0 0 8px rgba(255, 59, 48, 0.45)'
+        : '0 0 8px rgba(52, 238, 119, 0.45)';
+    }
+    setText('miniPeakVal',formatDb(peakMax));
+    setText('miniRmsVal',formatDb(rmsDisplayDb));
+    setText('miniPlrVal',formatDb(plrDb));
+    setDynamicPlrColor(plrDb);
+    var phaseValue=correlation===null?0:correlation;
+    var phasePos=clamp((phaseValue+1)*50,2.5,97.5);
+    var phaseColor=phaseValue<0?'#FF3B30':'#34EE77';
+    var phaseGlow=phaseValue<0?'#FF3B30':'#2EE66B';
+    var phaseBar=byId('phaseBarFill');
+    if(phaseBar){
+      var phaseRail=phaseBar.parentElement;
+      var railWidth=phaseRail?phaseRail.clientWidth:0;
+      var markerWidth=phaseBar.offsetWidth||6;
+      var travelWidth=Math.max(0,railWidth-markerWidth);
+      var phaseTravel=clamp((phaseValue+1)*0.5,0,1);
+      phaseBar.style.transition='none';
+      phaseBar.style.left=(phaseTravel*travelWidth)+'px';
+      phaseBar.style.transform='none';
+      phaseBar.style.background=phaseColor;
+      phaseBar.style.boxShadow='0 0 8px '+phaseGlow;
+    }
+    var phaseMini=byId('miniPhaseCursor');
+    if(phaseMini){
+      var miniRail=phaseMini.parentElement;
+      var miniRailWidth=miniRail?miniRail.clientWidth:0;
+      var miniMarkerWidth=phaseMini.offsetWidth||6;
+      var miniTravelWidth=Math.max(0,miniRailWidth-miniMarkerWidth);
+      var miniPhaseTravel=clamp((phaseValue+1)*0.5,0,1);
+      phaseMini.style.transition='none';
+      phaseMini.style.left=(miniPhaseTravel*miniTravelWidth)+'px';
+      phaseMini.style.transform='none';
+      phaseMini.style.background=phaseColor;
+      phaseMini.style.boxShadow='0 0 7px '+phaseGlow;
+    }
+  }
+  function setupLoudnessProcessor() {
+    blockSamples=Math.max(1,Math.round(sampleRate*0.4));
+    hopSamples=Math.max(1,Math.round(sampleRate*0.1));
+    maxHopSamples=Math.max(1,Math.round(sampleRate*0.01));
+    shortBlockSamples=Math.max(blockSamples,Math.round(sampleRate*3));
+    energyRing=new Float32Array(blockSamples);
+    energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;maxEnergySinceHop=0;
+    shortEnergyRing=new Float32Array(shortBlockSamples);
+    shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
+    truePeakBufferL=new Float32Array(1024+12);truePeakBufferR=stereoAvailable?new Float32Array(1024+12):null;
+    loudnessProcessor=audioContext.createScriptProcessor(1024,stereoAvailable?2:1,1);
+    silentGain=audioContext.createGain();silentGain.gain.value=0;
+    loudnessProcessor.onaudioprocess=function(event) {
+      var input=event.inputBuffer;
+      var l=input.getChannelData(0);
+      var r=stereoAvailable&&input.numberOfChannels>1?input.getChannelData(1):null;
+      // Reuse fixed-size buffers: no per-audio-block typed-array allocations.
+      // Zero pre-roll models silence before stream start and avoids a false TP edge.
+      if(!truePeakBufferL||truePeakBufferL.length!==l.length+12)truePeakBufferL=new Float32Array(l.length+12);
+      truePeakBufferL.set(l,12);
+      var blockTp=truePeak(truePeakBufferL);
+      truePeakBufferL.copyWithin(0,truePeakBufferL.length-12);
+      if(r){
+        if(!truePeakBufferR||truePeakBufferR.length!==r.length+12)truePeakBufferR=new Float32Array(r.length+12);
+        truePeakBufferR.set(r,12);
+        blockTp=Math.max(blockTp,truePeak(truePeakBufferR));
+        truePeakBufferR.copyWithin(0,truePeakBufferR.length-12);
+      }
+      truePeakDb=db(blockTp);maxTruePeakDb=Math.max(maxTruePeakDb,truePeakDb);
+      var output=event.outputBuffer;
+      for(var o=0;o<output.numberOfChannels;o++)output.getChannelData(o).fill(0);
+      for(var i=0;i<l.length;i++) {
+        var yl=filterSample(kFilters.lHp,filterSample(kFilters.lShelf,l[i]));
+        var energy=yl*yl;
+        if(r) {
+          var yr=filterSample(kFilters.rHp,filterSample(kFilters.rShelf,r[i]));
+          energy+=yr*yr;
+        }
+        if(energyCount===blockSamples)energySum-=energyRing[energyWrite];
+        else energyCount++;
+        energyRing[energyWrite]=energy;energySum+=energy;
+        energyWrite=(energyWrite+1)%blockSamples;
+        if(shortEnergyCount===shortBlockSamples)shortEnergySum-=shortEnergyRing[shortEnergyWrite];
+        else shortEnergyCount++;
+        shortEnergyRing[shortEnergyWrite]=energy;shortEnergySum+=energy;
+        shortEnergyWrite=(shortEnergyWrite+1)%shortBlockSamples;
+        energySinceHop++;
+        loudnessElapsedSamples++;
+        // Track maximum M/S on a 10 ms grid so offset EBU test tones are not missed.
+        maxEnergySinceHop++;
+        if(maxEnergySinceHop>=maxHopSamples) {
+          maxEnergySinceHop=0;
+          if(energyCount===blockSamples&&energySum>0) {
+            var maxM=-0.691+10*Math.log10(energySum/blockSamples);
+            maxMomentaryLufs=maxMomentaryLufs===null?maxM:Math.max(maxMomentaryLufs,maxM);
+          }
+          if(shortEnergyCount===shortBlockSamples&&shortEnergySum>0) {
+            var maxS=-0.691+10*Math.log10(shortEnergySum/shortBlockSamples);
+            maxShortTermLufs=maxShortTermLufs===null?maxS:Math.max(maxShortTermLufs,maxS);
+          }
+        }
+        if(energySinceHop>=hopSamples&&energyCount===blockSamples) {
+          energySinceHop=0;
+          momentaryLufs=energySum>0?(-0.691+10*Math.log10(energySum/blockSamples)):null;
+          shortTermLufs=shortEnergyCount===shortBlockSamples&&shortEnergySum>0?(-0.691+10*Math.log10(shortEnergySum/shortBlockSamples)):null;
+          if(momentaryLufs!==null)maxMomentaryLufs=maxMomentaryLufs===null?momentaryLufs:Math.max(maxMomentaryLufs,momentaryLufs);
+          if(shortTermLufs!==null){maxShortTermLufs=maxShortTermLufs===null?shortTermLufs:Math.max(maxShortTermLufs,shortTermLufs);addLraShortTerm(shortTermLufs);}
+          addIntegratedBlock(energySum/blockSamples);
+          // Integrated gating is unchanged; recalculate once per second instead of every 100 ms.
+          integratedUpdateHops++;
+          if(integratedUpdateHops>=10) {
+            integratedUpdateHops=0;
+            integratedLufs=integratedLoudness();
+            lraValue=calculateLra();
+            updateLraReadout();
+            updateLoudnessMaxReadouts();
+            plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
+          }
+        }
+      }
+    };
+    source.connect(loudnessProcessor);
+    loudnessProcessor.connect(silentGain);
+    silentGain.connect(audioContext.destination);
+  }
+  function processAudio() {
+    if(!leftAnalyser||!leftTime)return;
+    leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
+    var l=calcChannel(leftTime),r=l;
+    if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
+    leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
+    
+    // True Peak is measured continuously in the audio processor, not on RAF snapshots.
+    var phaseTarget;
+    if(l.rms<1e-6&&r.rms<1e-6)phaseTarget=0;
+    else if(!stereoAvailable||!rightTime)phaseTarget=1;
+    else phaseTarget=calcCorrelation(leftTime,rightTime);
+    correlation=smoothCorrelation(phaseTarget,l.rms<1e-6);
+    plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
+    history.unshift(Math.min(1,Math.max(l.rms*2.8,r.rms*2.8,l.peak*0.82,r.peak*0.82)));
+    if(history.length>280)history.pop();
+    updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
+  }
+  function resetMeters(preserveSpectrum) {
+    // Reset instantaneous peak and RMS state together with accumulated measurements.
+    leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;leftRms=0;rightRms=0;
+    if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
+    tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
+    integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
+    if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;maxEnergySinceHop=0;
+    if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
+    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','WAIT 60s');setText('maxMomentaryReadout','--.- LUFS');setText('maxShortTermReadout','--.- LUFS');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');setDynamicPlrColor(null);
+    var rmsReadout = byId('rmsReadout');
+    if(rmsReadout){rmsReadout.style.color='#34EE77';rmsReadout.style.textShadow='0 0 8px rgba(52,238,119,0.45)';}
+    var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
+    if(normalPhase){
+      var normalRail=normalPhase.parentElement;
+      var normalTravel=Math.max(0,(normalRail?normalRail.clientWidth:0)-(normalPhase.offsetWidth||6));
+      normalPhase.style.transform='none';
+      normalPhase.style.transition='left 1.6s ease-out';
+      normalPhase.style.left=(normalTravel*0.5)+'px';
+    }
+    if(miniPhase){
+      var miniRail=miniPhase.parentElement;
+      var miniTravel=Math.max(0,(miniRail?miniRail.clientWidth:0)-(miniPhase.offsetWidth||6));
+      miniPhase.style.transform='none';
+      miniPhase.style.transition='left 1.6s ease-out';
+      miniPhase.style.left=(miniTravel*0.5)+'px';
+    }
+  }
+  function stopMic() {
+    var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
+    tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=1.5;tonalReleaseElapsed=0;
+    if(frameId)cancelAnimationFrame(frameId);frameId=0;
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;});
+    if(stream)stream.getTracks().forEach(function(track){track.stop();});
+    if(audioContext&&audioContext.state!=='closed')audioContext.close().catch(function(){});
+    testNodes.forEach(function(node){try{if(node.stop)node.stop();}catch(e){}try{node.disconnect();}catch(e){}});testNodes=[];testGains=[];testDelays=[];testActive=false;testClipHold=0;
+    if(loudnessProcessor){loudnessProcessor.onaudioprocess=null;try{loudnessProcessor.disconnect();}catch(e){}}
+    if(silentGain){try{silentGain.disconnect();}catch(e){}}
+    loudnessProcessor=null;silentGain=null;
+    stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;tonalLeftAnalyser=null;tonalRightAnalyser=null;
+    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;tonalLeftFreq=null;tonalRightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
+    window.__latinMicData=null;history=[];spectrumLastTime=0;resetMeters(true);
+    meterSmoothL=meterReleaseStartL;meterSmoothR=meterReleaseStartR;meterLastTime=0;meterReleaseLastTime=Date.now();
+    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
+    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
+    paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
+    setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
+    setText('micStatus','ENTRADA APAGADA');
+    if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
+    if(testButton){testButton.classList.remove('active');testButton.textContent='SEÑAL INTERNA';testButton.disabled=false;}
+    drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
+    if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);
+  }
+  var meterReleaseLastTime=0;
+  function releaseSpectrumLoop(){
+    if(!spectrumReleaseActive){spectrumReleaseFrameId=0;return;}
+    drawSpectrum();
+    var now=Date.now(),dt=meterReleaseLastTime?Math.min(0.1,(now-meterReleaseLastTime)/1000):1/60;
+    meterReleaseLastTime=now;
+    tonalReleaseElapsed+=dt;
+    var tonalProgress=tonalReleaseDuration>0?Math.min(1,tonalReleaseElapsed/tonalReleaseDuration):1;
+    var tonalSettled=tonalProgress>=1;
+    for(var tg=0;tg<tonalReleaseValues.length;tg++){
+      tonalReleaseValues[tg]=tonalReleaseStartValues[tg]*(1-tonalProgress);
+      var tmag=clamp(Math.abs(tonalReleaseValues[tg])/12,0,1)*46;
+      var tcolor=Math.abs(tonalReleaseValues[tg])>6?'#FF3B30':(Math.abs(tonalReleaseValues[tg])>=3?'#F59E0B':'#34EE77');
+      var tstem=byId('tStem'+tg),tcap=byId('tCap'+tg);
+      if(tstem){tstem.style.height=tmag+'%';tstem.style.top=tonalReleaseValues[tg]>=0?(50-tmag)+'%':'50%';tstem.style.bottom='auto';tstem.style.background=tcolor;tstem.style.color=tcolor;tstem.style.boxShadow='0 0 8px '+tcolor;}
+      if(tcap){tcap.style.borderColor=tcolor;tcap.style.color=tcolor;tcap.style.boxShadow='0 0 10px '+tcolor+', inset 0 1px 0 rgba(255,255,255,0.15)';}
+    }
+    if(tonalSettled){var tonalStatus=byId('tonalStatus');if(tonalStatus){tonalStatus.textContent='SIN SEÑAL';tonalStatus.style.color='#9CA3AF';tonalStatus.style.borderColor='#9CA3AF';tonalStatus.style.background='#9CA3AF14';tonalStatus.style.boxShadow='none';}}
+    var meterDrop=(3.2/60)*dt;
+    meterSmoothL=Math.max(0,meterSmoothL-meterDrop);meterSmoothR=Math.max(0,meterSmoothR-meterDrop);
+    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
+    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
+    paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
+    if(tonalSettled&&meterSmoothL===0&&meterSmoothR===0&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;})))spectrumReleaseActive=false;
+    if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);else spectrumReleaseFrameId=0;
+  }
+  function loop() {
+    processAudio();
+    frameId=requestAnimationFrame(loop);
+  }
+  async function startMic() {
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setText('micStatus','USA HTTPS PARA EL MIC');return;}
+    micButton.disabled=true;setText('micStatus','SOLICITANDO PERMISO…');
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{
+        channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false
+      }});
+      var AC=window.AudioContext||window.webkitAudioContext;
+      audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;
+      source=audioContext.createMediaStreamSource(stream);
+      var audioTrack=stream.getAudioTracks()[0];
+      var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
+      var reportedChannels=Number(settings.channelCount)||0;
+      stereoAvailable=reportedChannels>=2 || (!reportedChannels && Number(source.channelCount)>=2);
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
+      leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
+      if(stereoAvailable){
+        splitter=audioContext.createChannelSplitter(2);source.connect(splitter);
+        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
+        rightTime=new Float32Array(rightAnalyser.fftSize);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
+        splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
+      }else source.connect(leftAnalyser);
+      tonalLeftAnalyser=audioContext.createAnalyser();tonalLeftAnalyser.fftSize=32768;tonalLeftAnalyser.smoothingTimeConstant=0.15;
+      tonalLeftFreq=new Float32Array(tonalLeftAnalyser.frequencyBinCount);
+      if(stereoAvailable){
+        tonalRightAnalyser=audioContext.createAnalyser();tonalRightAnalyser.fftSize=32768;tonalRightAnalyser.smoothingTimeConstant=0.15;
+        tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
+        splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
+      }else source.connect(tonalLeftAnalyser);
+      kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();
+      setText('micStatus',stereoAvailable?'ENTRADA ESTÉREO REAL':'ENTRADA MONO · FASE +1');
+      micButton.classList.add('active');micButton.textContent='DESACTIVAR MICRÓFONO';
+      loop();
+    }catch(err){
+      stopMic();
+      setText('micStatus',err&&err.name==='NotAllowedError'?'PERMISO DENEGADO':'MICRÓFONO NO DISPONIBLE');
+    }finally{if(micButton)micButton.disabled=false;}
+  }
+  function testFrequencyFromSlider(value){return 20*Math.pow(1000,Number(value)/1000);}
+  function formatTestFrequency(value){return value>=1000?(value/1000).toFixed(value>=10000?0:1)+'k':Math.round(value)+'';}
+  var testFreqSlider=byId("testFreq"),testLevelSlider=byId("testLevel"),testModeSelect=byId("testMode");
+  function refreshTestLabels(){var hz=testFrequencyFromSlider(testFreqSlider?testFreqSlider.value:566);setText('testFreqVal',formatTestFrequency(hz));setText('testLevelVal',(testLevelSlider?testLevelSlider.value:-18));}
+  if(testFreqSlider)testFreqSlider.addEventListener('input',refreshTestLabels);
+  if(testLevelSlider)testLevelSlider.addEventListener('input',refreshTestLabels);
+  refreshTestLabels();
+  function makeNoiseBuffer(context,pink){
+    var length=context.sampleRate*3,buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(var i=0;i<length;i++){
+      var white=Math.random()*2-1;
+      if(pink){
+        b0=0.99886*b0+white*0.0555179;b1=0.99332*b1+white*0.0750759;b2=0.969*b2+white*0.153852;
+        b3=0.8665*b3+white*0.3104856;b4=0.55*b4+white*0.5329522;b5=-0.7616*b5-white*0.016898;
+        data[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11;b6=white*0.115926;
+      }else data[i]=white*0.577;
+    }
+    return buffer;
+  }
+  async function startInternalTest(){
+    stopMic();
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;
+      var merger=audioContext.createChannelMerger(2),wave=byId("testWave").value,mode=testModeSelect.value;
+      var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20);
+      testNodes=[];testGains=[];testDelays=[];
+      var isNoise=wave==="white"||wave==="pink";
+      var sharedBuffer=isNoise?makeNoiseBuffer(audioContext,wave==="pink"):null;
+      var sharedMode=mode!=="stereo";
+      var sharedNode=null;
+      if(sharedMode){
+        sharedNode=isNoise?audioContext.createBufferSource():audioContext.createOscillator();
+        if(isNoise){sharedNode.buffer=sharedBuffer;sharedNode.loop=true;}else{sharedNode.type=wave;sharedNode.frequency.value=hz;}
+        testNodes.push(sharedNode);
+      }
+      for(var ch=0;ch<2;ch++){
+        var gain=audioContext.createGain(),node=sharedNode;
+        var channelEnabled=mode!=="l"||ch===0;
+        if(mode==="r")channelEnabled=ch===1;
+        gain.gain.value=channelEnabled?(ch===1&&(mode==="invert"||mode==="s")?-level:level):0;
+        if(!sharedMode){
+          node=isNoise?audioContext.createBufferSource():audioContext.createOscillator();
+          if(isNoise){node.buffer=sharedBuffer;node.loop=true;}else{node.type=wave;node.frequency.value=hz*(ch===1?1.01:1);}
+          testNodes.push(node);
+        }
+        node.connect(gain);
+        if(ch===1&&mode==="phase90"){
+          var delay=audioContext.createDelay(1);delay.delayTime.value=Math.min(0.95,1/(4*Math.max(20,hz)));
+          gain.connect(delay);delay.connect(merger,0,ch);testDelays.push(delay);
+        }else gain.connect(merger,0,ch);
+        testGains.push(gain);
+      }
+      testNodes.forEach(function(node){node.start(audioContext.currentTime+0.01);});
+      source=merger;testActive=true;stereoAvailable=true;
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
+      rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
+      leftTime=new Float32Array(leftAnalyser.fftSize);rightTime=new Float32Array(rightAnalyser.fftSize);
+      leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
+      splitter=audioContext.createChannelSplitter(2);source.connect(splitter);splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
+      tonalLeftAnalyser=audioContext.createAnalyser();tonalLeftAnalyser.fftSize=32768;tonalLeftAnalyser.smoothingTimeConstant=0.15;
+      tonalRightAnalyser=audioContext.createAnalyser();tonalRightAnalyser.fftSize=32768;tonalRightAnalyser.smoothingTimeConstant=0.15;
+      tonalLeftFreq=new Float32Array(tonalLeftAnalyser.frequencyBinCount);tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
+      splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
+      kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();
+      setText("micStatus","TEST "+wave.toUpperCase()+" · "+mode.toUpperCase());
+      if(testButton){testButton.classList.add("active");testButton.textContent="DETENER PRUEBA";}
+      if(micButton){micButton.classList.remove("active");micButton.textContent="ACTIVAR MICRÓFONO";}
+      loop();
+    }catch(err){stopMic();setText("micStatus","ERROR EN GENERADOR");}
+  }
+  function updateInternalTest(){
+    if(!testActive||!audioContext)return;
+    var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20),mode=testModeSelect.value;
+    testNodes.forEach(function(node,index){if(node&&node.frequency)node.frequency.setTargetAtTime(mode==="stereo"&&index===1?hz*1.01:hz,audioContext.currentTime,0.01);});
+    testGains.forEach(function(gain,index){var enabled=mode!=="l"||index===0;if(mode==="r")enabled=index===1;var invert=index===1&&(mode==="invert"||mode==="s");gain.gain.setTargetAtTime(enabled?(invert?-level:level):0,audioContext.currentTime,0.01);});
+    testDelays.forEach(function(delay){delay.delayTime.setTargetAtTime(Math.min(0.95,1/(4*Math.max(20,hz))),audioContext.currentTime,0.01);});
+    setText("micStatus","TEST "+byId("testWave").value.toUpperCase()+" · "+mode.toUpperCase()+" · "+formatTestFrequency(hz)+" HZ");
+  }
+  if(testFreqSlider)testFreqSlider.addEventListener("input",updateInternalTest);
+  if(testLevelSlider)testLevelSlider.addEventListener("input",updateInternalTest);
+  if(byId("testWave"))byId("testWave").addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
+  if(testModeSelect)testModeSelect.addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
+  
+  var rackUnit=document.querySelector('.rack-unit');
+  var modeMini=byId('btnModeMini'),modeNorm=byId('btnModeNorm');
+  var miniStay=byId('miniStayBtn'),miniToNorm=byId('miniToNormBtn');
+  function setRackMode(mini){
+    if(!rackUnit)return;
+    rackUnit.classList.toggle('is-mini',mini);
+    if(modeMini)modeMini.classList.toggle('active',mini);
+    if(modeNorm)modeNorm.classList.toggle('active',!mini);
+    if(miniStay)miniStay.classList.toggle('active',mini);
+  }
+  if(modeMini)modeMini.addEventListener('click',function(){setRackMode(true);});
+  if(modeNorm)modeNorm.addEventListener('click',function(){setRackMode(false);});
+  if(miniStay)miniStay.addEventListener('click',function(){setRackMode(true);});
+  if(miniToNorm)miniToNorm.addEventListener('click',function(){setRackMode(false);});
+  if(micButton)micButton.addEventListener('click',function(){if(stream||testActive)stopMic();else startMic();});
+  if(testButton)testButton.addEventListener('click',function(){if(testActive)stopMic();else startInternalTest();});
+  var normalLufsMode=byId("lufsModeNormal"),miniLufsMode=byId("lufsModeMini");
+  if(normalLufsMode)normalLufsMode.addEventListener("change",function(){setLufsMode(normalLufsMode.value);});
+  if(miniLufsMode)miniLufsMode.addEventListener("change",function(){setLufsMode(miniLufsMode.value);});
+  var resetNormal=byId('btnRstLoud'),resetMini=byId('miniRstBtn');
+  if(resetNormal)resetNormal.addEventListener('click',resetMeters);
+  if(resetMini)resetMini.addEventListener('click',resetMeters);
+  window.addEventListener('pagehide',stopMic);
+  drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
+})();
+</script>
+</body>
+</html>
