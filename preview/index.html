@@ -286,7 +286,13 @@
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 0 10px rgba(184, 77, 255, 0.3);
+    cursor: pointer;
+    min-width: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
   }
+  .loud-select option { background: #130E1F; color: #F3F4F6; }
 
   .loud-rst {
     background: linear-gradient(180deg, #24252E 0%, #16171D 100%);
@@ -958,7 +964,7 @@
             <div class="loud-panel">
               <div class="spec-title">LOUDNESS &amp; DYNAMICS</div>
               <div class="loud-top">
-                <div class="loud-select"><span>INTEGRATED</span><span>▼</span></div>
+                <select class="loud-select" id="lufsModeNormal" aria-label="Modo de medición LUFS"><option value="momentary">MOMENTARY</option><option value="short-term">SHORT-TERM</option><option value="integrated" selected>INTEGRATED</option></select>
                 <button class="loud-rst" id="btnRstLoud">RST</button>
               </div>
               <div class="loud-body">
@@ -1064,7 +1070,7 @@
         <div class="mini-loud-panel">
           <div style="display:flex; flex-direction:column; gap:7px;">
             <div style="display:flex; gap:5px;">
-              <div class="loud-select" style="padding:3px 8px; font-size:9px;"><span>INTEGRATED</span><span>▼</span></div>
+              <select class="loud-select" id="lufsModeMini" aria-label="Modo de medición LUFS" style="padding:3px 8px; font-size:9px;"><option value="momentary">MOMENTARY</option><option value="short-term">SHORT-TERM</option><option value="integrated" selected>INTEGRATED</option></select>
               <button class="loud-rst" style="padding:3px 8px; font-size:9px;" id="miniRstBtn">RST</button>
             </div>
             <div style="display:flex; align-items:baseline; gap:6px;">
@@ -1136,12 +1142,14 @@
   var stereoAvailable = false, sampleRate = 48000;
   var history = [], spectrumPeak = null, loudnessBlocks = [];
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
-  var integratedLufs = null, plrDb = null, correlation = null, correlationSmooth = null;
+  var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, plrDb = null, correlation = null, correlationSmooth = null;
+  var lufsMode = "integrated";
   var correlationLastTime = 0;
   var leftRms = 0, rightRms = 0;
   var kFilters = null, loudnessProcessor = null, silentGain = null;
   var energyRing = null, energyWrite = 0, energyCount = 0, energySum = 0, energySinceHop = 0;
-  var blockSamples = 0, hopSamples = 0;
+  var shortEnergyRing = null, shortEnergyWrite = 0, shortEnergyCount = 0, shortEnergySum = 0;
+  var blockSamples = 0, hopSamples = 0, shortBlockSamples = 0;
 
   function byId(id) { return document.getElementById(id); }
   function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
@@ -1213,6 +1221,24 @@
     if (!gated.length) return null;
     var mean = gated.reduce(function(a,b){return a+b;},0)/gated.length;
     return -0.691 + 10*Math.log10(mean);
+  }
+  function selectedLufs() {
+    if (lufsMode === "momentary") return momentaryLufs;
+    if (lufsMode === "short-term") return shortTermLufs;
+    return integratedLufs;
+  }
+  function setLufsMode(mode) {
+    if (mode !== "momentary" && mode !== "short-term" && mode !== "integrated") return;
+    lufsMode = mode;
+    var normal = byId("lufsModeNormal"), mini = byId("lufsModeMini");
+    if (normal && normal.value !== mode) normal.value = mode;
+    if (mini && mini.value !== mode) mini.value = mode;
+    updateLufsReadouts();
+  }
+  function updateLufsReadouts() {
+    var value = formatDb(selectedLufs());
+    setText("lufsReadout", value);
+    setText("miniLufsVal", value);
   }
   function truePeak(samples) {
     var peak = 0;
@@ -1390,8 +1416,7 @@
     ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),levelL);});
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),levelR);});
     paintMiniBar(byId('miniBarL'),levelL);paintMiniBar(byId('miniBarR'),levelR);
-    setText('lufsReadout',formatDb(integratedLufs));
-    setText('miniLufsVal',formatDb(integratedLufs));
+    updateLufsReadouts();
     setText('truePeakReadout',formatDb(truePeakDb,' dBTP'));
     setText('plrReadout',formatDb(plrDb,' dB'));
     setText('rmsReadout',formatDb(rmsDb,' dBFS'));
@@ -1430,8 +1455,11 @@
   function setupLoudnessProcessor() {
     blockSamples=Math.max(1,Math.round(sampleRate*0.4));
     hopSamples=Math.max(1,Math.round(sampleRate*0.1));
+    shortBlockSamples=Math.max(blockSamples,Math.round(sampleRate*3));
     energyRing=new Float32Array(blockSamples);
     energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
+    shortEnergyRing=new Float32Array(shortBlockSamples);
+    shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     loudnessProcessor=audioContext.createScriptProcessor(1024,stereoAvailable?2:1,1);
     silentGain=audioContext.createGain();silentGain.gain.value=0;
     loudnessProcessor.onaudioprocess=function(event) {
@@ -1451,9 +1479,15 @@
         else energyCount++;
         energyRing[energyWrite]=energy;energySum+=energy;
         energyWrite=(energyWrite+1)%blockSamples;
+        if(shortEnergyCount===shortBlockSamples)shortEnergySum-=shortEnergyRing[shortEnergyWrite];
+        else shortEnergyCount++;
+        shortEnergyRing[shortEnergyWrite]=energy;shortEnergySum+=energy;
+        shortEnergyWrite=(shortEnergyWrite+1)%shortBlockSamples;
         energySinceHop++;
         if(energySinceHop>=hopSamples&&energyCount===blockSamples) {
           energySinceHop=0;
+          momentaryLufs=energySum>0?(-0.691+10*Math.log10(energySum/blockSamples)):null;
+          shortTermLufs=shortEnergyCount===shortBlockSamples&&shortEnergySum>0?(-0.691+10*Math.log10(shortEnergySum/shortBlockSamples)):null;
           loudnessBlocks.push(energySum/blockSamples);
           integratedLufs=integratedLoudness();
           plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
@@ -1483,8 +1517,9 @@
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters() {
-    loudnessBlocks=[];integratedLufs=null;plrDb=null;history=[];correlation=null;correlationSmooth=null;correlationLastTime=0;
+    loudnessBlocks=[];integratedLufs=null;momentaryLufs=null;shortTermLufs=null;plrDb=null;history=[];correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
+    if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
     var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
     if(normalPhase){normalPhase.style.left='50%';normalPhase.style.transform='translateX(-50%)';}
@@ -1555,6 +1590,9 @@
   if(miniStay)miniStay.addEventListener('click',function(){setRackMode(true);});
   if(miniToNorm)miniToNorm.addEventListener('click',function(){setRackMode(false);});
   if(micButton)micButton.addEventListener('click',function(){if(stream)stopMic();else startMic();});
+  var normalLufsMode=byId("lufsModeNormal"),miniLufsMode=byId("lufsModeMini");
+  if(normalLufsMode)normalLufsMode.addEventListener("change",function(){setLufsMode(normalLufsMode.value);});
+  if(miniLufsMode)miniLufsMode.addEventListener("change",function(){setLufsMode(miniLufsMode.value);});
   var resetNormal=byId('btnRstLoud'),resetMini=byId('miniRstBtn');
   if(resetNormal)resetNormal.addEventListener('click',resetMeters);
   if(resetMini)resetMini.addEventListener('click',resetMeters);
