@@ -1551,16 +1551,18 @@
       var powerSum=0,powerCount=0,val=-120,maxVal=-120;
       if(hasSignal){
         for(var bi=first;bi<=last;bi++){
+          var binPower=0,channelCount=0,binPeak=-120;
           for(var sc=0;sc<spectrumChannels.length;sc++){
             var binVal=spectrumChannels[sc][bi];
-            if(isFinite(binVal)){powerSum+=Math.pow(10,binVal/10);powerCount++;if(binVal>maxVal)maxVal=binVal;}
+            if(isFinite(binVal)){binPower+=Math.pow(10,binVal/10);channelCount++;if(binVal>binPeak)binPeak=binVal;}
           }
+          if(channelCount>0){powerSum+=binPower/channelCount;powerCount++;if(binPeak>maxVal)maxVal=binPeak;}
         }
         if(powerCount>0){
           var averageDb=10*Math.log10(powerSum/powerCount),harmonicNumber=0;
           for(var hn=1;hn<=powerCount;hn++)harmonicNumber+=1/hn;
           var expectedNoisePeak=10*Math.log10(harmonicNumber)+1.5;
-          val=maxVal-averageDb>expectedNoisePeak?maxVal:averageDb;
+          val=powerCount<=2||maxVal-averageDb>expectedNoisePeak?maxVal:averageDb;
         }
       }
       var smoothVal=spectrumSmooth[x];
