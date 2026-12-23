@@ -10,8 +10,8 @@ const harness=`
 var leftPeakDb=0,rightPeakDb=0,truePeakDb=0,leftRms=1,rightRms=1;
 var kFilters={lShelf:{},lHp:{},rShelf:{},rHp:{}};
 var tonalPowerAccum=new Float32Array(4).fill(1),tonalSpectrumAccum=new Float32Array(4).fill(1),tonalAccumSeconds=5,tonalLastTime=9;
-var integratedHistCount=new Uint32Array(2).fill(1),integratedHistPower=new Float64Array(2).fill(1),integratedHistTotal=2;
-var lraHistCount=new Uint32Array(2).fill(1),lraHistPower=new Float64Array(2).fill(1),lraHistTotal=2;
+var integratedHistCount=new Uint32Array(2).fill(1),integratedHistPower=new Float64Array(2).fill(1),integratedHistTotal=2,integratedHistPowerTotal=2,integratedHistMaxIndex=1;
+var lraHistCount=new Uint32Array(2).fill(1),lraHistPower=new Float64Array(2).fill(1),lraHistTotal=2,lraHistPowerTotal=2,lraHistMaxIndex=1;
 var lraValue=3,loudnessElapsedSamples=100,integratedLufs=-10,momentaryLufs=-11,shortTermLufs=-12,maxMomentaryLufs=-9,maxShortTermLufs=-8,integratedUpdateHops=4,plrDb=5,maxTruePeakDb=1;
 var truePeakBufferL=new Float32Array(12),truePeakBufferR=new Float32Array(12),history=[1,2],meterSmoothL=1,meterSmoothR=1,meterLastTime=4,spectrumLastTime=4;
 var spectrumSmooth=null,spectrumPeak=null,spectrumPeakHoldUntil=null,spectrumBinPowerReady=false,spectrumBinPower=null;
@@ -25,7 +25,7 @@ function setDynamicPlrColor(){}
 const ctx=vm.createContext({});
 vm.runInContext(harness+match[0],ctx);
 vm.runInContext('resetMeters(true)',ctx);
-for(const key of ['leftPeakDb','rightPeakDb','truePeakDb','leftRms','rightRms','loudnessElapsedSamples','integratedHistTotal','lraHistTotal','energyCount','shortEnergyCount','energySum','shortEnergySum','maxTruePeakDb']) assert.equal(ctx[key],key==='leftPeakDb'||key==='rightPeakDb'||key==='truePeakDb'||key==='maxTruePeakDb'?-120:0,key+' reset');
+for(const key of ['leftPeakDb','rightPeakDb','truePeakDb','leftRms','rightRms','loudnessElapsedSamples','integratedHistTotal','integratedHistPowerTotal','integratedHistMaxIndex','lraHistTotal','lraHistPowerTotal','lraHistMaxIndex','energyCount','shortEnergyCount','energySum','shortEnergySum','maxTruePeakDb']) assert.equal(ctx[key],key==='leftPeakDb'||key==='rightPeakDb'||key==='truePeakDb'||key==='maxTruePeakDb'?-120:0,key+' reset');
 assert.equal(ctx.integratedLufs,null);
 assert.equal(ctx.momentaryLufs,null);
 assert.equal(ctx.shortTermLufs,null);
