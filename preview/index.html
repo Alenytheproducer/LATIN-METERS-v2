@@ -1399,9 +1399,10 @@
     setText('miniPlrVal',formatDb(plrDb));
     var phaseValue=correlation===null?0:correlation;
     var phasePos=clamp((phaseValue+1)*50,2.5,97.5);
+    var phaseNormalPos=clamp((phaseValue+1)*50,1,99);
     var phaseColor=phaseValue<0?'#FF3B30':'#34EE77';
     var phaseGlow=phaseValue<0?'#FF3B30':'#2EE66B';
-    var phaseBar=byId('phaseBarFill');if(phaseBar){phaseBar.style.left=phasePos+'%';phaseBar.style.background=phaseColor;phaseBar.style.boxShadow='0 0 8px '+phaseGlow;}
+    var phaseBar=byId('phaseBarFill');if(phaseBar){phaseBar.style.left=phaseNormalPos+'%';phaseBar.style.background=phaseColor;phaseBar.style.boxShadow='0 0 8px '+phaseGlow;}
     var phaseMini=byId('miniPhaseCursor');if(phaseMini){phaseMini.style.left=phasePos+'%';phaseMini.style.background=phaseColor;phaseMini.style.boxShadow='0 0 7px '+phaseGlow;}
   }
   function setupLoudnessProcessor() {
