@@ -1508,16 +1508,20 @@
     return {peak:peak,rms:Math.sqrt(sum/Math.max(1,data.length)),energy:sum/Math.max(1,data.length)};
   }
   function calcCorrelation(l,r) {
-    var n=Math.min(l.length,r.length),sumL=0,sumR=0;
+    var n=Math.min(l.length,r.length);
+    if(!n)return 0;
+    var sumL=0,sumR=0;
     for(var i=0;i<n;i++){sumL+=l[i];sumR+=r[i];}
-    var meanL=sumL/Math.max(1,n),meanR=sumR/Math.max(1,n);
+    var meanL=sumL/n,meanR=sumR/n;
     var cross=0,ll=0,rr=0;
     for(var j=0;j<n;j++){
       var a=l[j]-meanL,b=r[j]-meanR;
       cross+=a*b;ll+=a*a;rr+=b*b;
     }
-    var energy=Math.sqrt(ll/Math.max(1,n))*Math.sqrt(rr/Math.max(1,n));
-    if(energy<1e-6)return 0;
+    // Silence guard is per-channel (-120 dBFS RMS), not a product threshold
+    // that incorrectly muted valid low-level stereo correlation below -60 dBFS.
+    var minimumEnergy=n*1e-12;
+    if(ll<minimumEnergy||rr<minimumEnergy)return 0;
     return clamp(cross/Math.sqrt(ll*rr),-1,1);
   }
   function smoothCorrelation(value, returningToCenter) {
@@ -1668,7 +1672,7 @@
     ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);
     var d=r*0.707;ctx.moveTo(cx-d,cy-d);ctx.lineTo(cx+d,cy+d);ctx.moveTo(cx+d,cy-d);ctx.lineTo(cx-d,cy+d);ctx.stroke();
     [0.35,0.68,1].forEach(function(v){ctx.beginPath();ctx.arc(cx,cy,r*v,0,Math.PI*2);ctx.strokeStyle=v===1?'#B84DFF':'rgba(184,77,255,0.16)';ctx.lineWidth=v===1?1.5:1;ctx.stroke();});
-    if(showLabels){ctx.fillStyle='#9CA3AF';ctx.font='700 9px sans-serif';ctx.textAlign='center';ctx.fillText('M',cx,cy-r-5);ctx.fillText('S',cx,cy+r+11);ctx.fillText('L',cx-r-8,cy+3);ctx.fillText('R',cx+r+8,cy+3);}
+    if(showLabels){ctx.fillStyle='#9CA3AF';ctx.font='700 9px sans-serif';ctx.textAlign='center';ctx.fillText('+M',cx,cy-r-5);ctx.fillText('-M',cx,cy+r+11);ctx.fillText('-S',cx-r-8,cy+3);ctx.fillText('+S',cx+r+8,cy+3);}
     ctx.textAlign='left';
   }
   function drawVector(ctx,w,h,mini) {
