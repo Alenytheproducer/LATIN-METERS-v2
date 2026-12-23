@@ -217,7 +217,7 @@ async function run(){
         if(previousModes[px]!==undefined){
           temporalComparisons++;if(previousModes[px]!==decision.mode)temporalSwitches++;
           rawSteps.push(Math.abs(selected-previousRaw[px]));
-        }else temporalSmooth[px]=selected;
+        }else{temporalSmooth[px]=selected;avgSmooth[px]=decision.avg;maxSmooth[px]=decision.max;}
         var oldSmooth=temporalSmooth[px],alpha=selected>oldSmooth?attack:release;
         temporalSmooth[px]=oldSmooth+alpha*(selected-oldSmooth);
         var oldAvg=avgSmooth[px],avgAlpha=decision.avg>oldAvg?attack:release;
