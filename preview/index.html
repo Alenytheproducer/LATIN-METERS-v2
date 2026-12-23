@@ -1527,7 +1527,16 @@
     setText('peakReadout',formatDb(peakMax,' dBFS'));
     setText('truePeakReadout',formatDb(truePeakDb,' dBTP'));
     setText('plrReadout',formatDb(plrDb,' dB'));
-    setText('rmsReadout',formatDb(rmsDb+3.0103,' dBFS'));
+    var rmsDisplayDb = rmsDb + 3.0103;
+    var rmsReadout = byId('rmsReadout');
+    setText('rmsReadout',formatDb(rmsDisplayDb,' dBFS'));
+    if(rmsReadout){
+      var rmsColor = rmsDisplayDb >= -7 && rmsDisplayDb <= 0 ? '#FF3B30' : '#34EE77';
+      rmsReadout.style.color = rmsColor;
+      rmsReadout.style.textShadow = rmsDisplayDb >= -7 && rmsDisplayDb <= 0
+        ? '0 0 8px rgba(255, 59, 48, 0.45)'
+        : '0 0 8px rgba(52, 238, 119, 0.45)';
+    }
     setText('miniPeakVal',formatDb(peakMax));
     setText('miniRmsVal',formatDb(rmsDb));
     setText('miniPlrVal',formatDb(plrDb));
