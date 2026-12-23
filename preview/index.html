@@ -1559,8 +1559,8 @@
         spectrumSmooth[x]=Math.max(-120,smoothVal-3.2*dt);
         spectrumPeak[x]=Math.max(spectrumSmooth[x],Math.max(-120,spectrumPeak[x]-3.2*dt));
       }
-      var y=clamp((0-spectrumSmooth[x])/80,0,1)*gh;
-      var py=clamp((0-spectrumPeak[x])/80,0,1)*gh;
+      var y=clamp((0-spectrumSmooth[x])/60,0,1)*gh;
+      var py=clamp((0-spectrumPeak[x])/60,0,1)*gh;
       pts.push({x:x,y:y});peakPts.push({x:x,y:py});
     }
     if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bins;si++){if(spectrumSmooth[si]>-119.5||spectrumPeak[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
