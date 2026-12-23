@@ -93,7 +93,7 @@ def analyze_wav(path):
 def main():
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg is required")
-    records, spectra = [], []
+    records, spectra, artists = [], [], []
     for i, (artist, title, page) in enumerate(TRACKS, 1):
         try:
             rec = download_track(artist, title, page, i)
@@ -102,6 +102,7 @@ def main():
             rec["status"] = "analyzed"
             records.append(rec)
             spectra.append(spectrum)
+            artists.append(artist)
             print(f"ANALYZED: {title} ({rec['mp3_bytes']} bytes)")
         except Exception as exc:
             records.append({"title": title, "page": page, "status": "failed", "error": str(exc)})
@@ -109,6 +110,11 @@ def main():
     if not spectra:
         raise RuntimeError("No audio tracks could be analyzed")
     matrix = np.vstack(spectra)
+    artist_medians = {}
+    artist_array = np.array(artists)
+    for artist in sorted(set(artists)):
+        artist_medians[artist] = np.nanmedian(matrix[artist_array == artist], axis=0)
+    artist_matrix = np.vstack(list(artist_medians.values()))
     centers = (31.5 * (2 ** (np.arange(0, 27) / 3))).tolist()
     result = {
         "profile": "FMA CC BY reggaeton-tagged pilot; not a commercial-industry reference",
@@ -118,9 +124,10 @@ def main():
         "track_records": records,
         "method": "Mono 44.1 kHz decode; Hann STFT 8192/4096; average frame power; integrate one-third-octave bands; convert to dB density; subtract each track's mean band level; aggregate tracks equally.",
         "band_centers_hz": centers,
-        "median_relative_db": np.nanmedian(matrix, axis=0).round(4).tolist(),
-        "p20_relative_db": np.nanpercentile(matrix, 20, axis=0).round(4).tolist(),
-        "p80_relative_db": np.nanpercentile(matrix, 80, axis=0).round(4).tolist(),
+        "median_relative_db": np.nanmedian(artist_matrix, axis=0).round(4).tolist(),
+        "artist_median_relative_db": {name: values.round(4).tolist() for name, values in artist_medians.items()},
+        "p20_relative_db": np.nanpercentile(artist_matrix, 20, axis=0).round(4).tolist(),
+        "p80_relative_db": np.nanpercentile(artist_matrix, 80, axis=0).round(4).tolist(),
         "individual_relative_db": matrix.round(4).tolist(),
         "warning": "Small pilot from one artist only. Do not present as a validated genre-wide reggaeton target."
     }
