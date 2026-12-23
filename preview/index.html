@@ -371,7 +371,13 @@
     font-weight: 700;
     letter-spacing: 0.8px;
     color: #9CA3AF;
+    margin-top: 9px;
   }
+
+  .lufs-lbl + .metric-tag { margin-top: 0; }
+  .metric-tag + .metric-plr,
+  .metric-tag + .metric-tp { margin-top: 3px; }
+  .metric-tp { margin-bottom: 0; }
 
   .metric-tp {
     font-family: 'Segoe UI', system-ui, sans-serif;
@@ -1013,7 +1019,7 @@
                   <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
                   <div class="metric-tag">DYNAMIC PLR</div>
                   <div class="metric-plr" id="plrReadout">--.- dB</div>
-                  <div class="metric-tag" style="margin-top:6px;">RMS · AES17</div>
+                  <div class="metric-tag">RMS</div>
                   <div class="metric-plr" id="rmsReadout" style="color:#C86BFF;">--.- dBFS</div>
                 </div>
                 <div class="dual-meter-box">
