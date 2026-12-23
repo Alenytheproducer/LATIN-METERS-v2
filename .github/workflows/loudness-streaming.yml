@@ -9,6 +9,7 @@ on:
       - 'tests/loudness-kweighting.mjs'
       - 'tests/loudness-histograms.mjs'
       - 'tests/loudness-windows.mjs'
+      - 'tests/loudness-reset.mjs'
       - '.github/workflows/loudness-streaming.yml'
   workflow_dispatch:
 
@@ -34,3 +35,5 @@ jobs:
         run: node tests/loudness-histograms.mjs
       - name: Run rolling LOUDNESS window regression tests
         run: node tests/loudness-windows.mjs
+      - name: Run LOUDNESS reset-state regression tests
+        run: node tests/loudness-reset.mjs
