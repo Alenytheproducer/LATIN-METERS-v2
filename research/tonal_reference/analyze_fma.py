@@ -129,10 +129,16 @@ def main():
         "source": "Free Music Archive; individual track pages and CC BY declarations",
         "artist_count": len(set(r.get("artist") for r in records if r.get("status") == "analyzed")),
         "track_count": len(spectra),
+        "track_count_by_artist": {name: int(np.sum(artist_array == name)) for name in sorted(set(artists))},
         "track_records": records,
         "method": "Mono 44.1 kHz decode; Hann STFT 8192/4096; average frame power; integrate one-third-octave bands; convert to dB density; subtract each track's mean band level; aggregate tracks equally.",
         "band_centers_hz": centers,
         "median_relative_db": np.nanmedian(artist_matrix, axis=0).round(4).tolist(),
+        "band_group_median_relative_db": {
+            "low_31_5_160_hz": round(float(np.nanmedian(np.nanmedian(artist_matrix, axis=0)[0:8])), 4),
+            "mid_200_2000_hz": round(float(np.nanmedian(np.nanmedian(artist_matrix, axis=0)[8:18])), 4),
+            "high_2500_12800_hz": round(float(np.nanmedian(np.nanmedian(artist_matrix, axis=0)[19:27])), 4)
+        },
         "artist_median_relative_db": {name: values.round(4).tolist() for name, values in artist_medians.items()},
         "p20_relative_db": np.nanpercentile(artist_matrix, 20, axis=0).round(4).tolist(),
         "p80_relative_db": np.nanpercentile(artist_matrix, 80, axis=0).round(4).tolist(),
