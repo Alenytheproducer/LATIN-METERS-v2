@@ -31,3 +31,5 @@ jobs:
         run: node tests/loudness-kweighting.mjs
       - name: Run LOUDNESS and LRA histogram accuracy tests
         run: node tests/loudness-histograms.mjs
+      - name: Run rolling LOUDNESS window regression tests
+        run: node tests/loudness-windows.mjs
