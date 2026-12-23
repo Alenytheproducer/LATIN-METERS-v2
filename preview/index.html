@@ -2361,6 +2361,7 @@
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
+    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=true;
     if(testButton){testButton.classList.remove('active');testButton.textContent='SEÑAL INTERNA';testButton.disabled=false;}
     drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);
@@ -2458,7 +2459,7 @@
       setText('micStatus','ARCHIVO · '+(stereoAvailable?'ESTÉREO':'MONO'));
       var diag=byId('aiDiagnosticReport');if(diag)diag.textContent='DIAGNÓSTICO · ANALIZANDO SEÑAL…';
       setAiAudioStatus('ANALIZANDO · '+aiAudioFileLabel.toUpperCase());
-      if(aiAudioPlay)aiAudioPlay.disabled=true;if(aiAudioStop)aiAudioStop.disabled=false;
+      if(aiAudioPlay)aiAudioPlay.disabled=true;if(aiAudioStop)aiAudioStop.disabled=false;if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal';
       source.onended=function(){if(audioContext&&audioContext.state!=='closed'){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS FINALIZADO');if(aiAudioPlay)aiAudioPlay.disabled=false;if(aiAudioStop)aiAudioStop.disabled=true;}};
       source.start();loop();
     }catch(err){stopMic();setAiAudioStatus('ERROR AL INICIAR AUDIO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;}
