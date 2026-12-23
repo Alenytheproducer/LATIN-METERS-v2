@@ -474,6 +474,34 @@
     transform: translateX(-50%);
   }
 
+
+  /* AI MIXING ENGINEER: ocupa el espacio del antiguo panel TONAL BALANCE */
+  .ai-engineer-panel {
+    min-width: 0;
+    background: radial-gradient(circle at 50% 0%, #15101D 0%, #09090C 76%);
+    border: 1px solid #633699;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 16px rgba(0,0,0,.95), 0 0 12px rgba(184,77,255,.18);
+    padding: 10px 10px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #E8E5EF;
+  }
+  .ai-engineer-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .ai-engineer-version { color:#C78BFF; border:1px solid rgba(184,77,255,.45); border-radius:3px; padding:3px 5px; font-size:7px; font-weight:800; letter-spacing:1px; white-space:nowrap; }
+  .ai-engineer-status { display:flex; align-items:center; justify-content:center; gap:7px; padding:6px 5px; border:1px solid rgba(245,158,11,.42); border-radius:4px; background:rgba(245,158,11,.07); color:#F5B94C; font-size:8px; font-weight:800; letter-spacing:1px; }
+  .ai-status-dot { width:6px; height:6px; border-radius:50%; background:#F5B94C; box-shadow:0 0 7px #F5B94C; }
+  .ai-engineer-intro { color:#B9A6CE; text-align:center; font-size:8px; font-weight:800; letter-spacing:1.15px; }
+  .ai-engineer-workflow { display:flex; flex-direction:column; gap:6px; }
+  .ai-workflow-step { display:flex; align-items:center; gap:8px; min-height:39px; padding:6px 7px; border:1px solid rgba(255,255,255,.09); border-radius:4px; background:rgba(255,255,255,.025); }
+  .ai-step-current { border-color:rgba(184,77,255,.52); background:rgba(184,77,255,.075); }
+  .ai-step-number { flex:0 0 23px; height:23px; display:grid; place-items:center; border:1px solid rgba(184,77,255,.55); border-radius:3px; color:#D49AFF; font-size:9px; font-weight:900; }
+  .ai-workflow-step strong { display:block; color:#E9D8FF; font-size:8px; letter-spacing:.65px; }
+  .ai-workflow-step small { display:block; margin-top:3px; color:#9993A3; font-size:7px; line-height:1.35; }
+  .ai-engineer-note { margin-top:auto; padding-top:7px; border-top:1px solid rgba(255,255,255,.1); color:#B7A7C7; text-align:center; font-size:7px; line-height:1.45; letter-spacing:.45px; }
+  .ai-engineer-footer { color:#34EE77; text-align:center; font-size:7px; font-weight:800; letter-spacing:1px; text-shadow:0 0 7px rgba(52,238,119,.28); }
+
   .tonal-panel {
     background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
     border: 1px solid #633699;
@@ -1125,42 +1153,30 @@
                 <div class="spec-footer">PHASE</div>
               </div>
             </div>
-                        <div class="tonal-panel">
-              <div class="spec-title">TONAL BALANCE</div>
-              <div class="tonal-status-box" id="tonalStatus">SIN SEÑAL</div>
-              <div class="tonal-reference-note" id="tonalReferenceNote">PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO</div>
-              <div class="tonal-grid">
-                <canvas id="tonalCurveCanvas" class="tonal-curve-background" aria-hidden="true"></canvas>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">SUB</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem0"></div>
-                    <div class="tonal-cap" id="tCap0"></div>
-                  </div>
+                        <section class="ai-engineer-panel" aria-labelledby="aiEngineerTitle">
+              <div class="ai-engineer-heading">
+                <div class="spec-title" id="aiEngineerTitle">AI MIXING ENGINEER</div>
+                <span class="ai-engineer-version">AI COACH</span>
+              </div>
+              <div class="ai-engineer-status"><span class="ai-status-dot"></span>MOTOR EN PREPARACIÓN</div>
+              <div class="ai-engineer-intro">TU INGENIERO DE MEZCLA, PASO A PASO</div>
+              <div class="ai-engineer-workflow">
+                <div class="ai-workflow-step ai-step-current">
+                  <span class="ai-step-number">01</span>
+                  <div><strong>ESCUCHAR Y ANALIZAR</strong><small>Recibir audio real desde archivo o FL Studio.</small></div>
                 </div>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">LOW-MID</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem1"></div>
-                    <div class="tonal-cap" id="tCap1"></div>
-                  </div>
+                <div class="ai-workflow-step">
+                  <span class="ai-step-number">02</span>
+                  <div><strong>DIAGNÓSTICO</strong><small>Detectar problemas y explicar qué conviene corregir.</small></div>
                 </div>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">HIGH-MID</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem2"></div>
-                    <div class="tonal-cap" id="tCap2"></div>
-                  </div>
-                </div>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">AIR</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem3"></div>
-                    <div class="tonal-cap" id="tCap3"></div>
-                  </div>
+                <div class="ai-workflow-step">
+                  <span class="ai-step-number">03</span>
+                  <div><strong>AJUSTE GUIADO</strong><small>Valores concretos para tus plugins y verificación del resultado.</small></div>
                 </div>
               </div>
-            </div>
+              <div class="ai-engineer-note">FLUJO: UNA TAREA A LA VEZ · NO AVANZA SIN COMPROBAR EL RESULTADO</div>
+              <div class="ai-engineer-footer">VOZ · BEAT · MEZCLA · MASTERING</div>
+            </section>
           </div>
         </div>
       </div>
