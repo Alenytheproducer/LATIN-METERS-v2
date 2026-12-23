@@ -447,10 +447,10 @@
     left: 50%;
     top: 0;
     bottom: 0;
-    width: 4px;
+    width: 6px;
     background: #34EE77;
-    box-shadow: 0 0 8px #2EE66B;
-    border-radius: 1px;
+    box-shadow: 0 0 10px #2EE66B;
+    border-radius: 2px;
     transform: translateX(-50%);
   }
 
@@ -836,9 +836,11 @@
     left: 76%;
     top: 0;
     bottom: 0;
-    width: 4px;
+    width: 6px;
     background: #34EE77;
-    box-shadow: 0 0 8px #2EE66B;
+    box-shadow: 0 0 10px #2EE66B;
+    border-radius: 2px;
+    transform: translateX(-50%);
   }
 
   /* Derecha Mini */
@@ -1396,7 +1398,7 @@
     setText('miniRmsVal',formatDb(rmsDb));
     setText('miniPlrVal',formatDb(plrDb));
     var phaseValue=correlation===null?0:correlation;
-    var phasePos=clamp((phaseValue+1)*50,0,100);
+    var phasePos=clamp((phaseValue+1)*50,2.5,97.5);
     var phaseColor=phaseValue<0?'#FF3B30':'#34EE77';
     var phaseGlow=phaseValue<0?'#FF3B30':'#2EE66B';
     var phaseBar=byId('phaseBarFill');if(phaseBar){phaseBar.style.left=phasePos+'%';phaseBar.style.background=phaseColor;phaseBar.style.boxShadow='0 0 8px '+phaseGlow;}
