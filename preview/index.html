@@ -2029,6 +2029,8 @@
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters(preserveSpectrum) {
+    // Reset instantaneous peak and RMS state together with accumulated measurements.
+    leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;leftRms=0;rightRms=0;
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
     integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
