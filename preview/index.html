@@ -1169,6 +1169,7 @@
                 <span class="ai-engineer-version">AI COACH</span>
               </div>
               <div class="ai-engineer-status" id="aiAudioStatus"><span class="ai-status-dot"></span>ESPERANDO AUDIO</div>
+              <div id="aiMetricsSnapshot" class="ai-engineer-intro" aria-live="polite">MEDICIONES OBJETIVAS · ESPERANDO SEÑAL</div>
               <div class="ai-engineer-intro">CARGA UNA MEZCLA PARA INICIAR EL ANÁLISIS</div>
               <div class="ai-audio-input">
                 <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
@@ -2062,6 +2063,70 @@
     loudnessProcessor.connect(silentGain);
     silentGain.connect(audioContext.destination);
   }
+  // Snapshot objetivo para AI MIXING ENGINEER. No aplica objetivos comerciales ni juicios de calidad.
+  var aiSnapshotLastRender=0;
+  function buildAiMetricsSnapshot() {
+    var seconds=sampleRate>0?loudnessElapsedSamples/sampleRate:0;
+    var bands=[
+      {name:'SUB 20–60 Hz',low:20,high:60},
+      {name:'BASS 60–120 Hz',low:60,high:120},
+      {name:'LOW-MID 120–500 Hz',low:120,high:500},
+      {name:'MID 500 Hz–2 kHz',low:500,high:2000},
+      {name:'HIGH-MID 2–8 kHz',low:2000,high:8000},
+      {name:'AIR 8–20 kHz',low:8000,high:20000}
+    ];
+    var spectrumSource=leftFreq&&leftFreq.length?leftFreq:null;
+    var spectrum=bands.map(function(band){
+      if(!spectrumSource||!leftAnalyser)return {name:band.name,db:null,status:'unavailable'};
+      var first=Math.max(1,Math.ceil(band.low/sampleRate*leftAnalyser.fftSize));
+      var last=Math.min(spectrumSource.length-1,Math.floor(band.high/sampleRate*leftAnalyser.fftSize));
+      var power=0,count=0;
+      for(var i=first;i<=last;i++){
+        var value=spectrumSource[i];
+        if(isFinite(value)&&value>-119){power+=Math.pow(10,value/10);count++;}
+      }
+      return {name:band.name,db:count?10*Math.log10(power/count):null,status:count?'measured':'below-floor'};
+    });
+    var rmsCombined=stereoAvailable?Math.sqrt((leftRms*leftRms+rightRms*rightRms)/2):leftRms;
+    return {
+      durationSeconds:seconds,
+      channels:stereoAvailable?2:1,
+      peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
+      truePeakDbtp:maxTruePeakDb>-119.9?maxTruePeakDb:null,
+      rmsDbfs:rmsCombined>0?rmsAes17Db(rmsCombined):null,
+      integratedLufs:integratedLufs,
+      shortTermLufs:shortTermLufs,
+      plrDb:plrDb,
+      correlation:stereoAvailable?correlation:null,
+      spectrum:spectrum,
+      readiness:{
+        momentary:seconds>=0.4,
+        shortTerm:seconds>=3,
+        integrated:integratedLufs!==null,
+        stereo:stereoAvailable&&correlation!==null
+      }
+    };
+  }
+  function renderAiMetricsSnapshot() {
+    var target=byId('aiMetricsSnapshot');
+    if(!target)return;
+    var snapshot=buildAiMetricsSnapshot();
+    function fmt(value,suffix){return value===null||!isFinite(value)?'—':value.toFixed(1)+(suffix||'');}
+    var rows=[
+      'SEÑAL · '+snapshot.channels+' canal(es) · '+snapshot.durationSeconds.toFixed(1)+' s',
+      'PEAK '+fmt(snapshot.peakDbfs,' dBFS')+'  |  TRUE PEAK '+fmt(snapshot.truePeakDbtp,' dBTP'),
+      'RMS '+fmt(snapshot.rmsDbfs,' dBFS')+'  |  LUFS-I '+fmt(snapshot.integratedLufs,' LUFS'),
+      'LUFS-S '+fmt(snapshot.shortTermLufs,' LUFS')+'  |  PLR '+fmt(snapshot.plrDb,' dB'),
+      'CORRELACIÓN '+(snapshot.correlation===null?'NO DISPONIBLE':snapshot.correlation.toFixed(2)),
+      'ESPECTRO RELATIVO POR BANDAS:'
+    ];
+    snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
+    rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
+    if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
+    if(!snapshot.readiness.integrated)rows.push('NOTA: LUFS integrado aún no disponible; resultado provisional.');
+    target.textContent=rows.join('\\n');
+    target.style.whiteSpace='pre-line';
+  }
   function processAudio() {
     if(!leftAnalyser||!leftTime)return;
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
@@ -2079,6 +2144,7 @@
     history.unshift(Math.min(1,Math.max(l.rms*2.8,r.rms*2.8,l.peak*0.82,r.peak*0.82)));
     if(history.length>280)history.pop();
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
+    var aiNow=performance.now();if(aiNow-aiSnapshotLastRender>=1000){aiSnapshotLastRender=aiNow;renderAiMetricsSnapshot();}
   }
   function resetMeters(preserveSpectrum) {
     // Reset instantaneous peak and RMS state together with accumulated measurements.
