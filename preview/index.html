@@ -1489,8 +1489,9 @@
           var rms = Math.sqrt(sumSq / mic.time.length);
           amplitude = Math.min(1, Math.max(rms * 2.8, peak * 0.82));
         }
-        micWaveHistory.push(amplitude);
-        if (micWaveHistory.length > 280) micWaveHistory.shift();
+        // La muestra nueva nace a la derecha; las anteriores avanzan hacia la izquierda.
+        micWaveHistory.unshift(amplitude);
+        if (micWaveHistory.length > 280) micWaveHistory.pop();
 
         // Fondo y guías
         wCtx.clearRect(0, 0, ww, wh);
