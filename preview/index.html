@@ -1471,7 +1471,7 @@
       audioContext=new AC();await audioContext.resume();sampleRate=audioContext.sampleRate;
       source=audioContext.createMediaStreamSource(stream);
       var settings=stream.getAudioTracks()[0].getSettings?stream.getAudioTracks()[0].getSettings():{};
-      stereoAvailable=(settings.channelCount?settings.channelCount>=2:source.channelCount>=2);
+      stereoAvailable=!!(settings.channelCount&&settings.channelCount>=2);
       leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=4096;leftAnalyser.smoothingTimeConstant=0.15;
       leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
       if(stereoAvailable){
