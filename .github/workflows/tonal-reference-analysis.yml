@@ -19,11 +19,25 @@ jobs:
           python -m pip install numpy scipy
       - name: Download and analyze CC BY reggaeton-tagged references
         run: python research/tonal_reference/analyze_fma.py
-      - name: Upload measured spectral profile and source records
+      - name: Upload tonal profile and license manifest
         uses: actions/upload-artifact@v4
         with:
-          name: tonal-reference-pilot
+          name: tonal-reference-profile
           path: |
             tonal_reference_pilot.json
             tonal_reference_pilot.csv
-            audio/
+          retention-days: 30
+      - name: Upload original MP3 sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: latin-meters-reference-mp3
+          path: audio/*.mp3
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload converted WAV sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: latin-meters-reference-wav
+          path: audio/*.wav
+          if-no-files-found: error
+          retention-days: 30
