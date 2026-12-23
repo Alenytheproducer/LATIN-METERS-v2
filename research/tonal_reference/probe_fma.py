@@ -17,15 +17,15 @@ def main():
     for title, url in TRACKS:
         item = {"title": title, "page": url, "http_status": None, "audio_urls": [], "page_bytes": 0, "error": None}
         try:
-            req = Request(url, headers={"User-Agent": "LATIN-METERS-research/1.0 (open audio metadata probe)"})
+            req = Request(url, headers={"User-Agent": "LATIN-METERS-research/1.0"})
             with urlopen(req, timeout=30) as response:
                 body = response.read().decode("utf-8", "replace")
                 item["http_status"] = response.status
                 item["page_bytes"] = len(body)
             patterns = [
-                r'https?://[^\\\"\\\'\\s<>]+\\.(?:mp3|ogg|wav|flac)(?:\\?[^\\\"\\'\\s<>]*)?',
-                r'https?://files\\.freemusicarchive\\.org/[^\\\"\\'\\s<>]+',
-                r'(?:audio|track|download)[^\\n]{0,180}'
+                r'https?://[^\s"<>]+\.(?:mp3|ogg|wav|flac)(?:\?[^\s"<>]*)?',
+                r'https?://files\.freemusicarchive\.org/[^\s"<>]+',
+                r'(?:audio|track|download)[^\n]{0,180}'
             ]
             found = []
             for pattern in patterns:
