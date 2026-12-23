@@ -203,9 +203,9 @@ async function run(){
     var temporalAnalyser=makeAnalyser(ctx),temporalSource=ctx.createBufferSource();
     temporalSource.buffer=temporalBuffer;temporalSource.loop=true;temporalSource.connect(temporalAnalyser.node);temporalSource.start();
     await wait(430);
-    var temporalSmooth=new Float32Array(299),previousModes=new Array(299),previousRaw=new Float32Array(299);
-    temporalSmooth.fill(-120);previousRaw.fill(-120);
-    var temporalSwitches=0,temporalComparisons=0,rawSteps=[],smoothSteps=[],temporalLast=0,temporalFrames=90;
+    var temporalSmooth=new Float32Array(299),avgSmooth=new Float32Array(299),maxSmooth=new Float32Array(299),previousModes=new Array(299),previousRaw=new Float32Array(299);
+    temporalSmooth.fill(-120);avgSmooth.fill(-120);maxSmooth.fill(-120);previousRaw.fill(-120);
+    var temporalSwitches=0,temporalComparisons=0,rawSteps=[],smoothSteps=[],avgSteps=[],maxSteps=[],temporalLast=0,temporalFrames=90;
     for(var frame=0;frame<temporalFrames;frame++){
       var frameNow=performance.now(),frameDt=temporalLast?Math.max(0.001,Math.min(0.1,(frameNow-temporalLast)/1000)):1/60;
       temporalLast=frameNow;temporalAnalyser.node.getFloatFrequencyData(temporalAnalyser.data);
@@ -220,19 +220,29 @@ async function run(){
         }else temporalSmooth[px]=selected;
         var oldSmooth=temporalSmooth[px],alpha=selected>oldSmooth?attack:release;
         temporalSmooth[px]=oldSmooth+alpha*(selected-oldSmooth);
-        if(previousModes[px]!==undefined)smoothSteps.push(Math.abs(temporalSmooth[px]-oldSmooth));
+        var oldAvg=avgSmooth[px],avgAlpha=decision.avg>oldAvg?attack:release;
+        avgSmooth[px]=oldAvg+avgAlpha*(decision.avg-oldAvg);
+        var oldMax=maxSmooth[px],maxAlpha=decision.max>oldMax?attack:release;
+        maxSmooth[px]=oldMax+maxAlpha*(decision.max-oldMax);
+        if(previousModes[px]!==undefined){
+          smoothSteps.push(Math.abs(temporalSmooth[px]-oldSmooth));
+          avgSteps.push(Math.abs(avgSmooth[px]-oldAvg));
+          maxSteps.push(Math.abs(maxSmooth[px]-oldMax));
+        }
         previousModes[px]=decision.mode;previousRaw[px]=selected;
       }
       await wait(16);
     }
     temporalSource.stop();temporalSource.disconnect();temporalAnalyser.node.disconnect();temporalAnalyser.mute.disconnect();
-    rawSteps.sort(function(a,b){return a-b;});smoothSteps.sort(function(a,b){return a-b;});
+    rawSteps.sort(function(a,b){return a-b;});smoothSteps.sort(function(a,b){return a-b;});avgSteps.sort(function(a,b){return a-b;});maxSteps.sort(function(a,b){return a-b;});
     var rawP95=rawSteps.length?rawSteps[Math.floor((rawSteps.length-1)*0.95)]:0;
     var smoothP95=smoothSteps.length?smoothSteps[Math.floor((smoothSteps.length-1)*0.95)]:0;
     var rawMax=rawSteps.length?rawSteps[rawSteps.length-1]:0,smoothMax=smoothSteps.length?smoothSteps[smoothSteps.length-1]:0;
     var switchRate=temporalComparisons?100*temporalSwitches/temporalComparisons:0;
+    var avgP95=avgSteps.length?avgSteps[Math.floor((avgSteps.length-1)*0.95)]:0,maxP95=maxSteps.length?maxSteps[Math.floor((maxSteps.length-1)*0.95)]:0;
+    var avgMax=avgSteps.length?avgSteps[avgSteps.length-1]:0,maxMax=maxSteps.length?maxSteps[maxSteps.length-1]:0;
     row('Continuidad temporal (ruido blanco)',temporalFrames===90&&smoothSteps.length>0,
-      temporalFrames+' frames; cambio de modo MAX/AVG='+fmt(switchRate,2)+'% de comparaciones; salto bruto P95/máx='+fmt(rawP95,2)+'/'+fmt(rawMax,2)+' dB; salto tras suavizado P95/máx='+fmt(smoothP95,3)+'/'+fmt(smoothMax,3)+' dB (ataque 35 ms / release 180 ms).');
+      temporalFrames+' frames; cambio de modo MAX/AVG='+fmt(switchRate,2)+'%; híbrido P95/máx='+fmt(smoothP95,3)+'/'+fmt(smoothMax,3)+' dB; AVG fijo='+fmt(avgP95,3)+'/'+fmt(avgMax,3)+' dB; MAX fijo='+fmt(maxP95,3)+'/'+fmt(maxMax,3)+' dB (ataque 35 ms / release 180 ms).');
     statusNode.textContent='Midiendo ruido rosa…';
     var pinkData=seededNoise(sr*2,variance,true),pinkBuffer=ctx.createBuffer(1,pinkData.length,sr);pinkBuffer.copyToChannel(pinkData,0);
     var pinkAnalyser=makeAnalyser(ctx),pinkSource=ctx.createBufferSource();pinkSource.buffer=pinkBuffer;pinkSource.loop=true;pinkSource.connect(pinkAnalyser.node);pinkSource.start();
