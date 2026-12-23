@@ -502,7 +502,8 @@
   .ai-engineer-version { color:#C78BFF; border:1px solid rgba(184,77,255,.45); border-radius:3px; padding:3px 5px; font-size:7px; font-weight:800; letter-spacing:1px; white-space:nowrap; }
   .ai-engineer-status { display:flex; align-items:center; justify-content:center; gap:7px; padding:6px 5px; border:1px solid rgba(245,158,11,.42); border-radius:4px; background:rgba(245,158,11,.07); color:#F5B94C; font-size:8px; font-weight:800; letter-spacing:1px; }
   .ai-status-dot { width:6px; height:6px; border-radius:50%; background:#F5B94C; box-shadow:0 0 7px #F5B94C; }
-  .ai-engineer-intro { color:#B9A6CE; text-align:center; font-size:8px; font-weight:800; letter-spacing:1.15px; }
+  .ai-engineer-intro { color:#B9A6CE; text-align:center; font-size:8px; font-weight:800; letter-spacing:1.15px; white-space:pre-line; line-height:1.55; }
+  .ai-diagnostic-report { padding:7px 8px; border:1px solid rgba(52,238,119,.22); border-radius:4px; background:rgba(0,0,0,.24); color:#D7D1E0; font-size:8px; line-height:1.55; white-space:pre-line; }
   .ai-engineer-workflow { display:flex; flex-direction:column; gap:6px; }
   .ai-workflow-step { display:flex; align-items:center; gap:8px; min-height:39px; padding:6px 7px; border:1px solid rgba(255,255,255,.09); border-radius:4px; background:rgba(255,255,255,.025); }
   .ai-step-current { border-color:rgba(184,77,255,.52); background:rgba(184,77,255,.075); }
@@ -1170,6 +1171,7 @@
               </div>
               <div class="ai-engineer-status" id="aiAudioStatus"><span class="ai-status-dot"></span>ESPERANDO AUDIO</div>
               <div id="aiMetricsSnapshot" class="ai-engineer-intro" aria-live="polite">MEDICIONES OBJETIVAS · ESPERANDO SEÑAL</div>
+              <div id="aiDiagnosticReport" class="ai-diagnostic-report" aria-live="polite">DIAGNÓSTICO · PENDIENTE DE AUDIO</div>
               <div class="ai-engineer-intro">CARGA UNA MEZCLA PARA INICIAR EL ANÁLISIS</div>
               <div class="ai-audio-input">
                 <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
@@ -1315,7 +1317,7 @@
     }catch(err){aiAudioBuffer=null;setAiAudioStatus('NO SE PUDO DECODIFICAR');if(aiAudioFileName)aiAudioFileName.textContent='FORMATO O ARCHIVO NO VÁLIDO';}
   });
   if(aiAudioPlay)aiAudioPlay.addEventListener('click',startAiFileAnalysis);
-  if(aiAudioStop)aiAudioStop.addEventListener('click',function(){stopMic();setAiAudioStatus('ANÁLISIS DETENIDO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;});
+  if(aiAudioStop)aiAudioStop.addEventListener('click',function(){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS DETENIDO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;});
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
   var testButton = document.getElementById('testSignalBtn');
@@ -1352,7 +1354,7 @@
   var lraHistPower=new Float64Array(lraHistCount.length), lraHistTotal=0,lraHistPowerTotal=0,lraHistMaxIndex=-1;
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0],tonalReleaseStartValues=[0,0,0,0],tonalReleaseDuration=0,tonalReleaseElapsed=0;
-  var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120;
+  var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120, maxSamplePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
   var loudnessElapsedSamples = 0;
@@ -2092,6 +2094,7 @@
       durationSeconds:seconds,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
+      maxSamplePeakDb:maxSamplePeakDb,
       truePeakDbtp:maxTruePeakDb>-119.9?maxTruePeakDb:null,
       rmsDbfs:rmsCombined>0?rmsAes17Db(rmsCombined):null,
       integratedLufs:integratedLufs,
@@ -2106,6 +2109,39 @@
         stereo:stereoAvailable&&correlation!==null
       }
     };
+  }
+  function evaluateAiDiagnostics(snapshot) {
+    var findings=[];
+    if(snapshot.durationSeconds<0.4) {
+      return {state:'incomplete',findings:['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.']};
+    }
+    if(snapshot.maxSamplePeakDb>=0) {
+      findings.push('PICO DE MUESTRA A 0 dBFS O MÁS: se alcanzó el límite digital. Revisa ganancia y posible clipping en la fuente.');
+    }
+    if(snapshot.truePeakDbtp!==null&&snapshot.truePeakDbtp>=0) {
+      findings.push('TRUE PEAK A 0 dBTP O MÁS: se detectó sobrecarga de pico reconstruido. Reduce nivel y vuelve a medir.');
+    }
+    if(snapshot.channels>1&&snapshot.correlation!==null&&snapshot.correlation< -0.2) {
+      findings.push('CORRELACIÓN NEGATIVA EN LA MEDICIÓN: comprueba la compatibilidad mono y revisa polaridad/efectos estéreo. No cambies polaridad sin escuchar y verificar.');
+    }
+    if(snapshot.channels===1) {
+      findings.push('FUENTE MONO: no es posible evaluar correlación estéreo con este archivo.');
+    }
+    if(snapshot.integratedLufs===null) {
+      findings.push('LUFS INTEGRADO todavía no está disponible; el análisis de loudness es provisional.');
+    }
+    if(!findings.length) {
+      findings.push('En las comprobaciones disponibles no aparecen sobrecargas digitales ni correlación negativa relevante.');
+      findings.push('Esto NO certifica que la mezcla esté equilibrada, suene profesional o esté lista para masterizar.');
+    }
+    return {state:findings.some(function(item){return /0 dBFS|0 dBTP|CORRELACIÓN NEGATIVA/.test(item);})?'attention':'informational',findings:findings};
+  }
+  function renderAiDiagnostics() {
+    var target=byId('aiDiagnosticReport');
+    if(!target)return;
+    var result=evaluateAiDiagnostics(buildAiMetricsSnapshot());
+    var title=result.state==='incomplete'?'DIAGNÓSTICO · ESPERANDO DATOS':(result.state==='attention'?'DIAGNÓSTICO · REVISAR':'DIAGNÓSTICO · PRELIMINAR');
+    target.textContent=title+'\\n'+result.findings.map(function(item){return '• '+item;}).join('\\n');
   }
   function renderAiMetricsSnapshot() {
     var target=byId('aiMetricsSnapshot');
@@ -2132,7 +2168,7 @@
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
-    leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
+    leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);maxSamplePeakDb=Math.max(maxSamplePeakDb,leftPeakDb,rightPeakDb);leftRms=l.rms;rightRms=r.rms;
     
     // True Peak is measured continuously in the audio processor, not on RAF snapshots.
     var phaseTarget;
@@ -2144,11 +2180,11 @@
     history.unshift(Math.min(1,Math.max(l.rms*2.8,r.rms*2.8,l.peak*0.82,r.peak*0.82)));
     if(history.length>280)history.pop();
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
-    var aiNow=performance.now();if(aiNow-aiSnapshotLastRender>=1000){aiSnapshotLastRender=aiNow;renderAiMetricsSnapshot();}
+    var aiNow=performance.now();if(aiNow-aiSnapshotLastRender>=1000){aiSnapshotLastRender=aiNow;renderAiMetricsSnapshot();renderAiDiagnostics();}
   }
   function resetMeters(preserveSpectrum) {
     // Reset instantaneous peak and RMS state together with accumulated measurements.
-    leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;leftRms=0;rightRms=0;
+    leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;maxSamplePeakDb=-120;leftRms=0;rightRms=0;
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
     integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
@@ -2291,9 +2327,10 @@
       }else{source.connect(leftAnalyser);source.connect(tonalLeftAnalyser);}
       kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();source.connect(audioContext.destination);
       setText('micStatus','ARCHIVO · '+(stereoAvailable?'ESTÉREO':'MONO'));
+      var diag=byId('aiDiagnosticReport');if(diag)diag.textContent='DIAGNÓSTICO · ANALIZANDO SEÑAL…';
       setAiAudioStatus('ANALIZANDO · '+aiAudioFileLabel.toUpperCase());
       if(aiAudioPlay)aiAudioPlay.disabled=true;if(aiAudioStop)aiAudioStop.disabled=false;
-      source.onended=function(){if(audioContext&&audioContext.state!=='closed'){stopMic();setAiAudioStatus('ANÁLISIS FINALIZADO');if(aiAudioPlay)aiAudioPlay.disabled=false;if(aiAudioStop)aiAudioStop.disabled=true;}};
+      source.onended=function(){if(audioContext&&audioContext.state!=='closed'){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS FINALIZADO');if(aiAudioPlay)aiAudioPlay.disabled=false;if(aiAudioStop)aiAudioStop.disabled=true;}};
       source.start();loop();
     }catch(err){stopMic();setAiAudioStatus('ERROR AL INICIAR AUDIO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;}
   }
