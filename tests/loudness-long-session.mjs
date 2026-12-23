@@ -28,7 +28,7 @@ var shortEnergyRing=null,shortEnergyWrite=0,shortEnergyCount=0,shortEnergySum=0;
 var truePeakBufferL=null,truePeakBufferR=null,loudnessProcessor=null,silentGain=null;
 var integratedUpdateHops=0,loudnessElapsedSamples=0;
 var momentaryLufs=null,shortTermLufs=null,maxMomentaryLufs=null,maxShortTermLufs=null;
-var integratedLufs=null,lraValue=null,maxTruePeakDb=-120,truePeakDb=-120,plrDb=null;
+var integratedLufs=null,lraValue=null,maxTruePeakDb=-120,truePeakDb=-120,plrDb=null;\nvar leftPeakDb=-120,rightPeakDb=-120,leftRms=0,rightRms=0;\nvar tonalPowerAccum=new Float32Array(16),tonalSpectrumAccum=new Float32Array(16),tonalAccumSeconds=0,tonalLastTime=0;\nvar history=[],meterSmoothL=0,meterSmoothR=0,meterLastTime=0,spectrumLastTime=0;\nvar spectrumSmooth=null,spectrumPeak=null,spectrumPeakHoldUntil=null,spectrumBinPowerReady=false,spectrumBinPower=null;\nvar correlation=null,correlationSmooth=null,correlationLastTime=0;
 var kFilters=makeKFilters(sampleRate),truePeakFir=${fir[1]};
 var source={connect:function(){}},audioContext={sampleRate:${sampleRate},destination:{},
 createScriptProcessor:function(){return {connect:function(){},disconnect:function(){},onaudioprocess:null};},
