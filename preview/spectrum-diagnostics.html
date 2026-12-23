@@ -203,8 +203,8 @@ async function run(){
     var temporalAnalyser=makeAnalyser(ctx),temporalSource=ctx.createBufferSource();
     temporalSource.buffer=temporalBuffer;temporalSource.loop=true;temporalSource.connect(temporalAnalyser.node);temporalSource.start();
     await wait(430);
-    var temporalSmooth=new Float32Array(299),avgSmooth=new Float32Array(299),maxSmooth=new Float32Array(299),holdPeak=new Float32Array(299),hold3=new Float32Array(299),hold6=new Float32Array(299),hold9=new Float32Array(299),holdUntil=new Float64Array(299),holdUntil3=new Float64Array(299),holdUntil6=new Float64Array(299),holdUntil9=new Float64Array(299),previousModes=new Array(299),previousRaw=new Float32Array(299),holdOffsets=[],hold3Offsets=[],hold6Offsets=[],hold9Offsets=[];
-    temporalSmooth.fill(-120);avgSmooth.fill(-120);maxSmooth.fill(-120);holdPeak.fill(-120);hold3.fill(-120);hold6.fill(-120);hold9.fill(-120);holdUntil.fill(0);holdUntil3.fill(0);holdUntil6.fill(0);holdUntil9.fill(0);previousRaw.fill(-120);
+    var temporalSmooth=new Float32Array(299),avgSmooth=new Float32Array(299),maxSmooth=new Float32Array(299),holdPeak=new Float32Array(299),hold3=new Float32Array(299),hold6=new Float32Array(299),hold9=new Float32Array(299),hold12=new Float32Array(299),hold15=new Float32Array(299),hold18=new Float32Array(299),holdUntil=new Float64Array(299),holdUntil3=new Float64Array(299),holdUntil6=new Float64Array(299),holdUntil9=new Float64Array(299),holdUntil12=new Float64Array(299),holdUntil15=new Float64Array(299),holdUntil18=new Float64Array(299),previousModes=new Array(299),previousRaw=new Float32Array(299),holdOffsets=[],hold3Offsets=[],hold6Offsets=[],hold9Offsets=[],hold12Offsets=[],hold15Offsets=[],hold18Offsets=[];
+    temporalSmooth.fill(-120);avgSmooth.fill(-120);maxSmooth.fill(-120);holdPeak.fill(-120);hold3.fill(-120);hold6.fill(-120);hold9.fill(-120);hold12.fill(-120);hold15.fill(-120);hold18.fill(-120);holdUntil.fill(0);holdUntil3.fill(0);holdUntil6.fill(0);holdUntil9.fill(0);holdUntil12.fill(0);holdUntil15.fill(0);holdUntil18.fill(0);previousRaw.fill(-120);
     var temporalSwitches=0,temporalComparisons=0,rawSteps=[],smoothSteps=[],avgSteps=[],maxSteps=[],temporalLast=0,temporalFrames=240;
     for(var frame=0;frame<temporalFrames;frame++){
       var frameNow=performance.now(),frameDt=temporalLast?Math.max(0.001,Math.min(0.1,(frameNow-temporalLast)/1000)):1/60;
@@ -229,7 +229,10 @@ async function run(){
         if(maxSmooth[px]>avgSmooth[px]+3&&maxSmooth[px]>hold3[px]+0.25){hold3[px]=maxSmooth[px];holdUntil3[px]=frameNow+1500;}else if(frameNow>holdUntil3[px])hold3[px]=Math.max(avgSmooth[px],hold3[px]-13.2*frameDt);
         if(maxSmooth[px]>avgSmooth[px]+6&&maxSmooth[px]>hold6[px]+0.25){hold6[px]=maxSmooth[px];holdUntil6[px]=frameNow+1500;}else if(frameNow>holdUntil6[px])hold6[px]=Math.max(avgSmooth[px],hold6[px]-13.2*frameDt);
         if(maxSmooth[px]>avgSmooth[px]+9&&maxSmooth[px]>hold9[px]+0.25){hold9[px]=maxSmooth[px];holdUntil9[px]=frameNow+1500;}else if(frameNow>holdUntil9[px])hold9[px]=Math.max(avgSmooth[px],hold9[px]-13.2*frameDt);
-        if(frame>=120){holdOffsets.push(holdPeak[px]-avgSmooth[px]);hold3Offsets.push(hold3[px]-avgSmooth[px]);hold6Offsets.push(hold6[px]-avgSmooth[px]);hold9Offsets.push(hold9[px]-avgSmooth[px]);}
+        if(maxSmooth[px]>avgSmooth[px]+12&&maxSmooth[px]>hold12[px]+0.25){hold12[px]=maxSmooth[px];holdUntil12[px]=frameNow+1500;}else if(frameNow>holdUntil12[px])hold12[px]=Math.max(avgSmooth[px],hold12[px]-13.2*frameDt);
+        if(maxSmooth[px]>avgSmooth[px]+15&&maxSmooth[px]>hold15[px]+0.25){hold15[px]=maxSmooth[px];holdUntil15[px]=frameNow+1500;}else if(frameNow>holdUntil15[px])hold15[px]=Math.max(avgSmooth[px],hold15[px]-13.2*frameDt);
+        if(maxSmooth[px]>avgSmooth[px]+18&&maxSmooth[px]>hold18[px]+0.25){hold18[px]=maxSmooth[px];holdUntil18[px]=frameNow+1500;}else if(frameNow>holdUntil18[px])hold18[px]=Math.max(avgSmooth[px],hold18[px]-13.2*frameDt);
+        if(frame>=120){holdOffsets.push(holdPeak[px]-avgSmooth[px]);hold3Offsets.push(hold3[px]-avgSmooth[px]);hold6Offsets.push(hold6[px]-avgSmooth[px]);hold9Offsets.push(hold9[px]-avgSmooth[px]);hold12Offsets.push(hold12[px]-avgSmooth[px]);hold15Offsets.push(hold15[px]-avgSmooth[px]);hold18Offsets.push(hold18[px]-avgSmooth[px]);}
         if(previousModes[px]!==undefined){
           smoothSteps.push(Math.abs(temporalSmooth[px]-oldSmooth));
           avgSteps.push(Math.abs(avgSmooth[px]-oldAvg));
@@ -246,18 +249,18 @@ async function run(){
     var rawMax=rawSteps.length?rawSteps[rawSteps.length-1]:0,smoothMax=smoothSteps.length?smoothSteps[smoothSteps.length-1]:0;
     var switchRate=temporalComparisons?100*temporalSwitches/temporalComparisons:0;
     function quantiles(values){values.sort(function(a,b){return a-b;});return {median:values.length?values[Math.floor((values.length-1)*0.5)]:0,p95:values.length?values[Math.floor((values.length-1)*0.95)]:0};}
-    var h0=quantiles(holdOffsets),h3=quantiles(hold3Offsets),h6=quantiles(hold6Offsets),h9=quantiles(hold9Offsets);
+    var h0=quantiles(holdOffsets),h3=quantiles(hold3Offsets),h6=quantiles(hold6Offsets),h9=quantiles(hold9Offsets),h12=quantiles(hold12Offsets),h15=quantiles(hold15Offsets),h18=quantiles(hold18Offsets);
     var avgP95=avgSteps.length?avgSteps[Math.floor((avgSteps.length-1)*0.95)]:0,maxP95=maxSteps.length?maxSteps[Math.floor((maxSteps.length-1)*0.95)]:0;
     var avgMax=avgSteps.length?avgSteps[avgSteps.length-1]:0,maxMax=maxSteps.length?maxSteps[maxSteps.length-1]:0;
     row('Continuidad temporal (ruido blanco)',temporalFrames===240&&smoothSteps.length>0,
       temporalFrames+' frames; cambio de modo MAX/AVG='+fmt(switchRate,2)+'%; híbrido P95/máx='+fmt(smoothP95,3)+'/'+fmt(smoothMax,3)+' dB; AVG fijo='+fmt(avgP95,3)+'/'+fmt(avgMax,3)+' dB; MAX fijo='+fmt(maxP95,3)+'/'+fmt(maxMax,3)+' dB (ataque 35 ms / release 180 ms).');
-    row('Retención candidata de pico (1,5 s)',Number.isFinite(h9.p95),'Elevación sobre AVG en ruido blanco (mediana/P95): sin compuerta '+fmt(h0.median,2)+'/'+fmt(h0.p95,2)+' dB; compuerta +3 dB '+fmt(h3.median,2)+'/'+fmt(h3.p95,2)+' dB; +6 dB '+fmt(h6.median,2)+'/'+fmt(h6.p95,2)+' dB; +9 dB '+fmt(h9.median,2)+'/'+fmt(h9.p95,2)+' dB. Retención 1,5 s; caída 13,2 dB/s.');
+    row('Retención candidata de pico (1,5 s)',Number.isFinite(h9.p95),'Elevación sobre AVG en ruido blanco (mediana/P95): sin compuerta '+fmt(h0.median,2)+'/'+fmt(h0.p95,2)+' dB; +3 dB '+fmt(h3.median,2)+'/'+fmt(h3.p95,2)+'; +6 dB '+fmt(h6.median,2)+'/'+fmt(h6.p95,2)+'; +9 dB '+fmt(h9.median,2)+'/'+fmt(h9.p95,2)+'; +12 dB '+fmt(h12.median,2)+'/'+fmt(h12.p95,2)+'; +15 dB '+fmt(h15.median,2)+'/'+fmt(h15.p95,2)+'; +18 dB '+fmt(h18.median,2)+'/'+fmt(h18.p95,2)+'. Retención 1,5 s; caída 13,2 dB/s.');
     statusNode.textContent='Probando retención ante un transitorio…';
     var burstData=seededNoise(sr*3,0.0001,false,0x71a9c3),burstStart=Math.floor(sr*1.4),burstEnd=Math.floor(sr*1.46);
     for(var bi=burstStart;bi<burstEnd;bi++)burstData[bi]+=0.35*Math.sin(2*Math.PI*1000*bi/sr);
     var burstBuffer=ctx.createBuffer(1,burstData.length,sr);burstBuffer.copyToChannel(burstData,0);
     var burstAnalyser=makeAnalyser(ctx),burstSource=ctx.createBufferSource();burstSource.buffer=burstBuffer;burstSource.connect(burstAnalyser.node);burstSource.start();
-    var burstAvg=-120,burstMax=-120,burstHolds=[-120,-120,-120],burstUntil=[0,0,0],burstPeak=[-120,-120,-120],burstThresholds=[3,6,9],burstLast=0,burstSamples=0;
+    var burstAvg=-120,burstMax=-120,burstHolds=[-120,-120,-120,-120,-120,-120],burstUntil=[0,0,0,0,0,0],burstPeak=[-120,-120,-120,-120,-120,-120],burstThresholds=[3,6,9,12,15,18],burstLast=0,burstSamples=0;
     for(var bf=0;bf<180;bf++){
       var burstNow=performance.now(),burstDt=burstLast?Math.max(0.001,Math.min(0.1,(burstNow-burstLast)/1000)):1/60;burstLast=burstNow;
       burstAnalyser.node.getFloatFrequencyData(burstAnalyser.data);
@@ -265,7 +268,7 @@ async function run(){
       if(bd){
         var ba=1-Math.exp(-burstDt/(bd.avg>burstAvg?0.035:0.18)),bm=1-Math.exp(-burstDt/(bd.max>burstMax?0.035:0.18));
         burstAvg+=ba*(bd.avg-burstAvg);burstMax+=bm*(bd.max-burstMax);
-        for(var bt=0;bt<3;bt++){
+        for(var bt=0;bt<6;bt++){
           if(burstMax>burstAvg+burstThresholds[bt]&&burstMax>burstHolds[bt]+0.25){burstHolds[bt]=burstMax;burstUntil[bt]=burstNow+1500;}
           else if(burstNow>burstUntil[bt])burstHolds[bt]=Math.max(burstAvg,burstHolds[bt]-13.2*burstDt);
           if(bf>95&&bf<170)burstPeak[bt]=Math.max(burstPeak[bt],burstHolds[bt]);
@@ -277,7 +280,7 @@ async function run(){
     burstSource.stop();burstSource.disconnect();burstAnalyser.node.disconnect();burstAnalyser.mute.disconnect();
     var burstLift=burstPeak.map(function(v){return v-burstAvg;});
     row('Retención ante transitorio de 1 kHz',burstSamples>100&&burstLift.every(Number.isFinite),
-      'Pulso de 60 ms sobre ruido de fondo; elevación retenida sobre AVG al terminar: compuerta +3 dB='+fmt(burstLift[0],2)+' dB; +6 dB='+fmt(burstLift[1],2)+' dB; +9 dB='+fmt(burstLift[2],2)+' dB. Ventana FFT 341 ms; hold 1,5 s.');
+      'Pulso de 60 ms sobre ruido de fondo; elevación retenida sobre AVG: +3 dB='+fmt(burstLift[0],2)+'; +6 dB='+fmt(burstLift[1],2)+'; +9 dB='+fmt(burstLift[2],2)+'; +12 dB='+fmt(burstLift[3],2)+'; +15 dB='+fmt(burstLift[4],2)+'; +18 dB='+fmt(burstLift[5],2)+' dB. Ventana FFT 341 ms; hold 1,5 s.');
     statusNode.textContent='Midiendo ruido rosa…';
     var pinkData=seededNoise(sr*2,variance,true),pinkBuffer=ctx.createBuffer(1,pinkData.length,sr);pinkBuffer.copyToChannel(pinkData,0);
     var pinkAnalyser=makeAnalyser(ctx),pinkSource=ctx.createBufferSource();pinkSource.buffer=pinkBuffer;pinkSource.loop=true;pinkSource.connect(pinkAnalyser.node);pinkSource.start();
