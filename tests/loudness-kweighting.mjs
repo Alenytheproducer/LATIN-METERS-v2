@@ -52,6 +52,13 @@ for (const fs of rates) {
 const old48 = [1.53512485958697,-2.69169618940638,1.19839281085285,-1.69065929318241,0.73248077421585];
 const new48 = [ref.lShelf.b0,ref.lShelf.b1,ref.lShelf.b2,ref.lShelf.a1,ref.lShelf.a2];
 for(let i=0;i<old48.length;i++) assert.ok(Math.abs(old48[i]-new48[i])<1e-12,'Los coeficientes a 48 kHz cambiaron.');
+const rmsMatch = html.match(/function rmsAes17Db\\(value\\) \\{[^\\n]*\\}/);
+assert.ok(rmsMatch, 'No se encontró la conversión RMS AES17.');
+const rmsAes17Db = vm.runInNewContext(`${rmsMatch[0]}; rmsAes17Db;`);
+assert.equal(rmsAes17Db(0),-120,'El silencio debe permanecer en el piso de -120 dBFS.');
+assert.ok(Math.abs(rmsAes17Db(1/Math.sqrt(2)))<1e-9,'Una senoide full-scale debe leer 0 dBFS AES17.');
+assert.ok(Math.abs(rmsAes17Db(0.1/Math.sqrt(2))+20)<1e-9,'Una senoide a -20 dBFS debe leer -20 dBFS AES17.');
+
 console.log('K_WEIGHTING_MULTIRATE: PASS');
 console.log('RATE_RESULTS:',JSON.stringify(results));
 console.log('48KHZ_COEFFICIENT_MATCH: PASS');
