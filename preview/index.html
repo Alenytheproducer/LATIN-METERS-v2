@@ -936,6 +936,9 @@
   .test-controls label { display:flex; align-items:center; gap:4px; color:#9ca3af; font-size:9px; white-space:nowrap; }
   .test-controls input[type=range] { width:65px; }
   #testSignalBtn.active { color:#34ee77; border-color:#34ee77; box-shadow:0 0 12px rgba(46,230,107,.22); }
+  .meter-over { color:#FF3B30 !important; text-shadow:0 0 9px rgba(255,59,48,.75) !important; }
+  #testClipStatus { color:#FF3B30; font-size:10px; font-weight:900; letter-spacing:1px; display:none; }
+  #testClipStatus.active { display:inline-block; text-shadow:0 0 8px rgba(255,59,48,.8); }
   @media(max-width:650px) { .mic-control-outside { width:calc(100% - 20px); bottom:8px; justify-content:center; gap:6px; padding:7px; flex-wrap:wrap; } .mic-control-outside button { padding:7px 9px; font-size:10px; } .test-controls { gap:4px; } .test-controls select { max-width:82px; } .test-controls input[type=range] { width:48px; } #micStatus { min-width:0; font-size:9px; } }
 
 </style>
@@ -1152,9 +1155,11 @@
 <div class="mic-control-outside" aria-label="Entradas de audio">
   <button id="micToggleBtn" type="button">ACTIVAR MICRÓFONO</button>
   <div class="test-controls">
-    <select id="testWave" aria-label="Forma de onda"><option value="sine">SINE</option><option value="square">SQUARE</option><option value="triangle">TRIANGLE</option><option value="sawtooth">SAW</option></select>
+    <select id="testWave" aria-label="Tipo de señal"><option value="sine">SINE</option><option value="square">SQUARE</option><option value="triangle">TRIANGLE</option><option value="sawtooth">SAW</option><option value="white">WHITE NOISE</option><option value="pink">PINK NOISE</option></select>
+    <select id="testMode" aria-label="Modo de canales"><option value="mono">MONO</option><option value="stereo">STEREO 90°</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
     <label>Hz <input id="testFreq" type="range" min="0" max="1000" value="566"><span id="testFreqVal">1k</span></label>
-    <label>dBFS <input id="testLevel" type="range" min="-60" max="0" value="-18"><span id="testLevelVal">-18</span></label>
+    <label>dBFS <input id="testLevel" type="range" min="-60" max="6" value="-18"><span id="testLevelVal">-18</span></label>
+    <span id="testClipStatus">CLIP</span>
     <button id="testSignalBtn" type="button">SEÑAL INTERNA</button>
   </div>
   <span id="micStatus">ENTRADA APAGADA</span>
@@ -1167,7 +1172,7 @@
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
   var testButton = document.getElementById('testSignalBtn');
-  var testNodes = [], testActive = false;
+  var testNodes = [], testActive = false, testGains = [], testDelays = [], testClipHold = 0;
   var spectrumCanvas = document.getElementById('spectrumCanvas');
   var vectorCanvas = document.getElementById('vectorscopeCanvas');
   var miniWaveCanvas = document.getElementById('miniWaveCanvas');
@@ -1472,6 +1477,13 @@
     var lDb=db(leftPeakDb===-120?0:Math.pow(10,leftPeakDb/20));
     var peakL=leftPeakDb,peakR=stereoAvailable?rightPeakDb:leftPeakDb;
     var peakMax=Math.max(peakL,peakR);
+    var overZero=peakMax>0;
+    var tpEl=byId("truePeakReadout"),miniPeakEl=byId("miniPeakVal");
+    if(tpEl)tpEl.classList.toggle("meter-over",truePeakDb>0);
+    if(miniPeakEl)miniPeakEl.classList.toggle("meter-over",overZero);
+    var clipEl=byId("testClipStatus");
+    if(clipEl&&testActive){if(peakMax>=0||truePeakDb>=0)testClipHold=Date.now()+900;clipEl.classList.toggle("active",Date.now()<testClipHold);}
+    else if(clipEl)clipEl.classList.remove("active");
     var targetL=meterLevel(peakL),targetR=meterLevel(peakR);
     var now=Date.now(),meterDt=meterLastTime?Math.min(0.1,(now-meterLastTime)/1000):1/60;meterLastTime=now;
     meterSmoothL=smoothMeterLevel(targetL,meterSmoothL,meterDt);
@@ -1607,7 +1619,7 @@
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length);
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
     if(audioContext&&audioContext.state!=='closed')audioContext.close().catch(function(){});
-    testNodes.forEach(function(node){try{if(node.stop)node.stop();}catch(e){}try{node.disconnect();}catch(e){}});testNodes=[];testActive=false;
+    testNodes.forEach(function(node){try{if(node.stop)node.stop();}catch(e){}try{node.disconnect();}catch(e){}});testNodes=[];testGains=[];testDelays=[];testActive=false;testClipHold=0;
     if(loudnessProcessor){loudnessProcessor.onaudioprocess=null;try{loudnessProcessor.disconnect();}catch(e){}}
     if(silentGain){try{silentGain.disconnect();}catch(e){}}
     loudnessProcessor=null;silentGain=null;
@@ -1664,46 +1676,72 @@
   }
   function testFrequencyFromSlider(value){return 20*Math.pow(1000,Number(value)/1000);}
   function formatTestFrequency(value){return value>=1000?(value/1000).toFixed(value>=10000?0:1)+'k':Math.round(value)+'';}
-  var testFreqSlider=byId('testFreq'),testLevelSlider=byId('testLevel');
+  var testFreqSlider=byId("testFreq"),testLevelSlider=byId("testLevel"),testModeSelect=byId("testMode");
   function refreshTestLabels(){var hz=testFrequencyFromSlider(testFreqSlider?testFreqSlider.value:566);setText('testFreqVal',formatTestFrequency(hz));setText('testLevelVal',(testLevelSlider?testLevelSlider.value:-18));}
   if(testFreqSlider)testFreqSlider.addEventListener('input',refreshTestLabels);
   if(testLevelSlider)testLevelSlider.addEventListener('input',refreshTestLabels);
   refreshTestLabels();
+  function makeNoiseBuffer(context,pink){
+    var length=context.sampleRate*3,buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
+    var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(var i=0;i<length;i++){
+      var white=Math.random()*2-1;
+      if(pink){
+        b0=0.99886*b0+white*0.0555179;b1=0.99332*b1+white*0.0750759;b2=0.969*b2+white*0.153852;
+        b3=0.8665*b3+white*0.3104856;b4=0.55*b4+white*0.5329522;b5=-0.7616*b5-white*0.016898;
+        data[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11;b6=white*0.115926;
+      }else data[i]=white*0.577;
+    }
+    return buffer;
+  }
   async function startInternalTest(){
     stopMic();
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
     try{
       var AC=window.AudioContext||window.webkitAudioContext;audioContext=new AC();await audioContext.resume();sampleRate=audioContext.sampleRate;
-      var merger=audioContext.createChannelMerger(2),wave=byId('testWave').value;
+      var merger=audioContext.createChannelMerger(2),wave=byId("testWave").value,mode=testModeSelect.value;
       var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20);
-      var leftOsc=audioContext.createOscillator(),rightOsc=audioContext.createOscillator();
-      var leftGain=audioContext.createGain(),rightGain=audioContext.createGain();
-      leftOsc.type=wave;rightOsc.type=wave;leftOsc.frequency.value=hz;rightOsc.frequency.value=hz;
-      leftGain.gain.value=level;rightGain.gain.value=level;
-      leftOsc.connect(leftGain);rightOsc.connect(rightGain);leftGain.connect(merger,0,0);rightGain.connect(merger,0,1);
-      leftOsc.start();rightOsc.start();testNodes=[leftOsc,rightOsc,leftGain,rightGain,merger];source=merger;testActive=true;stereoAvailable=true;
+      testNodes=[];testGains=[];testDelays=[];
+      var sharedNoise=(wave==="white"||wave==="pink")&&mode==="mono"?makeNoiseBuffer(audioContext,wave==="pink"):null;
+      for(var ch=0;ch<2;ch++){
+        var gain=audioContext.createGain(),node;
+        gain.gain.value=(ch===1&&mode==="invert")?-level:level;
+        if(wave==="white"||wave==="pink"){
+          node=audioContext.createBufferSource();node.buffer=sharedNoise||makeNoiseBuffer(audioContext,wave==="pink");node.loop=true;
+        }else{node=audioContext.createOscillator();node.type=wave;node.frequency.value=hz;}
+        node.connect(gain);
+        if(ch===1&&(mode==="stereo"||mode==="phase90")){
+          var delay=audioContext.createDelay(1);delay.delayTime.value=Math.min(0.95,1/(4*Math.max(20,hz)));
+          gain.connect(delay);delay.connect(merger,0,ch);testDelays.push(delay);
+        }else gain.connect(merger,0,ch);
+        node.start();testNodes.push(node,gain);testGains.push(gain);
+      }
+      source=merger;testActive=true;stereoAvailable=true;
       leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=8192;leftAnalyser.smoothingTimeConstant=0.15;
       rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=8192;rightAnalyser.smoothingTimeConstant=0.15;
       leftTime=new Float32Array(leftAnalyser.fftSize);rightTime=new Float32Array(rightAnalyser.fftSize);
       leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
       splitter=audioContext.createChannelSplitter(2);source.connect(splitter);splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
       kFilters=makeKFilters();resetMeters();setupLoudnessProcessor();
-      setText('micStatus','GENERADOR INTERNO · '+formatTestFrequency(hz)+' HZ');
-      if(testButton){testButton.classList.add('active');testButton.textContent='DETENER PRUEBA';}
-      if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';}
+      setText("micStatus","TEST "+wave.toUpperCase()+" · "+mode.toUpperCase());
+      if(testButton){testButton.classList.add("active");testButton.textContent="DETENER PRUEBA";}
+      if(micButton){micButton.classList.remove("active");micButton.textContent="ACTIVAR MICRÓFONO";}
       loop();
-    }catch(err){stopMic();setText('micStatus','ERROR EN GENERADOR');}
+    }catch(err){stopMic();setText("micStatus","ERROR EN GENERADOR");}
   }
   function updateInternalTest(){
     if(!testActive||!audioContext)return;
-    var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20),wave=byId('testWave').value;
-    testNodes.forEach(function(node){if(node&&node.frequency){node.frequency.setTargetAtTime(hz,audioContext.currentTime,0.01);node.type=wave;}if(node&&node.gain){node.gain.setTargetAtTime(level,audioContext.currentTime,0.01);}});
-    setText('micStatus','GENERADOR INTERNO · '+formatTestFrequency(hz)+' HZ');
+    var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20),mode=testModeSelect.value;
+    testNodes.forEach(function(node){if(node&&node.frequency)node.frequency.setTargetAtTime(hz,audioContext.currentTime,0.01);});
+    testGains.forEach(function(gain,index){gain.gain.setTargetAtTime(index===1&&mode==="invert"?-level:level,audioContext.currentTime,0.01);});
+    testDelays.forEach(function(delay){delay.delayTime.setTargetAtTime(Math.min(0.95,1/(4*Math.max(20,hz))),audioContext.currentTime,0.01);});
+    setText("micStatus","TEST "+byId("testWave").value.toUpperCase()+" · "+mode.toUpperCase()+" · "+formatTestFrequency(hz)+" HZ");
   }
-  if(testFreqSlider)testFreqSlider.addEventListener('input',updateInternalTest);
-  if(testLevelSlider)testLevelSlider.addEventListener('input',updateInternalTest);
-  if(byId('testWave'))byId('testWave').addEventListener('change',updateInternalTest);
-
+  if(testFreqSlider)testFreqSlider.addEventListener("input",updateInternalTest);
+  if(testLevelSlider)testLevelSlider.addEventListener("input",updateInternalTest);
+  if(byId("testWave"))byId("testWave").addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
+  if(testModeSelect)testModeSelect.addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
+  
   var rackUnit=document.querySelector('.rack-unit');
   var modeMini=byId('btnModeMini'),modeNorm=byId('btnModeNorm');
   var miniStay=byId('miniStayBtn'),miniToNorm=byId('miniToNormBtn');
