@@ -55,7 +55,7 @@ def download_track(artist, title, page_url, index):
     wav_path = audio_dir / f"{index:02d}.wav"
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(mp3_path),
-        "-ac", "2", "-ar", "44100", "-c:a", "pcm_f32le", str(wav_path)
+        "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(wav_path)
     ], check=True)
     return {
         "title": title, "artist": artist, "page": page_url, "audio_url": audio_url,
@@ -124,6 +124,11 @@ def main():
         artist_medians[artist] = np.nanmedian(matrix[artist_array == artist], axis=0)
     artist_matrix = np.vstack(list(artist_medians.values()))
     centers = np.array([20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000], dtype=float).tolist()
+    median_curve = np.nanmedian(artist_matrix, axis=0)
+    center_array = np.array(centers, dtype=float)
+    def group_median(low, high, include_high=False):
+        mask = (center_array >= low) & ((center_array <= high) if include_high else (center_array < high))
+        return round(float(np.nanmedian(median_curve[mask])), 4)
     result = {
         "profile": "FMA CC BY reggaeton-tagged pilot; not a commercial-industry reference",
         "source": "Free Music Archive; individual track pages and CC BY declarations",
@@ -135,9 +140,10 @@ def main():
         "band_centers_hz": centers,
         "median_relative_db": np.nanmedian(artist_matrix, axis=0).round(4).tolist(),
         "band_group_median_relative_db": {
-            "low_31_5_160_hz": round(float(np.nanmedian(np.nanmedian(artist_matrix, axis=0)[0:8])), 4),
-            "mid_200_2000_hz": round(float(np.nanmedian(np.nanmedian(artist_matrix, axis=0)[8:18])), 4),
-            "high_2500_12800_hz": round(float(np.nanmedian(np.nanmedian(artist_matrix, axis=0)[19:27])), 4)
+            "sub_20_60_hz": group_median(20, 60),
+            "low_mid_60_250_hz": group_median(60, 250),
+            "high_mid_250_4000_hz": group_median(250, 4000),
+            "air_4000_20000_hz": group_median(4000, 20000, True)
         },
         "artist_median_relative_db": {name: values.round(4).tolist() for name, values in artist_medians.items()},
         "p20_relative_db": np.nanpercentile(artist_matrix, 20, axis=0).round(4).tolist(),
