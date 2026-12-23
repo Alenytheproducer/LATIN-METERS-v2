@@ -1506,10 +1506,10 @@
 
         // Silueta sólida y simétrica: cada columna conserva el pico captado en el tiempo.
         var upperPts = [], lowerPts = [];
-        // El audio nace en el borde izquierdo y el cabezal avanza hacia la derecha.
+        // El audio nace en el borde derecho y el cabezal avanza hacia la izquierda.
         // Al llenar el panel, el historial se desplaza suavemente para mantener el movimiento.
         for (var i = 0; i < micWaveHistory.length; i++) {
-          var x = (i / 279) * gw;
+          var x = gw - (i / 279) * gw;
           var amp = micWaveHistory[i];
           var height = Math.max(1.2 * sc, amp * maxRange);
           upperPts.push({x:x, y:mid-height});
@@ -1532,9 +1532,9 @@
           wCtx.fill();
           wCtx.shadowBlur = 0;
         }
-        // Cabezal visible: comienza a la izquierda y recorre la waveform hacia la derecha.
+        // Cabezal visible: comienza a la derecha y recorre la waveform hacia la izquierda.
         if (micWaveHistory.length > 0) {
-          var playheadX = ((micWaveHistory.length - 1) / 279) * gw;
+          var playheadX = gw - ((micWaveHistory.length - 1) / 279) * gw;
           wCtx.beginPath();
           wCtx.moveTo(playheadX, limitTop);
           wCtx.lineTo(playheadX, limitBot);
