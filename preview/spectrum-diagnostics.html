@@ -101,7 +101,7 @@ function pixelDecision(data,hz,sampleRate){
   return {mode:useMax?'MAX':'AVG',count:count,avg:avg,max:max,delta:max-avg};
 }
 function seededNoise(length,variance,pink){
-  var out=new Float32Array(length),seed=0x13579bdf;
+  var out=new Float32Array(length),seed=arguments.length>3?arguments[3]:0x13579bdf;
   function random(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296*2-1;}
   var scale=Math.sqrt(3*variance),b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
   for(var i=0;i<length;i++){
@@ -163,7 +163,7 @@ async function run(){
       'Ganancia coherente='+fmt(coherent,6)+'; ENBW='+fmt(enbw,5)+' bins; corrección senoide='+fmt(correction,4)+' dB.');
     if(sr!==48000)throw new Error('El navegador abrió '+sr+' Hz; esta batería requiere 48000 Hz, igual que la configuración actual del proyecto.');
     statusNode.textContent='Midiendo tonos…';
-    var toneCases=[{k:7,o:0},{k:34,o:0.5},{k:150,o:0.25},{k:341,o:0.5},{k:1707,o:0.25},{k:3413,o:0.5},{k:6827,o:0.25}];
+    var toneCases=[],toneBins=[7,34,150,341,1707,3413,6827],toneOffsets=[0,0.1,0.25,0.4,0.5];\n    for(var tk=0;tk<toneBins.length;tk++)for(var to=0;to<toneOffsets.length;to++)toneCases.push({k:toneBins[tk],o:toneOffsets[to]});
     var tonePass=0,toneDetails=[];
     for(var t=0;t<toneCases.length;t++){
       var tc=toneCases[t],r=await runTone(ctx,sr,tc.k,tc.o);
@@ -172,7 +172,7 @@ async function run(){
       toneDetails.push(fmt(r.freq,2)+' Hz: '+fmt(r.errDb,3)+' dB / '+fmt(r.errBins,4)+' bins');
       row('Senoide '+(t+1),ok,toneDetails[t]+'; píxel='+r.pixel.mode+' ('+r.pixel.count+' bins).');
     }
-    row('Resumen de calibración tonal',tonePass===toneCases.length,tonePass+'/'+toneCases.length+' tonos dentro de ±0,25 dB y ±'+BIN_LIMIT+' bins.');
+    row('Resumen de calibración tonal',tonePass===toneCases.length,tonePass+'/'+toneCases.length+' tonos ('+toneBins.length+' frecuencias × '+toneOffsets.length+' offsets) dentro de ±0,25 dB y ±'+BIN_LIMIT+' bins.');
     statusNode.textContent='Midiendo ruido blanco…';
     var variance=0.01,whiteData=seededNoise(sr*2,variance,false),whiteBuffer=ctx.createBuffer(1,whiteData.length,sr);
     whiteBuffer.copyToChannel(whiteData,0);
@@ -183,6 +183,19 @@ async function run(){
     var whiteModes=pixelNoiseModeShare(whiteAnalyser.data,sr);
     row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; MAX en '+fmt(whiteModes.all,1)+'% total y '+fmt(whiteModes.wide,1)+'% de grupos >4 bins ('+whiteModes.wideTotal+'); '+whiteModes.forced+' grupos de ≤4 bins van a MAX por regla.');
     whiteSource.stop();whiteSource.disconnect();whiteAnalyser.node.disconnect();whiteAnalyser.mute.disconnect();
+    statusNode.textContent='Comprobando estabilidad estadística del ruido…';
+    var seedShares=[];
+    for(var seedIndex=1;seedIndex<=4;seedIndex++){
+      var seedData=seededNoise(sr*2,variance,false,0x13579bdf+seedIndex*7919);
+      var seedBuffer=ctx.createBuffer(1,seedData.length,sr);seedBuffer.copyToChannel(seedData,0);
+      var seedAnalyser=makeAnalyser(ctx),seedSource=ctx.createBufferSource();seedSource.buffer=seedBuffer;seedSource.loop=true;seedSource.connect(seedAnalyser.node);seedSource.start();
+      await wait(430);seedAnalyser.node.getFloatFrequencyData(seedAnalyser.data);
+      seedShares.push(pixelNoiseModeShare(seedAnalyser.data,sr).wide);
+      seedSource.stop();seedSource.disconnect();seedAnalyser.node.disconnect();seedAnalyser.mute.disconnect();
+    }
+    var seedMin=Math.min.apply(null,seedShares),seedMax=Math.max.apply(null,seedShares),seedMean=seedShares.reduce(function(a,b){return a+b;},0)/seedShares.length;
+    row('Estabilidad ruido blanco (5 semillas)',seedMax-seedMin<20,'MAX en grupos >4 bins: media '+fmt(seedMean,1)+'%; rango '+fmt(seedMin,1)+'–'+fmt(seedMax,1)+'% entre cinco señales deterministas.');
+
     statusNode.textContent='Midiendo ruido rosa…';
     var pinkData=seededNoise(sr*2,variance,true),pinkBuffer=ctx.createBuffer(1,pinkData.length,sr);pinkBuffer.copyToChannel(pinkData,0);
     var pinkAnalyser=makeAnalyser(ctx),pinkSource=ctx.createBufferSource();pinkSource.buffer=pinkBuffer;pinkSource.loop=true;pinkSource.connect(pinkAnalyser.node);pinkSource.start();
@@ -192,6 +205,20 @@ async function run(){
     var pinkModes=pixelNoiseModeShare(pinkAnalyser.data,sr);
     row('Ruido rosa',pinkOk,'Banda 80–300 Hz frente a 3–10 kHz: '+fmt(slope,2)+' dB; MAX en '+fmt(pinkModes.all,1)+'% total y '+fmt(pinkModes.wide,1)+'% de grupos >4 bins ('+pinkModes.wideTotal+'); '+pinkModes.forced+' grupos de ≤4 bins van a MAX por regla.');
     pinkSource.stop();pinkSource.disconnect();pinkAnalyser.node.disconnect();pinkAnalyser.mute.disconnect();
+    statusNode.textContent='Midiendo tono mezclado con ruido…';
+    var mixToneHz=1000,mixToneAmplitude=Math.pow(10,TARGET_DB/20),mixNoiseVariance=1e-6;
+    var mixNoise=seededNoise(sr*2,mixNoiseVariance,false,0x2468ace1);
+    var mixBuffer=ctx.createBuffer(1,mixNoise.length,sr),mixSamples=mixBuffer.getChannelData(0);
+    for(var mi=0;mi<mixSamples.length;mi++)mixSamples[mi]=mixToneAmplitude*Math.sin(2*Math.PI*mixToneHz*mi/sr)+mixNoise[mi];
+    var mixAnalyser=makeAnalyser(ctx),mixSource=ctx.createBufferSource();mixSource.buffer=mixBuffer;mixSource.loop=true;mixSource.connect(mixAnalyser.node);mixSource.start();
+    await wait(430);mixAnalyser.node.getFloatFrequencyData(mixAnalyser.data);
+    var mixPeak=getPeak(mixAnalyser.data,mixToneHz,sr),mixToneError=mixPeak.db-TARGET_DB;
+    var mixNoiseMeasured=bandMeanPower(mixAnalyser.data,sr,3000,18000),mixNoiseExpected=mixNoiseVariance*winSq/(N*N);
+    var mixNoiseError=10*Math.log10(mixNoiseMeasured/mixNoiseExpected),mixPixel=pixelDecision(mixAnalyser.data,mixToneHz,sr);
+    var mixOk=Math.abs(mixToneError)<=0.35&&Math.abs(mixNoiseError)<=2.5&&mixPixel&&mixPixel.mode==='MAX';
+    row('Tono + ruido blanco',mixOk,'Tono 1 kHz: '+fmt(mixToneError,2)+' dB de error; ruido de 3–18 kHz: '+fmt(mixNoiseError,2)+' dB; píxel tonal='+ (mixPixel?mixPixel.mode:'N/A') +'.');
+    mixSource.stop();mixSource.disconnect();mixAnalyser.node.disconnect();mixAnalyser.mute.disconnect();
+
     statusNode.textContent='Comprobando estéreo…';
     var merger=ctx.createChannelMerger(2),splitter=ctx.createChannelSplitter(2);
     var leftAn=makeAnalyser(ctx),rightAn=makeAnalyser(ctx);
