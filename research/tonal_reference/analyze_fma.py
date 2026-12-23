@@ -131,7 +131,7 @@ def main():
         "track_count": len(spectra),
         "track_count_by_artist": {name: int(np.sum(artist_array == name)) for name in sorted(set(artists))},
         "track_records": records,
-        "method": "Mono 44.1 kHz decode; Hann STFT 8192/4096; average frame power; integrate one-third-octave bands; convert to dB density; subtract each track's mean band level; aggregate tracks equally.",
+        "method": "Stereo 44.1 kHz decode; Hann STFT 8192/4096 per channel; average L/R power without downmix; integrate one-third-octave bands; convert to power spectral density; subtract each track's mean band level; compute median per artist, then median across artists with equal artist weight.",
         "band_centers_hz": centers,
         "median_relative_db": np.nanmedian(artist_matrix, axis=0).round(4).tolist(),
         "band_group_median_relative_db": {
