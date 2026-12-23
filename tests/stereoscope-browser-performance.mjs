@@ -34,7 +34,7 @@ try{
   await page.locator('#miniToNormBtn').click();
   assert.ok(!(await rack.evaluate(el=>el.classList.contains('is-mini'))),'El retorno desde MINI debe restaurar NORMAL.');
   await page.locator('#btnModeMini').click();
-  await page.locator('#btnModeNorm').click();
+  await page.locator('#miniToNormBtn').click();
   assert.ok(!(await rack.evaluate(el=>el.classList.contains('is-mini'))),'NORMAL debe quedar activo tras el cambio.');
   const phaseBar=page.locator('#phaseBarFill');
   async function checkSignal(mode,kind){
