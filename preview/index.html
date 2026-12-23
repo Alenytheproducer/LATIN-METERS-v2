@@ -1287,7 +1287,7 @@
   var stereoAvailable = false, sampleRate = 48000;
   var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumBinPower = null, spectrumBinPowerReady = false, spectrumPeakHoldUntil = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0;
   // Fixed-size loudness histograms keep long sessions memory- and CPU-bounded.
-  var LOUDNESS_HIST_MIN=-100, LOUDNESS_HIST_MAX=20, INTEGRATED_HIST_STEP=0.01, LRA_HIST_STEP=0.1;
+  var LOUDNESS_HIST_MIN=-100, LOUDNESS_HIST_MAX=20, INTEGRATED_HIST_STEP=0.001, LRA_HIST_STEP=0.001;
   var integratedHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/INTEGRATED_HIST_STEP)+1);
   var integratedHistPower=new Float64Array(integratedHistCount.length), integratedHistTotal=0;
   var lraHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/LRA_HIST_STEP)+1);
