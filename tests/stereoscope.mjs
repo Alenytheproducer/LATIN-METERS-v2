@@ -42,7 +42,7 @@ const oneSilent = new Float32Array(n);
 const [active] = pair(0.5);
 assert.equal(ctx.calcCorrelation(active,oneSilent),0,'Un canal silencioso no debe producir correlación indefinida.');
 
-const smoothMatch=html.match(/function smoothCorrelation\\(value, returningToCenter\\) \\{[\\s\\S]*?\\n  \\}/);
+const smoothMatch=html.match(/function smoothCorrelation[(]value, returningToCenter[)] [{][\\s\\S]*?\\n  }/);
 assert.ok(smoothMatch,'No se encontró smoothCorrelation().');
 const smoothContext=vm.createContext({});
 vm.runInContext(`
