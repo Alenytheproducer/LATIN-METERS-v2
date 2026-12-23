@@ -40,7 +40,7 @@ function runSignal(sampleRate, stereo) {
     function setText(){} function setDynamicPlrColor(){}
   `;
   const ctx = vm.createContext({});
-  vm.runInContext(harness.replace('__FIR__', JSON.stringify(firMatch[0].replace('var truePeakFir = ','').replace(/;\\s*$/, '')) ) + functions, ctx);
+  vm.runInContext(harness.replace('__FIR__', firMatch[0].replace('var truePeakFir = ','').replace(/;\\s*$/, '')) + functions, ctx);
   vm.runInContext('setupLoudnessProcessor()', ctx);
 
   const totalSamples = sampleRate * 4;
