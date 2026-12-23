@@ -1557,15 +1557,18 @@
   function drawTonal() {
     if(!leftFreq||!leftAnalyser)return;
     var bands=[[20,60],[60,250],[250,4000],[4000,20000]];
-    var tonalChannels=[leftFreq,rightFreq].filter(function(data){return !!data;});
     var now=performance.now(),dt=tonalLastTime?Math.min(0.1,Math.max(0,(now-tonalLastTime)/1000)):1/60;
     tonalLastTime=now;
-    if(dt>0&&tonalChannels.length){
+    if(dt>0){
       if(tonalLeftAnalyser&&tonalLeftFreq)tonalLeftAnalyser.getFloatFrequencyData(tonalLeftFreq);
       if(tonalRightAnalyser&&tonalRightFreq)tonalRightAnalyser.getFloatFrequencyData(tonalRightFreq);
+      // Todas las mediciones de Tonal Balance usan su FFT dedicada de 32768 puntos.
+      var tonalChannels=[tonalLeftFreq,tonalRightFreq].filter(function(data){return !!data;});
+      var tonalFftSize=tonalLeftAnalyser?tonalLeftAnalyser.fftSize:leftAnalyser.fftSize;
+      if(!tonalChannels.length)tonalChannels=[leftFreq,rightFreq].filter(function(data){return !!data;});
       for(var b=0;b<bands.length;b++){
-        var lo=Math.max(1,Math.floor(bands[b][0]/sampleRate*leftAnalyser.fftSize));
-        var hi=Math.min(tonalChannels[0].length-1,Math.ceil(bands[b][1]/sampleRate*leftAnalyser.fftSize));
+        var lo=Math.max(1,Math.floor(bands[b][0]/sampleRate*tonalFftSize));
+        var hi=Math.min(tonalChannels[0].length-1,Math.ceil(bands[b][1]/sampleRate*tonalFftSize));
         var power=0;
         for(var tc=0;tc<tonalChannels.length;tc++){
           for(var i=lo;i<=hi;i++){
@@ -1577,9 +1580,8 @@
       }
       // Conserva una curva espectral fina de 1/3 de octava para futuros perfiles.
       // Se acumula potencia media por banda (densidad), no suma bruta dependiente del ancho.
-      var detailedChannels=[tonalLeftFreq,tonalRightFreq].filter(function(data){return !!data;});
-      if(!detailedChannels.length)detailedChannels=tonalChannels;
-      var detailedFftSize=tonalLeftAnalyser?tonalLeftAnalyser.fftSize:leftAnalyser.fftSize;
+      var detailedChannels=tonalChannels;
+      var detailedFftSize=tonalFftSize;
       var thirdOctFactor=Math.pow(2,1/6);
       for(var sb=0;sb<tonalSpectrumCenters.length;sb++){
         var center=tonalSpectrumCenters[sb];
@@ -1808,8 +1810,8 @@
     if(loudnessProcessor){loudnessProcessor.onaudioprocess=null;try{loudnessProcessor.disconnect();}catch(e){}}
     if(silentGain){try{silentGain.disconnect();}catch(e){}}
     loudnessProcessor=null;silentGain=null;
-    stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;
-    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
+    stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;tonalLeftAnalyser=null;tonalRightAnalyser=null;
+    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;tonalLeftFreq=null;tonalRightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
     window.__latinMicData=null;history=[];spectrumLastTime=0;resetMeters(true);
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
