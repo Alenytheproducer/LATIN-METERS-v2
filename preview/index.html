@@ -1007,11 +1007,13 @@
                 <div class="loud-center">
                   <div class="lufs-val" id="lufsReadout">--.-</div>
                   <div class="lufs-lbl">LUFS</div>
+                  <div class="metric-tag">PEAK</div>
+                  <div class="metric-plr" id="peakReadout" style="color:#FF3B30;">--.- dBFS</div>
                   <div class="metric-tag">TRUE PEAK</div>
                   <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
                   <div class="metric-tag">DYNAMIC PLR</div>
                   <div class="metric-plr" id="plrReadout">--.- dB</div>
-                  <div class="metric-tag" style="margin-top:8px;">RMS</div>
+                  <div class="metric-tag" style="margin-top:6px;">RMS · AES17</div>
                   <div class="metric-plr" id="rmsReadout" style="color:#C86BFF;">--.- dBFS</div>
                 </div>
                 <div class="dual-meter-box">
@@ -1156,7 +1158,7 @@
   <button id="micToggleBtn" type="button">ACTIVAR MICRÓFONO</button>
   <div class="test-controls">
     <select id="testWave" aria-label="Tipo de señal"><option value="sine">SINE</option><option value="square">SQUARE</option><option value="triangle">TRIANGLE</option><option value="sawtooth">SAW</option><option value="white">WHITE NOISE</option><option value="pink">PINK NOISE</option></select>
-    <select id="testMode" aria-label="Modo de canales"><option value="mono">MONO</option><option value="stereo">STEREO WIDE</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
+    <select id="testMode" aria-label="Modo de canales"><option value="c">C · CENTER</option><option value="l">L · LEFT</option><option value="r">R · RIGHT</option><option value="s">S · SIDE</option><option value="stereo">STEREO WIDE</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
     <label>Hz <input id="testFreq" type="range" min="0" max="1000" value="566"><span id="testFreqVal">1k</span></label>
     <label>dBFS <input id="testLevel" type="range" min="-60" max="6" value="-18"><span id="testLevelVal">-18</span></label>
     <span id="testClipStatus">CLIP</span>
@@ -1489,7 +1491,8 @@
     var clipEl=byId("testClipStatus");
     if(clipEl&&testActive){if(peakMax>=0||truePeakDb>=0)testClipHold=Date.now()+900;clipEl.classList.toggle("active",Date.now()<testClipHold);}
     else if(clipEl)clipEl.classList.remove("active");
-    var targetL=meterLevel(db(leftRms)),targetR=meterLevel(db(rightRms));
+    var rmsCalibration=3.0103;
+    var targetL=meterLevel(db(leftRms)+rmsCalibration),targetR=meterLevel(db(rightRms)+rmsCalibration);
     var now=Date.now(),meterDt=meterLastTime?Math.min(0.1,(now-meterLastTime)/1000):1/60;meterLastTime=now;
     meterSmoothL=smoothMeterLevel(targetL,meterSmoothL,meterDt);
     meterSmoothR=smoothMeterLevel(targetR,meterSmoothR,meterDt);
@@ -1497,9 +1500,10 @@
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
     paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
     updateLufsReadouts();
+    setText('peakReadout',formatDb(peakMax,' dBFS'));
     setText('truePeakReadout',formatDb(truePeakDb,' dBTP'));
     setText('plrReadout',formatDb(plrDb,' dB'));
-    setText('rmsReadout',formatDb(rmsDb,' dBFS'));
+    setText('rmsReadout',formatDb(rmsDb+3.0103,' dBFS'));
     setText('miniPeakVal',formatDb(peakMax));
     setText('miniRmsVal',formatDb(rmsDb));
     setText('miniPlrVal',formatDb(plrDb));
@@ -1631,7 +1635,7 @@
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;
     leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
     window.__latinMicData=null;history=[];spectrumLastTime=0;resetMeters(true);
-    setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
+    setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
     if(testButton){testButton.classList.remove('active');testButton.textContent='SEÑAL INTERNA';testButton.disabled=false;}
@@ -1707,20 +1711,33 @@
       var merger=audioContext.createChannelMerger(2),wave=byId("testWave").value,mode=testModeSelect.value;
       var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20);
       testNodes=[];testGains=[];testDelays=[];
-      var sharedNoise=(wave==="white"||wave==="pink")&&mode==="mono"?makeNoiseBuffer(audioContext,wave==="pink"):null;
+      var isNoise=wave==="white"||wave==="pink";
+      var sharedBuffer=isNoise?makeNoiseBuffer(audioContext,wave==="pink"):null;
+      var sharedMode=mode!=="stereo";
+      var sharedNode=null;
+      if(sharedMode){
+        sharedNode=isNoise?audioContext.createBufferSource():audioContext.createOscillator();
+        if(isNoise){sharedNode.buffer=sharedBuffer;sharedNode.loop=true;}else{sharedNode.type=wave;sharedNode.frequency.value=hz;}
+        testNodes.push(sharedNode);
+      }
       for(var ch=0;ch<2;ch++){
-        var gain=audioContext.createGain(),node;
-        gain.gain.value=(ch===1&&mode==="invert")?-level:level;
-        if(wave==="white"||wave==="pink"){
-          node=audioContext.createBufferSource();node.buffer=sharedNoise||makeNoiseBuffer(audioContext,wave==="pink");node.loop=true;
-        }else{node=audioContext.createOscillator();node.type=wave;node.frequency.value=hz*(ch===1&&mode==="stereo"?1.01:1);}
+        var gain=audioContext.createGain(),node=sharedNode;
+        var channelEnabled=mode!=="l"||ch===0;
+        if(mode==="r")channelEnabled=ch===1;
+        gain.gain.value=channelEnabled?(ch===1&&(mode==="invert"||mode==="s")?-level:level):0;
+        if(!sharedMode){
+          node=isNoise?audioContext.createBufferSource():audioContext.createOscillator();
+          if(isNoise){node.buffer=sharedBuffer;node.loop=true;}else{node.type=wave;node.frequency.value=hz*(ch===1?1.01:1);}
+          testNodes.push(node);
+        }
         node.connect(gain);
         if(ch===1&&mode==="phase90"){
           var delay=audioContext.createDelay(1);delay.delayTime.value=Math.min(0.95,1/(4*Math.max(20,hz)));
           gain.connect(delay);delay.connect(merger,0,ch);testDelays.push(delay);
         }else gain.connect(merger,0,ch);
-        node.start(audioContext.currentTime+0.01);testNodes.push(node,gain);testGains.push(gain);
+        testGains.push(gain);
       }
+      testNodes.forEach(function(node){node.start(audioContext.currentTime+0.01);});
       source=merger;testActive=true;stereoAvailable=true;
       leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=8192;leftAnalyser.smoothingTimeConstant=0.15;
       rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=8192;rightAnalyser.smoothingTimeConstant=0.15;
