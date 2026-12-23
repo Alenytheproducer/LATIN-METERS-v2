@@ -1439,9 +1439,9 @@
 
         wCtx.clearRect(0, 0, ww, wh);
 
-        // Línea central punteada (silencio -inf dB)
+        // Línea central punteada tenue
         wCtx.setLineDash([2 * sc, 3 * sc]);
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
         wCtx.lineWidth = 1;
         wCtx.beginPath();
         wCtx.moveTo(0, mid);
@@ -1450,7 +1450,7 @@
         wCtx.setLineDash([]);
 
         // Dos líneas de umbral 0 dB (arriba y abajo)
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
         wCtx.moveTo(0, limitTop);
@@ -1459,67 +1459,50 @@
         wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Forma de onda densa tipo MP3 / DAW con picos que cruzan 0 dB en rojo
+        // Calcular muestras de audio para las dos curvas (Violeta y Cian)
+        var ptsPurp = new Array();
+        var ptsCyan = new Array();
         var step = Math.max(1.5, 1.5 * sc);
-        for (var x = 0; x < gw; x += step) {
-          var pos = x / sc + mt * 45;
-          // Envolvente rítmica tipo kick/snare + micro-transientes de audio
-          var beatPulse = Math.pow(Math.abs(Math.sin(pos * 0.045)), 3);
-          var snareHit = Math.pow(Math.max(0, Math.sin(pos * 0.0225 + 1.5)), 8) * 0.45;
-          var hiFreq = Math.abs(Math.sin(pos * 0.37) * Math.cos(pos * 0.83));
-          var normAmp = 0.12 + (beatPulse * 0.72 + snareHit) * (0.45 + hiFreq * 0.68);
 
-          // Simulación de picos ocasionales que pasan 0 dB (> 1.0)
-          var overPeak = Math.pow(Math.max(0, Math.sin(pos * 0.014 + 0.4)), 14) * 0.32;
-          var totalLevel = normAmp + overPeak;
+        for (var x = 0; x <= gw; x += step) {
+          var pos = x / sc + mt * 42;
+          var env = 0.25 + 0.65 * Math.pow(Math.abs(Math.sin(pos * 0.038)), 1.8);
+          var detail = Math.sin(pos * 0.42) * 0.48 + Math.cos(pos * 0.95) * 0.32 + Math.sin(pos * 1.7) * 0.2;
+          var spike = Math.pow(Math.max(0, Math.sin(pos * 0.017 + 0.6)), 16) * 0.58;
 
-          var topY = mid - totalLevel * maxRange;
-          var botY = mid + totalLevel * (maxRange * 0.96);
+          var valC = (env * detail) + (detail > 0 ? spike : -spike * 0.85);
+          var valP = (env * (Math.cos(pos * 0.36 + 0.8) * 0.52 + Math.sin(pos * 0.88) * 0.28)) * 0.88;
 
-          if (totalLevel > 1.0) {
-            // Cuerpo normal hasta 0 dB
-            wCtx.strokeStyle = '#38BDF8';
-            wCtx.lineWidth = 1.2 * sc;
-            wCtx.beginPath();
-            wCtx.moveTo(x, limitTop);
-            wCtx.lineTo(x, mid);
-            wCtx.stroke();
-
-            wCtx.strokeStyle = '#C061FF';
-            wCtx.beginPath();
-            wCtx.moveTo(x, mid);
-            wCtx.lineTo(x, limitBot);
-            wCtx.stroke();
-
-            // Punta roja por encima de 0 dB (Clipping DAW)
-            wCtx.strokeStyle = '#FF3B30';
-            wCtx.lineWidth = 1.5 * sc;
-            wCtx.beginPath();
-            wCtx.moveTo(x, Math.max(2 * sc, topY));
-            wCtx.lineTo(x, limitTop);
-            wCtx.moveTo(x, limitBot);
-            wCtx.lineTo(x, Math.min(wh - 2 * sc, botY));
-            wCtx.stroke();
-          } else {
-            // Mitad superior cian y mitad inferior púrpura (estéreo L/R MP3)
-            wCtx.strokeStyle = '#38BDF8';
-            wCtx.lineWidth = 1.2 * sc;
-            wCtx.beginPath();
-            wCtx.moveTo(x, topY);
-            wCtx.lineTo(x, mid);
-            wCtx.stroke();
-
-            wCtx.strokeStyle = '#C061FF';
-            wCtx.beginPath();
-            wCtx.moveTo(x, mid);
-            wCtx.lineTo(x, botY);
-            wCtx.stroke();
-          }
+          ptsCyan.push({ x: x, y: mid - valC * maxRange });
+          ptsPurp.push({ x: x, y: mid - valP * maxRange });
         }
 
-        // Etiquetas 0 dB alineadas exactamente con las dos líneas
+        // 1. Trazar onda secundaria Violeta translúcida
+        wCtx.beginPath();
+        for (var p = 0; p < ptsPurp.length; p++) {
+          p === 0 ? wCtx.moveTo(ptsPurp[p].x, ptsPurp[p].y) : wCtx.lineTo(ptsPurp[p].x, ptsPurp[p].y);
+        }
+        wCtx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
+        wCtx.lineWidth = 1.2 * sc;
+        wCtx.stroke();
+
+        // 2. Trazar onda principal Cian con clipping rojo automático al pasar 0 dB
+        for (var c = 1; c < ptsCyan.length; c++) {
+          var p1 = ptsCyan[c - 1];
+          var p2 = ptsCyan[c];
+          var isClip = (p1.y < limitTop || p2.y < limitTop || p1.y > limitBot || p2.y > limitBot);
+
+          wCtx.beginPath();
+          wCtx.moveTo(p1.x, Math.max(3 * sc, Math.min(wh - 3 * sc, p1.y)));
+          wCtx.lineTo(p2.x, Math.max(3 * sc, Math.min(wh - 3 * sc, p2.y)));
+          wCtx.strokeStyle = isClip ? '#FF3B30' : '#7DD3FC';
+          wCtx.lineWidth = (isClip ? 1.6 : 1.25) * sc;
+          wCtx.stroke();
+        }
+
+        // Etiquetas 0 dB alineadas con las dos líneas horizontales
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
-        wCtx.fillStyle = '#9CA3AF';
+        wCtx.fillStyle = '#71717A';
         wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
         wCtx.fillText('0 dB', gw + 4 * sc, limitBot + 3 * sc);
       }
