@@ -46,11 +46,15 @@ function feed(level, samples=100) {
   assert.ok(output.every(v=>v===0),'El nodo de procesamiento debe silenciar su salida.');
 }
 const expected = (amplitude)=>-0.691+10*Math.log10(amplitude*amplitude);
-for(let i=0;i<30;i++)feed(0.5);
+for(let i=0;i<29;i++)feed(0.5);
 assert.ok(Math.abs(ctx.momentaryLufs-expected(0.5))<1e-9,'La ventana momentary de 400 ms no se completa correctamente.');
 assert.equal(ctx.shortTermLufs,null,'Short-term no debe publicarse antes de completar 3 segundos.');
 assert.ok(Math.abs(ctx.maxMomentaryLufs-expected(0.5))<1e-9,'Max Momentary no coincide con la ventana completa.');
 assert.equal(ctx.maxShortTermLufs,null,'Max Short-Term no debe aparecer antes de 3 segundos.');
+
+feed(0.5);
+assert.ok(Math.abs(ctx.shortTermLufs-expected(0.5))<1e-9,'La ventana Short-Term debe completarse exactamente a los 3 segundos.');
+assert.ok(Math.abs(ctx.maxShortTermLufs-expected(0.5))<1e-9,'Max Short-Term debe aparecer al completar los 3 segundos.');
 
 for(let i=0;i<10;i++)feed(0.5);
 assert.ok(Math.abs(ctx.shortTermLufs-expected(0.5))<1e-9,'La ventana Short-Term de 3 s no coincide con la referencia.');
