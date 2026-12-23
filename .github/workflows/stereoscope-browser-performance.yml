@@ -1,0 +1,31 @@
+name: STEREOSCOPE browser rendering performance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'preview/index.html'
+      - 'tests/stereoscope-browser-performance.mjs'
+      - '.github/workflows/stereoscope-browser-performance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run STEREOSCOPE browser rendering performance test
+        run: node tests/stereoscope-browser-performance.mjs
