@@ -884,6 +884,22 @@
     box-shadow: 0 0 10px rgba(46, 230, 107, 0.25);
   }
 
+
+  .mic-control-outside {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    z-index: 9999; display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border: 1px solid #343640; border-radius: 10px;
+    background: rgba(15,16,20,.96); box-shadow: 0 10px 35px rgba(0,0,0,.65);
+    color: #d1d5db; font: 700 11px Inter, sans-serif; letter-spacing: .7px;
+  }
+  .mic-control-outside button {
+    border: 1px solid #525560; border-radius: 6px; padding: 9px 15px;
+    color: #e5e7eb; background: #20222a; font-weight: 800; letter-spacing: .8px;
+    cursor: pointer;
+  }
+  .mic-control-outside button.active { color: #34ee77; border-color: #34ee77; box-shadow: 0 0 12px rgba(46,230,107,.22); }
+  #micStatus { color: #9ca3af; font-size: 10px; min-width: 92px; }
+
 </style>
 </head>
 <body>
@@ -1092,6 +1108,11 @@
   </div>
 </div>
 
+<div class="mic-control-outside" aria-label="Control de micrófono">
+  <button id="micToggleBtn" type="button">ACTIVAR MICRÓFONO</button>
+  <span id="micStatus">MICRÓFONO APAGADO</span>
+</div>
+
 <script>
 (function() {
   var t = 0;
@@ -1134,8 +1155,10 @@
       var midSlope = (0.52 - nx * 0.44) * rise;
       var ripples = (Math.sin(nx * 68 + t * 3.5) * 0.048 + Math.cos(nx * 135 - t * 2.5) * 0.028) * (nx > 0.18 ? 1 : 0.3);
       var rollOff = nx > 0.85 ? Math.pow((nx - 0.85) / 0.15, 2) * 0.22 : 0;
-      var valG = Math.min(0.88, Math.max(0.04, bassPeak + midSlope + ripples - rollOff + Math.sin(t * 4) * 0.015));
-      var valP = Math.min(0.82, Math.max(0.02, valG - 0.075 + Math.cos(nx * 55 + t * 2) * 0.02));
+      var mic = window.__latinMicData;
+      var liveLevel = mic && mic.freq ? mic.freq[Math.min(mic.freq.length - 1, Math.floor(nx * mic.freq.length))] / 255 : null;
+      var valG = liveLevel === null ? Math.min(0.88, Math.max(0.04, bassPeak + midSlope + ripples - rollOff + Math.sin(t * 4) * 0.015)) : Math.max(0.025, liveLevel * 0.88);
+      var valP = liveLevel === null ? Math.min(0.82, Math.max(0.02, valG - 0.075 + Math.cos(nx * 55 + t * 2) * 0.02)) : Math.max(0.015, valG * 0.78);
       ptsG.push({ x: kx, y: gh * (1 - valG) });
       ptsP.push({ x: kx, y: gh * (1 - valP) });
     }
@@ -1462,7 +1485,9 @@
           var body = 0.16 + phrase * (0.34 + 0.20 * hats);
           var transient = kick * 0.30 + snare * 0.22;
           var micro = 0.88 + 0.12 * Math.abs(Math.sin(pos * 2.7));
-          var amp = Math.min(0.94, (body + transient) * micro);
+          var mic = window.__latinMicData;
+          var liveSample = mic && mic.time ? Math.abs((mic.time[Math.floor((i / count) * (mic.time.length - 1))] - 128) / 128) : null;
+          var amp = liveSample === null ? Math.min(0.94, (body + transient) * micro) : Math.min(0.96, 0.08 + liveSample * 0.88);
           var asym = 0.94 + 0.06 * Math.sin(pos * 0.13);
           topPts.push({x:x, y:mid - amp * maxRange});
           botPts.push({x:x, y:mid + amp * maxRange * asym});
@@ -1537,6 +1562,47 @@
     requestAnimationFrame(animMini);
   }
   animMini();
+})();
+</script>
+
+<script>
+(function(){
+  var button=document.getElementById('micToggleBtn');
+  var status=document.getElementById('micStatus');
+  if(!button) return;
+  var stream=null, audioCtx=null, analyser=null, raf=0, timeData=null, freqData=null;
+  function stopMic(){
+    if(raf) cancelAnimationFrame(raf);
+    if(stream) stream.getTracks().forEach(function(track){track.stop();});
+    if(audioCtx && audioCtx.state!=='closed') audioCtx.close();
+    stream=null; audioCtx=null; analyser=null; window.__latinMicData=null;
+    button.classList.remove('active'); button.textContent='ACTIVAR MICRÓFONO';
+    status.textContent='MICRÓFONO APAGADO';
+  }
+  function readMic(){
+    if(!analyser) return;
+    analyser.getByteTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+    window.__latinMicData={time:timeData,freq:freqData};
+    raf=requestAnimationFrame(readMic);
+  }
+  button.addEventListener('click',async function(){
+    if(stream){stopMic();return;}
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){status.textContent='USA HTTPS PARA EL MIC';return;}
+    button.disabled=true; status.textContent='SOLICITANDO PERMISO…';
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      var AC=window.AudioContext||window.webkitAudioContext;
+      audioCtx=new AC(); analyser=audioCtx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=0.78;
+      audioCtx.createMediaStreamSource(stream).connect(analyser);
+      timeData=new Uint8Array(analyser.fftSize); freqData=new Uint8Array(analyser.frequencyBinCount);
+      button.classList.add('active'); button.textContent='DESACTIVAR MICRÓFONO'; status.textContent='ENTRADA EN VIVO';
+      readMic();
+    }catch(err){
+      stopMic(); status.textContent=err && err.name==='NotAllowedError'?'PERMISO DENEGADO':'MICRÓFONO NO DISPONIBLE';
+    }finally{button.disabled=false;}
+  });
+  window.addEventListener('pagehide',stopMic);
 })();
 </script>
 </body>
