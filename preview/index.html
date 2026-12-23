@@ -1559,7 +1559,7 @@
         : '0 0 8px rgba(52, 238, 119, 0.45)';
     }
     setText('miniPeakVal',formatDb(peakMax));
-    setText('miniRmsVal',formatDb(rmsDb));
+    setText('miniRmsVal',formatDb(rmsDisplayDb));
     setText('miniPlrVal',formatDb(plrDb));
     var phaseValue=correlation===null?0:correlation;
     var phasePos=clamp((phaseValue+1)*50,2.5,97.5);
@@ -1717,7 +1717,7 @@
         channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false
       }});
       var AC=window.AudioContext||window.webkitAudioContext;
-      audioContext=new AC();await audioContext.resume();sampleRate=audioContext.sampleRate;
+      audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;
       source=audioContext.createMediaStreamSource(stream);
       var audioTrack=stream.getAudioTracks()[0];
       var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
@@ -1764,7 +1764,7 @@
     stopMic();
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
     try{
-      var AC=window.AudioContext||window.webkitAudioContext;audioContext=new AC();await audioContext.resume();sampleRate=audioContext.sampleRate;
+      var AC=window.AudioContext||window.webkitAudioContext;audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;
       var merger=audioContext.createChannelMerger(2),wave=byId("testWave").value,mode=testModeSelect.value;
       var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20);
       testNodes=[];testGains=[];testDelays=[];
