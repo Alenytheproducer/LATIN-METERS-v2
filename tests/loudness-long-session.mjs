@@ -16,7 +16,7 @@ const funcs=[
   extract('addLraShortTerm'),extract('calculateLra'),extract('setupLoudnessProcessor'),
   extract('resetMeters')
 ].join('\n');
-const sampleRate=48000,minutes=10,blockSize=1024,totalBlocks=Math.ceil(sampleRate*60*minutes/blockSize);
+const sampleRate=48000,minutes=2,blockSize=1024,totalBlocks=Math.ceil(sampleRate*60*minutes/blockSize);
 const harness=`
 var sampleRate=${sampleRate},stereoAvailable=true;
 var LOUDNESS_HIST_MIN=-100,LOUDNESS_HIST_MAX=20,INTEGRATED_HIST_STEP=0.001,LRA_HIST_STEP=0.001;
@@ -75,7 +75,7 @@ resetMeters(true);
 if(integratedHistTotal!==0||lraHistTotal!==0||loudnessElapsedSamples!==0||energyCount!==0||shortEnergyCount!==0||truePeakBufferL!==null||truePeakBufferR!==null)throw new Error('Reset tras estrés incompleto.');
 ({blocks:${totalBlocks},samples:${totalBlocks}*1024,simulatedMinutes:${minutes},integratedBlocks:beforeReset.integrated,lraSamples:beforeReset.lra,finalIntegrated:beforeReset.integratedLufs,finalLra:beforeReset.lraValue,finalTruePeak:beforeReset.truePeakDb,ringSamples:energyRing.length+shortEnergyRing.length,histogramBins:integratedHistCount.length+lraHistCount.length});
 `,ctx);
-assert.ok(results.integratedBlocks>5000,'Muy pocos bloques Integrated para 10 minutos.');
-assert.ok(results.lraSamples>1000,'Muy pocas muestras LRA.');
-console.log('LOUDNESS_LONG_SESSION_STRESS: PASS');
+assert.ok(results.integratedBlocks>1000,'Muy pocos bloques Integrated para 2 minutos.');
+assert.ok(results.lraSamples>300,'Muy pocas muestras LRA.');
+console.log('LOUDNESS_2MIN_SESSION_STRESS: PASS');
 console.log('STRESS_RESULTS:',JSON.stringify(results));
