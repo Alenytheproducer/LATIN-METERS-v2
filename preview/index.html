@@ -1172,7 +1172,15 @@
               <div class="ai-engineer-status" id="aiAudioStatus"><span class="ai-status-dot"></span>ESPERANDO AUDIO</div>
               <div id="aiMetricsSnapshot" class="ai-engineer-intro" aria-live="polite">MEDICIONES OBJETIVAS · ESPERANDO SEÑAL</div>
               <div id="aiDiagnosticReport" class="ai-diagnostic-report" aria-live="polite">DIAGNÓSTICO · PENDIENTE DE AUDIO</div>
-              <div class="ai-engineer-intro">CARGA UNA MEZCLA PARA INICIAR EL ANÁLISIS</div>
+              <label class="ai-engineer-intro" for="aiSignalContext">CONTEXTO DE LA SEÑAL</label>
+              <select id="aiSignalContext" class="loud-select" aria-label="Contexto de la señal">
+                <option value="unknown" selected>SELECCIONA UNA ETAPA</option>
+                <option value="vocal">VOZ AISLADA</option>
+                <option value="beat">BEAT / INSTRUMENTAL</option>
+                <option value="mix">MEZCLA COMPLETA</option>
+                <option value="premaster">MASTER PREVIO</option>
+              </select>
+              <div class="ai-engineer-intro">ELIGE QUÉ ESTÁS ANALIZANDO. NO SE ASUMIRÁ EL CONTEXTO AUTOMÁTICAMENTE.</div>
               <div class="ai-audio-input">
                 <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
                 <input id="aiAudioFile" type="file" accept="audio/*">
@@ -1301,6 +1309,8 @@
   var aiAudioStop = byId('aiAudioStop');
   var aiAudioBuffer = null, aiAudioSource = null, aiAudioFileLabel = '';
   var aiAudioFileName = byId('aiAudioFileName'), aiAudioStatus = byId('aiAudioStatus');
+  var aiSignalContextSelect = byId('aiSignalContext');
+  var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
@@ -2092,6 +2102,7 @@
     var rmsCombined=stereoAvailable?Math.sqrt((leftRms*leftRms+rightRms*rightRms)/2):leftRms;
     return {
       durationSeconds:seconds,
+      context:aiSignalContext,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
       maxSamplePeakDb:maxSamplePeakDb,
@@ -2112,8 +2123,16 @@
   }
   function evaluateAiDiagnostics(snapshot) {
     var findings=[];
+    var contextNotes={
+      unknown:'CONTEXTO NO DEFINIDO: selecciona voz, beat, mezcla completa o master previo. Por ahora solo se muestran comprobaciones técnicas generales.',
+      vocal:'CONTEXTO: VOZ AISLADA. Se revisan nivel y sobrecargas; estas métricas no bastan para juzgar afinación, timbre, inteligibilidad, ruido ni decidir EQ/compresión.',
+      beat:'CONTEXTO: BEAT / INSTRUMENTAL. Se revisan nivel, dinámica descriptiva y estéreo; no se evaluará presencia ni tratamiento vocal.',
+      mix:'CONTEXTO: MEZCLA COMPLETA. Se revisan nivel, loudness descriptivo y compatibilidad estéreo; no se declara balance tonal ni calidad profesional solo con estas métricas.',
+      premaster:'CONTEXTO: MASTER PREVIO. Se revisan picos y loudness medido, sin imponer un objetivo LUFS universal ni certificar que esté listo para masterizar.'
+    };
+    findings.push(contextNotes[snapshot.context]||contextNotes.unknown);
     if(snapshot.durationSeconds<0.4) {
-      return {state:'incomplete',findings:['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.']};
+      return {state:'incomplete',findings:findings.concat(['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.'])};
     }
     if(snapshot.maxSamplePeakDb>=0) {
       findings.push('PICO DE MUESTRA A 0 dBFS O MÁS: se alcanzó el límite digital. Revisa ganancia y posible clipping en la fuente.');
@@ -2148,7 +2167,9 @@
     if(!target)return;
     var snapshot=buildAiMetricsSnapshot();
     function fmt(value,suffix){return value===null||!isFinite(value)?'—':value.toFixed(1)+(suffix||'');}
+    var contextLabels={unknown:'NO DEFINIDO',vocal:'VOZ AISLADA',beat:'BEAT / INSTRUMENTAL',mix:'MEZCLA COMPLETA',premaster:'MASTER PREVIO'};
     var rows=[
+      'CONTEXTO · '+(contextLabels[snapshot.context]||contextLabels.unknown),
       'SEÑAL · '+snapshot.channels+' canal(es) · '+snapshot.durationSeconds.toFixed(1)+' s',
       'PEAK '+fmt(snapshot.peakDbfs,' dBFS')+'  |  TRUE PEAK '+fmt(snapshot.truePeakDbtp,' dBTP'),
       'RMS '+fmt(snapshot.rmsDbfs,' dBFS')+'  |  LUFS-I '+fmt(snapshot.integratedLufs,' LUFS'),
@@ -2163,6 +2184,11 @@
     target.textContent=rows.join('\n');
     target.style.whiteSpace='pre-line';
   }
+  if(aiSignalContextSelect)aiSignalContextSelect.addEventListener('change',function(){
+    aiSignalContext=aiSignalContextSelect.value;
+    renderAiMetricsSnapshot();
+    renderAiDiagnostics();
+  });
   function processAudio() {
     if(!leftAnalyser||!leftTime)return;
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
