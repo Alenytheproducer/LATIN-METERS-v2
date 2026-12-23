@@ -121,12 +121,16 @@ function bandMeanPower(data,sampleRate,low,high){
   return count?sum/count:0;
 }
 function pixelNoiseModeShare(data,sampleRate){
-  var maxCount=0,total=0;
+  var maxCount=0,total=0,wideMax=0,wideTotal=0,forced=0;
   for(var x=0;x<=298;x++){
     var hz=20*Math.pow(1000,x/298),p=pixelDecision(data,hz,sampleRate);
-    if(p){total++;if(p.mode==='MAX')maxCount++;}
+    if(p){
+      total++;if(p.mode==='MAX')maxCount++;
+      if(p.count<=4)forced++;
+      else{wideTotal++;if(p.mode==='MAX')wideMax++;}
+    }
   }
-  return total?100*maxCount/total:0;
+  return {all:total?100*maxCount/total:0,wide:wideTotal?100*wideMax/wideTotal:0,wideTotal:wideTotal,forced:forced};
 }
 function makeSineBuffer(ctx,sampleRate,freq,amplitude){
   var buffer=ctx.createBuffer(1,N*4,sampleRate),samples=buffer.getChannelData(0);
@@ -177,7 +181,7 @@ async function run(){
     var measured=bandMeanPower(whiteAnalyser.data,sr,100,18000),expected=variance*winSq/(N*N);
     var whiteErr=10*Math.log10(measured/expected),whiteOk=Math.abs(whiteErr)<=1.5;
     var whiteModes=pixelNoiseModeShare(whiteAnalyser.data,sr);
-    row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; lógica actual selecciona MAX en '+fmt(whiteModes,1)+'% de píxeles.');
+    row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; MAX en '+fmt(whiteModes.all,1)+'% total y '+fmt(whiteModes.wide,1)+'% de grupos >4 bins ('+whiteModes.wideTotal+'); '+whiteModes.forced+' grupos de ≤4 bins van a MAX por regla.');
     whiteSource.stop();whiteSource.disconnect();whiteAnalyser.node.disconnect();whiteAnalyser.mute.disconnect();
     statusNode.textContent='Midiendo ruido rosa…';
     var pinkData=seededNoise(sr*2,variance,true),pinkBuffer=ctx.createBuffer(1,pinkData.length,sr);pinkBuffer.copyToChannel(pinkData,0);
@@ -186,7 +190,7 @@ async function run(){
     var lowPower=bandMeanPower(pinkAnalyser.data,sr,80,300),highPower=bandMeanPower(pinkAnalyser.data,sr,3000,10000);
     var slope=10*Math.log10(lowPower/highPower),pinkOk=slope>5;
     var pinkModes=pixelNoiseModeShare(pinkAnalyser.data,sr);
-    row('Ruido rosa',pinkOk,'Banda 80–300 Hz frente a 3–10 kHz: '+fmt(slope,2)+' dB; lógica actual selecciona MAX en '+fmt(pinkModes,1)+'% de píxeles.');
+    row('Ruido rosa',pinkOk,'Banda 80–300 Hz frente a 3–10 kHz: '+fmt(slope,2)+' dB; MAX en '+fmt(pinkModes.all,1)+'% total y '+fmt(pinkModes.wide,1)+'% de grupos >4 bins ('+pinkModes.wideTotal+'); '+pinkModes.forced+' grupos de ≤4 bins van a MAX por regla.');
     pinkSource.stop();pinkSource.disconnect();pinkAnalyser.node.disconnect();pinkAnalyser.mute.disconnect();
     statusNode.textContent='Comprobando estéreo…';
     var merger=ctx.createChannelMerger(2),splitter=ctx.createChannelSplitter(2);
