@@ -1287,6 +1287,7 @@
   var stereoAvailable = false, sampleRate = 48000;
   var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, loudnessBlocks = [], lraShortTermValues = [];
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
+  var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0];
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
@@ -1709,6 +1710,7 @@
         ?groupValues.reduce(function(a,b){return a+b;},0)/groupValues.length
         :0;
       deviations.push(deviation);
+      tonalDisplayDeviations[g]=deviation;
       var stem=byId('tStem'+g),cap=byId('tCap'+g);
       var magnitude=clamp(Math.abs(deviation)/12,0,1)*46;
       var absDeviation=Math.abs(deviation);
@@ -1934,8 +1936,9 @@
   }
   function stopMic() {
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
+    tonalReleaseValues=tonalDisplayDeviations.slice();
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
-    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length);
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;});
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
     if(audioContext&&audioContext.state!=='closed')audioContext.close().catch(function(){});
     testNodes.forEach(function(node){try{if(node.stop)node.stop();}catch(e){}try{node.disconnect();}catch(e){}});testNodes=[];testGains=[];testDelays=[];testActive=false;testClipHold=0;
@@ -1962,11 +1965,24 @@
     drawSpectrum();
     var now=Date.now(),dt=meterReleaseLastTime?Math.min(0.1,(now-meterReleaseLastTime)/1000):1/60;
     meterReleaseLastTime=now;
+    var tonalSettled=true;
+    for(var tg=0;tg<tonalReleaseValues.length;tg++){
+      var tv=tonalReleaseValues[tg],ta=Math.max(0,Math.abs(tv)-3.2*dt);
+      tonalReleaseValues[tg]=tv<0?-ta:ta;
+      if(ta>0.05)tonalSettled=false;else tonalReleaseValues[tg]=0;
+      var tmag=clamp(Math.abs(tonalReleaseValues[tg])/12,0,1)*46;
+      var tcolor=Math.abs(tonalReleaseValues[tg])>6?'#FF3B30':(Math.abs(tonalReleaseValues[tg])>=3?'#F59E0B':'#34EE77');
+      var tstem=byId('tStem'+tg),tcap=byId('tCap'+tg);
+      if(tstem){tstem.style.height=tmag+'%';tstem.style.top=tonalReleaseValues[tg]>=0?(50-tmag)+'%':'50%';tstem.style.bottom='auto';tstem.style.background=tcolor;tstem.style.color=tcolor;tstem.style.boxShadow='0 0 8px '+tcolor;}
+      if(tcap){tcap.style.borderColor=tcolor;tcap.style.color=tcolor;tcap.style.boxShadow='0 0 10px '+tcolor+', inset 0 1px 0 rgba(255,255,255,0.15)';}
+    }
+    if(tonalSettled){var tonalStatus=byId('tonalStatus');if(tonalStatus){tonalStatus.textContent='SIN SEÑAL';tonalStatus.style.color='#9CA3AF';tonalStatus.style.borderColor='#9CA3AF';tonalStatus.style.background='#9CA3AF14';tonalStatus.style.boxShadow='none';}}
     var meterDrop=(3.2/60)*dt;
     meterSmoothL=Math.max(0,meterSmoothL-meterDrop);meterSmoothR=Math.max(0,meterSmoothR-meterDrop);
     ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
     paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
+    if(tonalSettled&&meterSmoothL===0&&meterSmoothR===0&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;})))spectrumReleaseActive=false;
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);else spectrumReleaseFrameId=0;
   }
   function loop() {
