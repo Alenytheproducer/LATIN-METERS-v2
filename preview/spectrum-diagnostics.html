@@ -163,7 +163,8 @@ async function run(){
       'Ganancia coherente='+fmt(coherent,6)+'; ENBW='+fmt(enbw,5)+' bins; corrección senoide='+fmt(correction,4)+' dB.');
     if(sr!==48000)throw new Error('El navegador abrió '+sr+' Hz; esta batería requiere 48000 Hz, igual que la configuración actual del proyecto.');
     statusNode.textContent='Midiendo tonos…';
-    var toneCases=[],toneBins=[7,34,150,341,1707,3413,6827],toneOffsets=[0,0.1,0.25,0.4,0.5];\n    for(var tk=0;tk<toneBins.length;tk++)for(var to=0;to<toneOffsets.length;to++)toneCases.push({k:toneBins[tk],o:toneOffsets[to]});
+    var toneCases=[],toneBins=[7,34,150,341,1707,3413,6827],toneOffsets=[0,0.1,0.25,0.4,0.5];
+    for(var tk=0;tk<toneBins.length;tk++)for(var to=0;to<toneOffsets.length;to++)toneCases.push({k:toneBins[tk],o:toneOffsets[to]});
     var tonePass=0,toneDetails=[];
     for(var t=0;t<toneCases.length;t++){
       var tc=toneCases[t],r=await runTone(ctx,sr,tc.k,tc.o);
