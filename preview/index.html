@@ -1189,6 +1189,8 @@
                   <button id="aiAudioPlay" type="button" disabled>ANALIZAR AUDIO</button>
                   <button id="aiAudioStop" type="button" disabled>DETENER</button>
                 </div>
+                <div class="ai-audio-actions"><button id="aiVocalCalibrate" type="button" disabled>CALIBRAR PAUSA · 1,5 S</button></div>
+                <div id="aiVocalCalibrationStatus" class="ai-engineer-intro" aria-live="polite">VOZ: CALIBRACIÓN DE FONDO PENDIENTE</div>
               </div>
               <div class="ai-engineer-workflow">
                 <div class="ai-workflow-step ai-step-current">
@@ -1327,6 +1329,11 @@
     }catch(err){aiAudioBuffer=null;setAiAudioStatus('NO SE PUDO DECODIFICAR');if(aiAudioFileName)aiAudioFileName.textContent='FORMATO O ARCHIVO NO VÁLIDO';}
   });
   if(aiAudioPlay)aiAudioPlay.addEventListener('click',startAiFileAnalysis);
+  if(aiVocalCalibrateButton)aiVocalCalibrateButton.addEventListener('click',function(){
+    if(aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running'){setAiVocalCalibrationStatus('SELECCIONA VOZ AISLADA Y REPRODUCE EL AUDIO ANTES DE CALIBRAR.');return;}
+    aiVocalCalibration.active=true;aiVocalCalibration.start=performance.now();aiVocalCalibration.values=[];aiVocalCalibration.noiseFloorDb=null;aiVocalCalibration.thresholdDb=null;aiVocalCalibration.lowActive=false;aiVocalCalibration.lowDuration=0;aiVocalCalibration.lowSegments=0;aiVocalCalibration.lastTime=0;
+    setAiVocalCalibrationStatus('CALIBRANDO… MANTÉN UNA PAUSA REAL DURANTE 1,5 S.');aiVocalCalibrateButton.disabled=true;
+  });
   if(aiAudioStop)aiAudioStop.addEventListener('click',function(){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS DETENIDO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;});
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
@@ -1367,6 +1374,9 @@
   var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120, maxSamplePeakDb = -120;
   // Ventanas RMS solapadas observadas durante VOZ AISLADA; estadísticas descriptivas, no detector de voz.
   var aiVocalRmsStats = {min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
+  var aiVocalCalibration = {active:false,start:0,values:[],noiseFloorDb:null,thresholdDb:null,lowActive:false,lowDuration:0,lowSegments:0,lastTime:0};
+  var aiVocalCalibrateButton=byId('aiVocalCalibrate'),aiVocalCalibrationStatus=byId('aiVocalCalibrationStatus');
+  function setAiVocalCalibrationStatus(message){if(aiVocalCalibrationStatus)aiVocalCalibrationStatus.textContent=message;}
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
   var loudnessElapsedSamples = 0;
@@ -2115,6 +2125,7 @@
       plrDb:plrDb,
       correlation:stereoAvailable?correlation:null,
       spectrum:spectrum,
+      vocalCalibration:aiVocalCalibration.noiseFloorDb===null?null:{noiseFloorDb:aiVocalCalibration.noiseFloorDb,thresholdDb:aiVocalCalibration.thresholdDb,lowSegments:aiVocalCalibration.lowSegments,lowDuration:aiVocalCalibration.lowDuration},
       vocalRmsStats:aiVocalRmsStats.count?{
         minDbfs:db(aiVocalRmsStats.min),
         averageDbfs:db(aiVocalRmsStats.sum/aiVocalRmsStats.count),
@@ -2147,6 +2158,12 @@
       var vocalPeak=snapshot.maxSamplePeakDb>-119.9?snapshot.maxSamplePeakDb.toFixed(1)+' dBFS':'sin pico medible';
       var vocalRms=snapshot.rmsDbfs!==null?snapshot.rmsDbfs.toFixed(1)+' dBFS':'RMS no disponible';
       findings.push('LECTURA DE CAPTURA VOCAL · pico de muestra máximo: '+vocalPeak+'; RMS de la ventana actual: '+vocalRms+'; canales: '+snapshot.channels+'. Son mediciones de nivel, no una valoración de la interpretación ni de la calidad sonora.');
+      if(snapshot.vocalCalibration){
+        findings.push('CALIBRACIÓN DE PAUSA · nivel de fondo medido '+snapshot.vocalCalibration.noiseFloorDb.toFixed(1)+' dBFS; umbral orientativo '+snapshot.vocalCalibration.thresholdDb.toFixed(1)+' dBFS (10 dB sobre la pausa). Tramos cercanos al umbral: '+snapshot.vocalCalibration.lowSegments+'; duración acumulada: '+snapshot.vocalCalibration.lowDuration.toFixed(1)+' s.');
+        findings.push('Estos tramos son candidatos a pausa o señal de bajo nivel, no ruido confirmado. Una voz suave o respiración puede quedar por debajo del umbral.');
+      }else{
+        findings.push('CALIBRACIÓN DE FONDO PENDIENTE: durante una pausa real, pulsa CALIBRAR PAUSA y mantén silencio 1,5 s.');
+      }
       if(snapshot.vocalRmsStats){
         findings.push('ESTADÍSTICAS RMS · mínimo '+snapshot.vocalRmsStats.minDbfs.toFixed(1)+' dBFS; promedio '+snapshot.vocalRmsStats.averageDbfs.toFixed(1)+' dBFS; máximo '+snapshot.vocalRmsStats.maxDbfs.toFixed(1)+' dBFS; factor de cresta máximo observado '+(snapshot.vocalRmsStats.maxCrestDb===null?'no disponible':snapshot.vocalRmsStats.maxCrestDb.toFixed(1)+' dB')+'. '+snapshot.vocalRmsStats.windows+' ventanas RMS solapadas.');
         findings.push('INTERPRETACIÓN LIMITADA: estas estadísticas describen nivel y variación de la señal completa, incluidas pausas; no separan automáticamente voz, respiraciones, silencios o ruido de fondo.');
@@ -2212,6 +2229,7 @@
   }
   if(aiSignalContextSelect)aiSignalContextSelect.addEventListener('change',function(){
     aiSignalContext=aiSignalContextSelect.value;
+    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running';
     renderAiMetricsSnapshot();
     renderAiDiagnostics();
   });
@@ -2222,7 +2240,28 @@
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);maxSamplePeakDb=Math.max(maxSamplePeakDb,leftPeakDb,rightPeakDb);leftRms=l.rms;rightRms=r.rms;
     if(aiSignalContext==='vocal'){
+      var vocalNow=performance.now();
       var vocalWindowRms=stereoAvailable?Math.sqrt((l.rms*l.rms+r.rms*r.rms)/2):l.rms;
+      var vocalWindowDb=db(vocalWindowRms);
+      if(aiVocalCalibration.active){
+        aiVocalCalibration.values.push(vocalWindowDb);
+        if(vocalNow-aiVocalCalibration.start>=1500){
+          aiVocalCalibration.active=false;
+          var sortedFloor=aiVocalCalibration.values.slice().sort(function(a,b){return a-b;});
+          var mid=Math.floor(sortedFloor.length/2);
+          aiVocalCalibration.noiseFloorDb=sortedFloor.length?(sortedFloor.length%2?sortedFloor[mid]:(sortedFloor[mid-1]+sortedFloor[mid])/2):null;
+          if(aiVocalCalibration.noiseFloorDb!==null){aiVocalCalibration.thresholdDb=Math.min(-20,aiVocalCalibration.noiseFloorDb+10);setAiVocalCalibrationStatus('FONDO CALIBRADO · '+aiVocalCalibration.noiseFloorDb.toFixed(1)+' dBFS · UMBRAL '+aiVocalCalibration.thresholdDb.toFixed(1)+' dBFS');}
+          else setAiVocalCalibrationStatus('CALIBRACIÓN SIN MUESTRAS VÁLIDAS.');
+          if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=false;
+        }
+      }else if(aiVocalCalibration.thresholdDb!==null){
+        var deltaVocal=Math.max(0,Math.min(0.1,(vocalNow-aiVocalCalibration.lastTime)/1000));
+        if(vocalWindowDb<=aiVocalCalibration.thresholdDb){
+          if(!aiVocalCalibration.lowActive){aiVocalCalibration.lowActive=true;aiVocalCalibration.lowSegments++;}
+          aiVocalCalibration.lowDuration+=deltaVocal;
+        }else aiVocalCalibration.lowActive=false;
+        aiVocalCalibration.lastTime=vocalNow;
+      }
       var vocalWindowPeak=Math.max(l.peak,stereoAvailable?r.peak:l.peak);
       if(vocalWindowRms>0&&isFinite(vocalWindowRms)){
         aiVocalRmsStats.min=Math.min(aiVocalRmsStats.min,vocalWindowRms);
@@ -2242,12 +2281,16 @@
     history.unshift(Math.min(1,Math.max(l.rms*2.8,r.rms*2.8,l.peak*0.82,r.peak*0.82)));
     if(history.length>280)history.pop();
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
+    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running'||aiVocalCalibration.active;
     var aiNow=performance.now();if(aiNow-aiSnapshotLastRender>=1000){aiSnapshotLastRender=aiNow;renderAiMetricsSnapshot();renderAiDiagnostics();}
   }
   function resetMeters(preserveSpectrum) {
     // Reset instantaneous peak and RMS state together with accumulated measurements.
     leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;maxSamplePeakDb=-120;leftRms=0;rightRms=0;
     aiVocalRmsStats={min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
+    aiVocalCalibration={active:false,start:0,values:[],noiseFloorDb:null,thresholdDb:null,lowActive:false,lowDuration:0,lowSegments:0,lastTime:0};
+    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=true;
+    setAiVocalCalibrationStatus('VOZ: CALIBRACIÓN DE FONDO PENDIENTE');
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
     integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
