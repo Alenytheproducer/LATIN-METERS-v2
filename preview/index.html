@@ -1294,10 +1294,11 @@
     if(energy<1e-6)return 0;
     return clamp(cross/Math.sqrt(ll*rr),-1,1);
   }
-  function smoothCorrelation(value) {
+  function smoothCorrelation(value, returningToCenter) {
     var now=Date.now(),dt=correlationLastTime?Math.min(0.25,(now-correlationLastTime)/1000):0.05;
     correlationLastTime=now;
-    var alpha=1-Math.exp(-dt/0.6);
+    var returnTime=returningToCenter?1.6:0.6;
+    var alpha=1-Math.exp(-dt/returnTime);
     if(correlationSmooth===null||!isFinite(correlationSmooth))correlationSmooth=value;
     else correlationSmooth+=alpha*(value-correlationSmooth);
     return clamp(correlationSmooth,-1,1);
@@ -1456,6 +1457,7 @@
       var markerWidth=phaseBar.offsetWidth||6;
       var travelWidth=Math.max(0,railWidth-markerWidth);
       var phaseTravel=clamp((phaseValue+1)*0.5,0,1);
+      phaseBar.style.transition='none';
       phaseBar.style.left=(phaseTravel*travelWidth)+'px';
       phaseBar.style.transform='none';
       phaseBar.style.background=phaseColor;
@@ -1468,6 +1470,7 @@
       var miniMarkerWidth=phaseMini.offsetWidth||6;
       var miniTravelWidth=Math.max(0,miniRailWidth-miniMarkerWidth);
       var miniPhaseTravel=clamp((phaseValue+1)*0.5,0,1);
+      phaseMini.style.transition='none';
       phaseMini.style.left=(miniPhaseTravel*miniTravelWidth)+'px';
       phaseMini.style.transform='none';
       phaseMini.style.background=phaseColor;
@@ -1532,7 +1535,7 @@
     if(l.rms<1e-6)phaseTarget=0;
     else if(!stereoAvailable||!rightTime)phaseTarget=1;
     else phaseTarget=calcCorrelation(leftTime,rightTime);
-    correlation=smoothCorrelation(phaseTarget);
+    correlation=smoothCorrelation(phaseTarget,l.rms<1e-6);
     plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
     history.unshift(Math.min(1,Math.max(l.rms*2.8,l.peak*0.82)));
     if(history.length>280)history.pop();
@@ -1544,8 +1547,20 @@
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
     var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
-    if(normalPhase){normalPhase.style.left='50%';normalPhase.style.transform='translateX(-50%)';}
-    if(miniPhase){miniPhase.style.left='50%';miniPhase.style.transform='translateX(-50%)';}
+    if(normalPhase){
+      var normalRail=normalPhase.parentElement;
+      var normalTravel=Math.max(0,(normalRail?normalRail.clientWidth:0)-(normalPhase.offsetWidth||6));
+      normalPhase.style.transform='none';
+      normalPhase.style.transition='left 1.6s ease-out';
+      normalPhase.style.left=(normalTravel*0.5)+'px';
+    }
+    if(miniPhase){
+      var miniRail=miniPhase.parentElement;
+      var miniTravel=Math.max(0,(miniRail?miniRail.clientWidth:0)-(miniPhase.offsetWidth||6));
+      miniPhase.style.transform='none';
+      miniPhase.style.transition='left 1.6s ease-out';
+      miniPhase.style.left=(miniTravel*0.5)+'px';
+    }
   }
   function stopMic() {
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
