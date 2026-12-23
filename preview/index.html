@@ -1565,7 +1565,7 @@
                   if(Math.abs(peakDenominator)>1e-9){
                     var peakOffset=clamp(0.5*(prevVal-nextVal)/peakDenominator,-0.5,0.5);
                     var interpolatedPeak=binVal-0.25*(prevVal-nextVal)*peakOffset;
-                    if(isFinite(interpolatedPeak))peakEstimate=Math.max(binVal,interpolatedPeak);
+                    if(isFinite(interpolatedPeak))peakEstimate=Math.min(binVal+1.1,Math.max(binVal,interpolatedPeak));
                   }
                 }
               }
