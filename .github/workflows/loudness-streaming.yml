@@ -7,6 +7,7 @@ on:
       - 'preview/index.html'
       - 'tests/loudness-streaming.mjs'
       - 'tests/loudness-kweighting.mjs'
+      - 'tests/loudness-histograms.mjs'
       - '.github/workflows/loudness-streaming.yml'
   workflow_dispatch:
 
@@ -28,3 +29,5 @@ jobs:
         run: node tests/loudness-streaming.mjs
       - name: Run multi-rate K-weighting regression tests
         run: node tests/loudness-kweighting.mjs
+      - name: Run LOUDNESS and LRA histogram accuracy tests
+        run: node tests/loudness-histograms.mjs
