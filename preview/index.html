@@ -1265,11 +1265,16 @@
     return y;
   }
   function makeKFilters() {
+    // Exact ITU-R BS.1770-5 K-weighting coefficients at 48 kHz.
+    // Stage 1: pre-filter high-frequency shelf; Stage 2: RLB high-pass.
+    function stage(b0,b1,b2,a1,a2) {
+      return {b0:b0,b1:b1,b2:b2,a1:a1,a2:a2,x1:0,x2:0,y1:0,y2:0};
+    }
     return {
-      lHp:makeBiquad('highpass',38.135,0.5003,0),
-      lShelf:makeBiquad('highshelf',1681.974,0.707175,3.99984),
-      rHp:makeBiquad('highpass',38.135,0.5003,0),
-      rShelf:makeBiquad('highshelf',1681.974,0.707175,3.99984)
+      lShelf:stage(1.53512485958697,-2.69169618940638,1.19839281085285,-1.69065929318241,0.73248077421585),
+      lHp:stage(1.0,-2.0,1.0,-1.99004745483398,0.99007225036621),
+      rShelf:stage(1.53512485958697,-2.69169618940638,1.19839281085285,-1.69065929318241,0.73248077421585),
+      rHp:stage(1.0,-2.0,1.0,-1.99004745483398,0.99007225036621)
     };
   }
   function kWeightedEnergy(data, hp, shelf) {
@@ -1609,10 +1614,10 @@
       var output=event.outputBuffer;
       for(var o=0;o<output.numberOfChannels;o++)output.getChannelData(o).fill(0);
       for(var i=0;i<l.length;i++) {
-        var yl=filterSample(kFilters.lShelf,filterSample(kFilters.lHp,l[i]));
+        var yl=filterSample(kFilters.lHp,filterSample(kFilters.lShelf,l[i]));
         var energy=yl*yl;
         if(r) {
-          var yr=filterSample(kFilters.rShelf,filterSample(kFilters.rHp,r[i]));
+          var yr=filterSample(kFilters.rHp,filterSample(kFilters.rShelf,r[i]));
           energy+=yr*yr;
         }
         if(energyCount===blockSamples)energySum-=energyRing[energyWrite];
