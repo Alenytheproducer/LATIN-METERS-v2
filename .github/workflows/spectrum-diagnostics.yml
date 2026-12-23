@@ -1,0 +1,31 @@
+name: SPECTRUM browser diagnostics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'preview/spectrum-diagnostics.html'
+      - 'tests/spectrum-diagnostics.mjs'
+      - '.github/workflows/spectrum-diagnostics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run SPECTRUM diagnostics
+        run: node tests/spectrum-diagnostics.mjs
