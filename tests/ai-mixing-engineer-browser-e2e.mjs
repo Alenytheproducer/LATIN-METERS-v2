@@ -60,7 +60,8 @@ try{
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
   console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_BROWSER_E2E: PASS');
-  console.log('CALIBRATION:',calibration);\n  console.log('MEASURED_FLOOR_DBFS:',measuredFloor,'THRESHOLD_DBFS:',measuredThreshold);
+  console.log('CALIBRATION:',calibration);
+  console.log('MEASURED_FLOOR_DBFS:',measuredFloor,'THRESHOLD_DBFS:',measuredThreshold);
   console.log('METRICS:',metrics.split('\n').filter(x=>x.includes('VOZ · PAUSAS')||x.includes('VOZ · TIEMPO ANALIZADO')).join(' | '));
   console.log('BROWSER_ERRORS:',JSON.stringify(errors));
 }finally{
