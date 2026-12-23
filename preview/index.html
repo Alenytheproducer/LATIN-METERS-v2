@@ -1506,6 +1506,8 @@
 
         // Silueta sólida y simétrica: cada columna conserva el pico captado en el tiempo.
         var upperPts = [], lowerPts = [];
+        // El audio nace en el borde izquierdo y el cabezal avanza hacia la derecha.
+        // Al llenar el panel, el historial se desplaza suavemente para mantener el movimiento.
         for (var i = 0; i < micWaveHistory.length; i++) {
           var x = (i / 279) * gw;
           var amp = micWaveHistory[i];
