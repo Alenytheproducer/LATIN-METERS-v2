@@ -14,6 +14,7 @@ on:
       - 'tests/loudness-long-session.mjs'
       - 'tests/loudness-rms-reference.mjs'
       - 'tests/stereoscope.mjs'
+      - 'tests/stereoscope-rendering.mjs'
       - '.github/workflows/loudness-streaming.yml'
   workflow_dispatch:
 
@@ -49,3 +50,5 @@ jobs:
         run: node tests/loudness-long-session.mjs
       - name: Run STEREOSCOPE correlation regression tests
         run: node tests/stereoscope.mjs
+      - name: Run STEREOSCOPE vectorscope rendering regression tests
+        run: node tests/stereoscope-rendering.mjs
