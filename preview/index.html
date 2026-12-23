@@ -1162,7 +1162,8 @@
   var leftAnalyser = null, rightAnalyser = null, frameId = 0;
   var leftTime = null, rightTime = null, leftFreq = null, rightFreq = null;
   var stereoAvailable = false, sampleRate = 48000;
-  var history = [], spectrumPeak = null, loudnessBlocks = [];
+  var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, loudnessBlocks = [];
+  var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, plrDb = null, correlation = null, correlationSmooth = null;
   var lufsMode = "integrated";
@@ -1337,6 +1338,11 @@
     }
   }
   function meterLevel(dbValue){return clamp((dbValue+60)/60,0,1);}
+  function smoothMeterLevel(target, current, dt) {
+    var attack=0.025, release=0.48;
+    var tau=target>current?attack:release;
+    return current+(target-current)*(1-Math.exp(-dt/tau));
+  }
   function drawSpectrum() {
     if(!spectrumCtx)return;
     var ctx=spectrumCtx,w=330,h=255,padR=32,padB=18,gw=w-padR,gh=h-padB;
@@ -1346,12 +1352,16 @@
     for(var i=0;i<labels.length;i++){var y=(gh/5)*i+6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillText(labels[i],gw+5,y+3);}
     if(!leftFreq){ctx.fillStyle='#71717A';ctx.textAlign='center';ctx.fillText('ACTIVA EL MICRÓFONO',gw/2,gh/2);ctx.textAlign='left';return;}
     var bins=leftFreq.length, nyquist=sampleRate/2, pts=[], peakPts=[];
-    if(!spectrumPeak||spectrumPeak.length!==bins){spectrumPeak=new Float32Array(bins);for(var z=0;z<bins;z++)spectrumPeak[z]=-120;}
+    if(!spectrumPeak||spectrumPeak.length!==bins){spectrumPeak=new Float32Array(bins);spectrumSmooth=new Float32Array(bins);for(var z=0;z<bins;z++){spectrumPeak[z]=-120;spectrumSmooth[z]=-120;}spectrumLastTime=0;}
+    var now=Date.now(),dt=spectrumLastTime?Math.min(0.1,(now-spectrumLastTime)/1000):1/60;spectrumLastTime=now;
+    var attackAlpha=1-Math.exp(-dt/0.035),releaseAlpha=1-Math.exp(-dt/0.72);
     for(var x=0;x<=gw;x++){
       var f=20*Math.pow(1000,x/gw), idx=clamp(Math.round(f/nyquist*(bins-1)),0,bins-1);
       var val=leftFreq[idx];if(!isFinite(val))val=-120;
-      spectrumPeak[idx]=Math.max(val,spectrumPeak[idx]-0.12);
-      var y=clamp((0-val)/80,0,1)*gh;
+      var smoothVal=spectrumSmooth[idx];var alpha=val>smoothVal?attackAlpha:releaseAlpha;
+      spectrumSmooth[idx]=smoothVal+alpha*(val-smoothVal);
+      spectrumPeak[idx]=Math.max(spectrumSmooth[idx],spectrumPeak[idx]-0.18*dt*60);
+      var y=clamp((0-spectrumSmooth[idx])/80,0,1)*gh;
       var py=clamp((0-spectrumPeak[idx])/80,0,1)*gh;
       pts.push({x:x,y:y});peakPts.push({x:x,y:py});
     }
@@ -1435,10 +1445,13 @@
     var lDb=db(leftPeakDb===-120?0:Math.pow(10,leftPeakDb/20));
     var peakL=leftPeakDb,peakR=stereoAvailable?rightPeakDb:leftPeakDb;
     var peakMax=Math.max(peakL,peakR);
-    var levelL=meterLevel(peakL),levelR=meterLevel(peakR);
-    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),levelL);});
-    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),levelR);});
-    paintMiniBar(byId('miniBarL'),levelL);paintMiniBar(byId('miniBarR'),levelR);
+    var targetL=meterLevel(peakL),targetR=meterLevel(peakR);
+    var now=Date.now(),meterDt=meterLastTime?Math.min(0.1,(now-meterLastTime)/1000):1/60;meterLastTime=now;
+    meterSmoothL=smoothMeterLevel(targetL,meterSmoothL,meterDt);
+    meterSmoothR=smoothMeterLevel(targetR,meterSmoothR,meterDt);
+    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
+    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
+    paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
     updateLufsReadouts();
     setText('truePeakReadout',formatDb(truePeakDb,' dBTP'));
     setText('plrReadout',formatDb(plrDb,' dB'));
@@ -1542,7 +1555,7 @@
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters() {
-    loudnessBlocks=[];integratedLufs=null;momentaryLufs=null;shortTermLufs=null;plrDb=null;history=[];correlation=null;correlationSmooth=null;correlationLastTime=0;
+    loudnessBlocks=[];integratedLufs=null;momentaryLufs=null;shortTermLufs=null;plrDb=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
@@ -1571,7 +1584,7 @@
     loudnessProcessor=null;silentGain=null;
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;
     leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
-    window.__latinMicData=null;history=[];spectrumPeak=null;resetMeters();
+    window.__latinMicData=null;history=[];spectrumPeak=null;spectrumSmooth=null;spectrumLastTime=0;resetMeters();
     setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','MICRÓFONO APAGADO');
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
