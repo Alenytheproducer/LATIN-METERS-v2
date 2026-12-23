@@ -22,12 +22,15 @@ def get_page(url):
 
 def download_track(title, page_url, index):
     body = get_page(page_url)
-    license_ok = bool(re.search(r'Attribution 4\\.0 International License|CC BY', body, re.I))
+    license_ok = ("Attribution 4.0 International License" in body or "CC BY" in body)
     normalized = html.unescape(body).replace("\\/", "/")
-    match = re.search(r'"fileUrl"\\s*:\\s*"([^"]+)"', normalized)
-    if not match:
+    key = '"fileUrl":"'
+    position = normalized.find(key)
+    if position < 0:
         raise RuntimeError("FMA page did not expose a direct fileUrl")
-    audio_url = html.unescape(match.group(1))
+    start = position + len(key)
+    end = normalized.find('"', start)
+    audio_url = html.unescape(normalized[start:end])
     if not audio_url.startswith("https://files.freemusicarchive.org/"):
         raise RuntimeError("Unexpected audio host: " + audio_url[:100])
     audio_dir = Path("audio")
