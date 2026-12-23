@@ -1305,7 +1305,7 @@
   var energyRing = null, energyWrite = 0, energyCount = 0, energySum = 0, energySinceHop = 0, maxEnergySinceHop = 0;
   var shortEnergyRing = null, shortEnergyWrite = 0, shortEnergyCount = 0, shortEnergySum = 0;
   var blockSamples = 0, hopSamples = 0, maxHopSamples = 0, shortBlockSamples = 0;
-  var truePeakTailL = null, truePeakTailR = null;
+  var truePeakBufferL = null, truePeakBufferR = null;
 
   function byId(id) { return document.getElementById(id); }
   function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
@@ -1918,18 +1918,25 @@
     energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;maxEnergySinceHop=0;
     shortEnergyRing=new Float32Array(shortBlockSamples);
     shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
-    truePeakTailL=null;truePeakTailR=null;
+    truePeakBufferL=new Float32Array(1024+12);truePeakBufferR=stereoAvailable?new Float32Array(1024+12):null;
     loudnessProcessor=audioContext.createScriptProcessor(1024,stereoAvailable?2:1,1);
     silentGain=audioContext.createGain();silentGain.gain.value=0;
     loudnessProcessor.onaudioprocess=function(event) {
       var input=event.inputBuffer;
       var l=input.getChannelData(0);
       var r=stereoAvailable&&input.numberOfChannels>1?input.getChannelData(1):null;
-      var tpL=new Float32Array(l.length+12),tpR=r?new Float32Array(r.length+12):null;
-      if(truePeakTailL){tpL.set(truePeakTailL,0);tpL.set(l,12);}else{tpL.fill(l.length?l[0]:0,0,12);tpL.set(l,12);}
-      if(r){if(truePeakTailR){tpR.set(truePeakTailR,0);tpR.set(r,12);}else{tpR.fill(r.length?r[0]:0,0,12);tpR.set(r,12);}}
-      truePeakTailL=tpL.slice(tpL.length-12);if(r)truePeakTailR=tpR.slice(tpR.length-12);
-      var blockTp=Math.max(truePeak(tpL),r?truePeak(tpR):0);
+      // Reuse fixed-size buffers: no per-audio-block typed-array allocations.
+      // Zero pre-roll models silence before stream start and avoids a false TP edge.
+      if(!truePeakBufferL||truePeakBufferL.length!==l.length+12)truePeakBufferL=new Float32Array(l.length+12);
+      truePeakBufferL.set(l,12);
+      var blockTp=truePeak(truePeakBufferL);
+      truePeakBufferL.copyWithin(0,truePeakBufferL.length-12);
+      if(r){
+        if(!truePeakBufferR||truePeakBufferR.length!==r.length+12)truePeakBufferR=new Float32Array(r.length+12);
+        truePeakBufferR.set(r,12);
+        blockTp=Math.max(blockTp,truePeak(truePeakBufferR));
+        truePeakBufferR.copyWithin(0,truePeakBufferR.length-12);
+      }
       truePeakDb=db(blockTp);maxTruePeakDb=Math.max(maxTruePeakDb,truePeakDb);
       var output=event.outputBuffer;
       for(var o=0;o<output.numberOfChannels;o++)output.getChannelData(o).fill(0);
@@ -2008,7 +2015,7 @@
   function resetMeters(preserveSpectrum) {
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
-    integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakTailL=null;truePeakTailR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
+    integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;maxEnergySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','WAIT 60s');setText('maxMomentaryReadout','--.- LUFS');setText('maxShortTermReadout','--.- LUFS');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');setDynamicPlrColor(null);
