@@ -1156,7 +1156,7 @@
   <button id="micToggleBtn" type="button">ACTIVAR MICRÓFONO</button>
   <div class="test-controls">
     <select id="testWave" aria-label="Tipo de señal"><option value="sine">SINE</option><option value="square">SQUARE</option><option value="triangle">TRIANGLE</option><option value="sawtooth">SAW</option><option value="white">WHITE NOISE</option><option value="pink">PINK NOISE</option></select>
-    <select id="testMode" aria-label="Modo de canales"><option value="mono">MONO</option><option value="stereo">STEREO 90°</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
+    <select id="testMode" aria-label="Modo de canales"><option value="mono">MONO</option><option value="stereo">STEREO WIDE</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
     <label>Hz <input id="testFreq" type="range" min="0" max="1000" value="566"><span id="testFreqVal">1k</span></label>
     <label>dBFS <input id="testLevel" type="range" min="-60" max="6" value="-18"><span id="testLevelVal">-18</span></label>
     <span id="testClipStatus">CLIP</span>
@@ -1708,13 +1708,13 @@
         gain.gain.value=(ch===1&&mode==="invert")?-level:level;
         if(wave==="white"||wave==="pink"){
           node=audioContext.createBufferSource();node.buffer=sharedNoise||makeNoiseBuffer(audioContext,wave==="pink");node.loop=true;
-        }else{node=audioContext.createOscillator();node.type=wave;node.frequency.value=hz;}
+        }else{node=audioContext.createOscillator();node.type=wave;node.frequency.value=hz*(ch===1&&mode==="stereo"?1.01:1);}
         node.connect(gain);
-        if(ch===1&&(mode==="stereo"||mode==="phase90")){
+        if(ch===1&&mode==="phase90"){
           var delay=audioContext.createDelay(1);delay.delayTime.value=Math.min(0.95,1/(4*Math.max(20,hz)));
           gain.connect(delay);delay.connect(merger,0,ch);testDelays.push(delay);
         }else gain.connect(merger,0,ch);
-        node.start();testNodes.push(node,gain);testGains.push(gain);
+        node.start(audioContext.currentTime+0.01);testNodes.push(node,gain);testGains.push(gain);
       }
       source=merger;testActive=true;stereoAvailable=true;
       leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=8192;leftAnalyser.smoothingTimeConstant=0.15;
@@ -1732,7 +1732,7 @@
   function updateInternalTest(){
     if(!testActive||!audioContext)return;
     var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20),mode=testModeSelect.value;
-    testNodes.forEach(function(node){if(node&&node.frequency)node.frequency.setTargetAtTime(hz,audioContext.currentTime,0.01);});
+    testNodes.forEach(function(node){if(node&&node.frequency)node.frequency.setTargetAtTime(hz*(testNodes.indexOf(node)===2&&mode==="stereo"?1.01:1),audioContext.currentTime,0.01);});
     testGains.forEach(function(gain,index){gain.gain.setTargetAtTime(index===1&&mode==="invert"?-level:level,audioContext.currentTime,0.01);});
     testDelays.forEach(function(delay){delay.delayTime.setTargetAtTime(Math.min(0.95,1/(4*Math.max(20,hz))),audioContext.currentTime,0.01);});
     setText("micStatus","TEST "+byId("testWave").value.toUpperCase()+" · "+mode.toUpperCase()+" · "+formatTestFrequency(hz)+" HZ");
