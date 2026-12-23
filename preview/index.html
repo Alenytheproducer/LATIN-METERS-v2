@@ -1439,16 +1439,8 @@
 
         wCtx.clearRect(0, 0, ww, wh);
 
-        // Línea central tenue (0 silencio)
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-        wCtx.lineWidth = 1;
-        wCtx.beginPath();
-        wCtx.moveTo(0, mid);
-        wCtx.lineTo(gw, mid);
-        wCtx.stroke();
-
         // Dos líneas de umbral 0 dB en verde neón sutil (arriba y abajo)
-        wCtx.strokeStyle = 'rgba(46, 230, 107, 0.32)';
+        wCtx.strokeStyle = 'rgba(46, 230, 107, 0.30)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
         wCtx.moveTo(0, limitTop);
@@ -1457,61 +1449,56 @@
         wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Agujas finas estilo Playlist de FL Studio (púrpura/lavanda + picos rojos sobre 0 dB)
-        var step = Math.max(1.8, 1.8 * sc);
-        for (var x = 1; x < gw; x += step) {
-          var pos = x / sc + mt * 32;
+        // Generar los dos contornos continuos (Superior e Inferior) idénticos a la foto de referencia
+        var topPts = new Array();
+        var botPts = new Array();
+        var step = Math.max(1.5, 1.5 * sc);
 
-          // Patrón de dembow / reggaetón (kicks marcados, snares agudos y espacio entre golpes)
-          var kick = Math.pow(Math.max(0, Math.sin(pos * 0.24)), 6) * 0.85;
-          var snare = Math.pow(Math.max(0, Math.sin(pos * 0.24 + 1.57)), 10) * 0.95;
-          var hat = Math.abs(Math.sin(pos * 1.15) * Math.cos(pos * 2.37)) * 0.34;
-          var section = 0.55 + 0.45 * Math.sin(pos * 0.015);
+        for (var x = 0; x <= gw; x += step) {
+          var pos = x / sc + mt * 34;
 
-          // Picos transientes que superan 0 dB (> 1.0)
-          var clipBurst = Math.pow(Math.max(0, Math.sin(pos * 0.065 + 0.4) * Math.sin(pos * 0.24 + 1.57)), 12) * 0.36;
+          // Transientes agudos aislados (kicks/snares) + vibración fina de onda continua
+          var hit1 = Math.pow(Math.max(0, Math.sin(pos * 0.042)), 7) * 0.95;
+          var hit2 = Math.pow(Math.max(0, Math.sin(pos * 0.042 + 2.1)), 9) * 0.72;
+          var micro = Math.sin(pos * 0.48) * 0.14 + Math.cos(pos * 1.12) * 0.09 + Math.sin(pos * 2.05) * 0.05;
 
-          var ampTop = Math.min(1.24, (0.04 + (kick + snare + hat) * section) + clipBurst);
-          var ampBot = Math.min(1.24, (0.04 + (kick * 0.95 + snare * 0.92 + Math.abs(Math.cos(pos * 1.21)) * 0.32) * section) + clipBurst * 0.9);
+          var ampTop = Math.max(0.03, (0.14 + hit1 + hit2 * 0.7) * (0.65 + Math.abs(micro) * 1.8) + micro * 0.45);
+          var ampBot = Math.max(0.03, (0.14 + hit1 * 0.92 + hit2 * 0.85) * (0.65 + Math.abs(Math.cos(pos * 0.52)) * 0.9) - micro * 0.42);
 
-          var yTop = mid - ampTop * maxRange;
-          var yBot = mid + ampBot * maxRange;
-          var safeTop = Math.max(limitTop, yTop);
-          var safeBot = Math.min(limitBot, yBot);
-
-          // Aguja principal en púrpura/lavanda neón
-          wCtx.strokeStyle = 'rgba(192, 97, 255, 0.85)';
-          wCtx.lineWidth = 1 * sc;
-          wCtx.beginPath();
-          wCtx.moveTo(x, safeTop);
-          wCtx.lineTo(x, safeBot);
-          wCtx.stroke();
-
-          // Brillo interior claro en el centro de cada aguja (efecto FL Studio)
-          wCtx.strokeStyle = 'rgba(233, 213, 255, 0.55)';
-          wCtx.beginPath();
-          wCtx.moveTo(x, mid - (mid - safeTop) * 0.45);
-          wCtx.lineTo(x, mid + (safeBot - mid) * 0.45);
-          wCtx.stroke();
-
-          // Punta roja alerta cuando rebasa la línea verde de 0 dB
-          if (yTop < limitTop) {
-            wCtx.strokeStyle = '#FF3B30';
-            wCtx.lineWidth = 1.2 * sc;
-            wCtx.beginPath();
-            wCtx.moveTo(x, Math.max(2 * sc, yTop));
-            wCtx.lineTo(x, limitTop);
-            wCtx.stroke();
-          }
-          if (yBot > limitBot) {
-            wCtx.strokeStyle = '#FF3B30';
-            wCtx.lineWidth = 1.2 * sc;
-            wCtx.beginPath();
-            wCtx.moveTo(x, limitBot);
-            wCtx.lineTo(x, Math.min(wh - 2 * sc, yBot));
-            wCtx.stroke();
-          }
+          topPts.push({ x: x, y: mid - ampTop * maxRange });
+          botPts.push({ x: x, y: mid + ampBot * maxRange });
         }
+
+        // Función para trazar contorno continuo coloreado por nivel (Violeta -> Verde -> Rojo al pasar 0 dB)
+        function drawContour(pts, isUpper) {
+          for (var i = 1; i < pts.length; i++) {
+            var p1 = pts[i - 1];
+            var p2 = pts[i];
+            var y1 = Math.max(3 * sc, Math.min(wh - 3 * sc, p1.y));
+            var y2 = Math.max(3 * sc, Math.min(wh - 3 * sc, p2.y));
+
+            var distFromMid = Math.abs(((y1 + y2) * 0.5) - mid) / maxRange;
+            var col = '#A78BFA'; // Violeta / lavanda base
+            if (distFromMid > 0.98) {
+              col = '#FF3B30'; // Rojo neón al cruzar 0 dB
+            } else if (distFromMid > 0.74) {
+              col = '#34EE77'; // Verde neón en transición de pico
+            }
+
+            wCtx.beginPath();
+            wCtx.moveTo(p1.x, y1);
+            wCtx.lineTo(p2.x, y2);
+            wCtx.strokeStyle = col;
+            wCtx.lineWidth = (distFromMid > 0.98 ? 1.65 : 1.35) * sc;
+            wCtx.shadowColor = col;
+            wCtx.shadowBlur = distFromMid > 0.74 ? 6 : 3;
+            wCtx.stroke();
+          }
+          wCtx.shadowBlur = 0;
+        }
+
+        drawContour(topPts, true);
+        drawContour(botPts, false);
 
         // Etiquetas 0 dB en verde neón sutil
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
