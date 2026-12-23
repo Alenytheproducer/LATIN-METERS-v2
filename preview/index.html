@@ -1309,16 +1309,32 @@
     setText("lufsReadout", value);
     setText("miniLufsVal", value);
   }
+  // ITU-R BS.1770-5 Annex 2: 48-tap, 4-phase FIR true-peak interpolation.
+  // Coefficients are arranged as 12 taps for each oversampling phase.
+  var truePeakFir = [
+    [0.0017089843750,-0.0291748046875,-0.0189208984375,-0.0083007812500],
+    [0.0109863281250,0.0292968750000,0.0330810546875,0.0148925781250],
+    [-0.0196533203125,-0.0517578125000,-0.0582275390625,-0.0266113281250],
+    [0.0332031250000,0.0891113281250,0.1015625000000,0.0476074218750],
+    [-0.0594482421875,-0.1665039062500,-0.2003173828125,-0.1022949218750],
+    [0.1373291015625,0.4650878906250,0.7797851562500,0.9721679687500],
+    [0.9721679687500,0.7797851562500,0.4650878906250,0.1373291015625],
+    [-0.1022949218750,-0.2003173828125,-0.1665039062500,-0.0594482421875],
+    [0.0476074218750,0.1015625000000,0.0891113281250,0.0332031250000],
+    [-0.0266113281250,-0.0582275390625,-0.0517578125,-0.0196533203125],
+    [0.0148925781250,0.0330810546875,0.0292968750,0.0109863281250],
+    [-0.0083007812500,-0.0189208984375,-0.0291748046875,0.0017089843750]
+  ];
   function truePeak(samples) {
-    var peak = 0;
-    for (var i=0;i<samples.length;i++) {
-      peak = Math.max(peak,Math.abs(samples[i]));
-      if (i < 1 || i > samples.length-3) continue;
-      var p0=samples[i-1],p1=samples[i],p2=samples[i+1],p3=samples[i+2];
-      for (var q=1;q<4;q++) {
-        var t=q/4, t2=t*t, t3=t2*t;
-        var y=0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);
-        peak=Math.max(peak,Math.abs(y));
+    var peak=0;
+    for(var i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));
+    // The FIR needs six samples on either side; buffer edges are covered by
+    // subsequent overlapping analyser frames, while sample peaks remain exact.
+    for(var n=6;n<samples.length-6;n++) {
+      for(var phase=0;phase<4;phase++) {
+        var value=0;
+        for(var tap=0;tap<12;tap++)value+=samples[n-6+tap]*truePeakFir[tap][phase];
+        if(Math.abs(value)>peak)peak=Math.abs(value);
       }
     }
     return peak;
