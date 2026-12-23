@@ -25,7 +25,7 @@ function setDynamicPlrColor(){}
 const ctx=vm.createContext({});
 vm.runInContext(harness+match[0],ctx);
 vm.runInContext('resetMeters(true)',ctx);
-for(const key of ['leftPeakDb','rightPeakDb','truePeakDb','leftRms','rightRms','loudnessElapsedSamples','integratedHistTotal','integratedHistPowerTotal','integratedHistMaxIndex','lraHistTotal','lraHistPowerTotal','lraHistMaxIndex','energyCount','shortEnergyCount','energySum','shortEnergySum','maxTruePeakDb']) assert.equal(ctx[key],key==='leftPeakDb'||key==='rightPeakDb'||key==='truePeakDb'||key==='maxTruePeakDb'?-120:0,key+' reset');
+for(const key of ['leftPeakDb','rightPeakDb','truePeakDb','leftRms','rightRms','loudnessElapsedSamples','integratedHistTotal','integratedHistPowerTotal','integratedHistMaxIndex','lraHistTotal','lraHistPowerTotal','lraHistMaxIndex','energyCount','shortEnergyCount','energySum','shortEnergySum','maxTruePeakDb']) assert.equal(ctx[key],key==='leftPeakDb'||key==='rightPeakDb'||key==='truePeakDb'||key==='maxTruePeakDb'?-120:key==='integratedHistMaxIndex'||key==='lraHistMaxIndex'?-1:0,key+' reset');
 assert.equal(ctx.integratedLufs,null);
 assert.equal(ctx.momentaryLufs,null);
 assert.equal(ctx.shortTermLufs,null);
