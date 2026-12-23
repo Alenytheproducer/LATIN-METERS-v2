@@ -476,6 +476,16 @@
 
 
   /* AI MIXING ENGINEER: ocupa el espacio del antiguo panel TONAL BALANCE */
+
+  .ai-audio-input { display:flex; flex-direction:column; gap:5px; padding:7px; border:1px solid rgba(184,77,255,.28); border-radius:4px; background:rgba(0,0,0,.22); }
+  .ai-file-label { display:block; padding:7px 5px; border:1px dashed rgba(199,139,255,.55); border-radius:3px; color:#D8B5FF; text-align:center; font-size:8px; font-weight:800; letter-spacing:.65px; cursor:pointer; }
+  #aiAudioFile { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  .ai-file-name { overflow:hidden; color:#96909F; text-align:center; text-overflow:ellipsis; white-space:nowrap; font-size:7px; }
+  .ai-audio-actions { display:flex; gap:5px; }
+  .ai-audio-actions button { flex:1; min-width:0; padding:7px 4px; border:1px solid rgba(52,238,119,.45); border-radius:3px; background:rgba(52,238,119,.08); color:#65F39A; font:800 7px sans-serif; letter-spacing:.5px; cursor:pointer; }
+  .ai-audio-actions button:disabled { opacity:.35; cursor:not-allowed; }
+  .ai-audio-actions #aiAudioStop { border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.04); color:#B8B3C0; }
+
   .ai-engineer-panel {
     min-width: 0;
     background: radial-gradient(circle at 50% 0%, #15101D 0%, #09090C 76%);
@@ -1158,8 +1168,17 @@
                 <div class="spec-title" id="aiEngineerTitle">AI MIXING ENGINEER</div>
                 <span class="ai-engineer-version">AI COACH</span>
               </div>
-              <div class="ai-engineer-status"><span class="ai-status-dot"></span>MOTOR EN PREPARACIÓN</div>
-              <div class="ai-engineer-intro">TU INGENIERO DE MEZCLA, PASO A PASO</div>
+              <div class="ai-engineer-status" id="aiAudioStatus"><span class="ai-status-dot"></span>ESPERANDO AUDIO</div>
+              <div class="ai-engineer-intro">CARGA UNA MEZCLA PARA INICIAR EL ANÁLISIS</div>
+              <div class="ai-audio-input">
+                <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
+                <input id="aiAudioFile" type="file" accept="audio/*">
+                <div class="ai-file-name" id="aiAudioFileName">NINGÚN ARCHIVO CARGADO</div>
+                <div class="ai-audio-actions">
+                  <button id="aiAudioPlay" type="button" disabled>ANALIZAR AUDIO</button>
+                  <button id="aiAudioStop" type="button" disabled>DETENER</button>
+                </div>
+              </div>
               <div class="ai-engineer-workflow">
                 <div class="ai-workflow-step ai-step-current">
                   <span class="ai-step-number">01</span>
@@ -1274,6 +1293,28 @@
 (function() {
   'use strict';
 
+  var aiAudioFile = byId('aiAudioFile');
+  var aiAudioPlay = byId('aiAudioPlay');
+  var aiAudioStop = byId('aiAudioStop');
+  var aiAudioBuffer = null, aiAudioSource = null, aiAudioFileLabel = '';
+  var aiAudioFileName = byId('aiAudioFileName'), aiAudioStatus = byId('aiAudioStatus');
+  function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
+  if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
+    var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
+    if(!/^audio\//i.test(file.type)&&! /\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){setAiAudioStatus('FORMATO NO RECONOCIDO');return;}
+    aiAudioBuffer=null;aiAudioFileLabel=file.name; if(aiAudioFileName)aiAudioFileName.textContent=file.name;
+    if(aiAudioPlay)aiAudioPlay.disabled=true; if(aiAudioStop)aiAudioStop.disabled=true;
+    setAiAudioStatus('LEYENDO ARCHIVO…');
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;var decoder=new AC();
+      var decoded=await decoder.decodeAudioData(await file.arrayBuffer());
+      aiAudioBuffer=decoded;await decoder.close();
+      if(aiAudioPlay)aiAudioPlay.disabled=false;
+      setAiAudioStatus('AUDIO LISTO · '+decoded.numberOfChannels+' CANAL(ES)');
+    }catch(err){aiAudioBuffer=null;setAiAudioStatus('NO SE PUDO DECODIFICAR');if(aiAudioFileName)aiAudioFileName.textContent='FORMATO O ARCHIVO NO VÁLIDO';}
+  });
+  if(aiAudioPlay)aiAudioPlay.addEventListener('click',startAiFileAnalysis);
+  if(aiAudioStop)aiAudioStop.addEventListener('click',function(){stopMic();setAiAudioStatus('ANÁLISIS DETENIDO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;});
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
   var testButton = document.getElementById('testSignalBtn');
@@ -2067,6 +2108,8 @@
     }
   }
   function stopMic() {
+    if(aiAudioSource){try{aiAudioSource.onended=null;aiAudioSource.stop();}catch(e){}aiAudioSource=null;}
+
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
     tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=1.5;tonalReleaseElapsed=0;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
@@ -2159,6 +2202,34 @@
       stopMic();
       setText('micStatus',err&&err.name==='NotAllowedError'?'PERMISO DENEGADO':'MICRÓFONO NO DISPONIBLE');
     }finally{if(micButton)micButton.disabled=false;}
+  }
+
+  async function startAiFileAnalysis(){
+    if(!aiAudioBuffer)return;
+    stopMic();
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      audioContext=new AC({sampleRate:aiAudioBuffer.sampleRate});await audioContext.resume();sampleRate=audioContext.sampleRate;
+      source=audioContext.createBufferSource();source.buffer=aiAudioBuffer;aiAudioSource=source;
+      stereoAvailable=aiAudioBuffer.numberOfChannels>1;
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
+      leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
+      tonalLeftAnalyser=audioContext.createAnalyser();tonalLeftAnalyser.fftSize=32768;tonalLeftAnalyser.smoothingTimeConstant=0.15;tonalLeftFreq=new Float32Array(tonalLeftAnalyser.frequencyBinCount);
+      if(stereoAvailable){
+        splitter=audioContext.createChannelSplitter(2);source.connect(splitter);
+        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
+        rightTime=new Float32Array(rightAnalyser.fftSize);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
+        tonalRightAnalyser=audioContext.createAnalyser();tonalRightAnalyser.fftSize=32768;tonalRightAnalyser.smoothingTimeConstant=0.15;tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
+        splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
+      }else{source.connect(leftAnalyser);source.connect(tonalLeftAnalyser);}
+      kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();source.connect(audioContext.destination);
+      setText('micStatus','ARCHIVO · '+(stereoAvailable?'ESTÉREO':'MONO'));
+      setAiAudioStatus('ANALIZANDO · '+aiAudioFileLabel.toUpperCase());
+      if(aiAudioPlay)aiAudioPlay.disabled=true;if(aiAudioStop)aiAudioStop.disabled=false;
+      source.onended=function(){if(audioContext&&audioContext.state!=='closed'){stopMic();setAiAudioStatus('ANÁLISIS FINALIZADO');if(aiAudioPlay)aiAudioPlay.disabled=false;if(aiAudioStop)aiAudioStop.disabled=true;}};
+      source.start();loop();
+    }catch(err){stopMic();setAiAudioStatus('ERROR AL INICIAR AUDIO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;}
   }
   function testFrequencyFromSlider(value){return 20*Math.pow(1000,Number(value)/1000);}
   function formatTestFrequency(value){return value>=1000?(value/1000).toFixed(value>=10000?0:1)+'k':Math.round(value)+'';}
