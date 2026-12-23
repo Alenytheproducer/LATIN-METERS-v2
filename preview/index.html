@@ -524,46 +524,72 @@
 
   .tonal-rail {
     flex: 1;
-    width: 11px;
-    background: #060608;
+    width: 18px;
+    min-height: 150px;
+    background: linear-gradient(180deg, rgba(255,59,48,0.07) 0%, #060608 35%, #060608 65%, rgba(255,59,48,0.07) 100%);
     border: 1px solid #282A36;
     border-radius: 4px;
     position: relative;
-    display: flex;
-    justify-content: center;
+    display: block;
+    overflow: visible;
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  .tonal-rail::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: 50%;
+    height: 1px;
+    background: rgba(255,255,255,0.55);
+    box-shadow: 0 0 5px rgba(255,255,255,0.25);
   }
 
   .tonal-purp-stem {
     position: absolute;
-    bottom: 1px;
-    width: 4px;
-    background: linear-gradient(180deg, #D896FF 0%, #8B2FC9 100%);
-    box-shadow: 0 0 8px #B84DFF;
-    border-radius: 2px;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 0;
+    background: #34EE77;
+    box-shadow: 0 0 8px currentColor;
+    border-radius: 3px;
+    transform: translateX(-50%);
+    z-index: 1;
   }
 
   .tonal-cap {
     position: absolute;
-    width: 22px;
-    height: 22px;
+    left: 50%;
+    top: 50%;
+    width: 15px;
+    height: 15px;
     background: linear-gradient(180deg, #23242E 0%, #13141A 100%);
-    border: 1.8px solid #2EE66B;
-    border-radius: 4px;
+    border: 2px solid #34EE77;
+    border-radius: 3px;
     box-shadow: 0 0 10px rgba(46, 230, 107, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
-    transform: translateY(50%);
+    transform: translate(-50%, -50%);
     z-index: 3;
   }
 
   .tonal-cap::after {
     content: '';
-    width: 12px;
+    width: 7px;
     height: 2px;
-    background: #34EE77;
-    box-shadow: 0 0 5px #2EE66B;
+    background: currentColor;
+    box-shadow: 0 0 5px currentColor;
+  }
+
+  .tonal-reference-note {
+    text-align: center;
+    color: #9CA3AF;
+    font-size: 7px;
+    letter-spacing: 0.6px;
+    margin: -7px 0 9px;
   }
 
   /* SELECTOR CENTRAL SUPERIOR (MINI | NORMAL) */
@@ -1087,6 +1113,7 @@
                         <div class="tonal-panel">
               <div class="spec-title">TONAL BALANCE</div>
               <div class="tonal-status-box" id="tonalStatus">SIN SEÑAL</div>
+              <div class="tonal-reference-note" id="tonalReferenceNote">REFERENCIA NEUTRA · PERFIL DE GÉNERO PENDIENTE</div>
               <div class="tonal-grid">
                 <div class="tonal-ch">
                   <div class="tonal-ch-lbl">SUB</div>
@@ -1556,41 +1583,23 @@
   }
   function drawTonal() {
     if(!leftFreq||!leftAnalyser)return;
-    var bands=[[20,60],[60,250],[250,4000],[4000,20000]];
     var now=performance.now(),dt=tonalLastTime?Math.min(0.1,Math.max(0,(now-tonalLastTime)/1000)):1/60;
     tonalLastTime=now;
     if(dt>0){
       if(tonalLeftAnalyser&&tonalLeftFreq)tonalLeftAnalyser.getFloatFrequencyData(tonalLeftFreq);
       if(tonalRightAnalyser&&tonalRightFreq)tonalRightAnalyser.getFloatFrequencyData(tonalRightFreq);
-      // Todas las mediciones de Tonal Balance usan su FFT dedicada de 32768 puntos.
       var tonalChannels=[tonalLeftFreq,tonalRightFreq].filter(function(data){return !!data;});
       var tonalFftSize=tonalLeftAnalyser?tonalLeftAnalyser.fftSize:leftAnalyser.fftSize;
       if(!tonalChannels.length)tonalChannels=[leftFreq,rightFreq].filter(function(data){return !!data;});
-      for(var b=0;b<bands.length;b++){
-        var lo=Math.max(1,Math.floor(bands[b][0]/sampleRate*tonalFftSize));
-        var hi=Math.min(tonalChannels[0].length-1,Math.ceil(bands[b][1]/sampleRate*tonalFftSize));
-        var power=0;
-        for(var tc=0;tc<tonalChannels.length;tc++){
-          for(var i=lo;i<=hi;i++){
-            var amp=Math.pow(10,tonalChannels[tc][i]/20);
-            power+=amp*amp;
-          }
-        }
-        tonalPowerAccum[b]+=power*dt;
-      }
-      // Conserva una curva espectral fina de 1/3 de octava para futuros perfiles.
-      // Se acumula potencia media por banda (densidad), no suma bruta dependiente del ancho.
-      var detailedChannels=tonalChannels;
-      var detailedFftSize=tonalFftSize;
       var thirdOctFactor=Math.pow(2,1/6);
       for(var sb=0;sb<tonalSpectrumCenters.length;sb++){
         var center=tonalSpectrumCenters[sb];
-        var slo=Math.max(1,Math.ceil((center/thirdOctFactor)/sampleRate*detailedFftSize));
-        var shi=Math.min(detailedChannels[0].length-1,Math.floor((center*thirdOctFactor)/sampleRate*detailedFftSize));
+        var slo=Math.max(1,Math.ceil((center/thirdOctFactor)/sampleRate*tonalFftSize));
+        var shi=Math.min(tonalChannels[0].length-1,Math.floor((center*thirdOctFactor)/sampleRate*tonalFftSize));
         var spectrumPower=0,spectrumBins=0;
-        for(var sc=0;sc<detailedChannels.length;sc++){
+        for(var sc=0;sc<tonalChannels.length;sc++){
           for(var si=slo;si<=shi;si++){
-            var spectrumAmp=Math.pow(10,detailedChannels[sc][si]/20);
+            var spectrumAmp=Math.pow(10,tonalChannels[sc][si]/20);
             spectrumPower+=spectrumAmp*spectrumAmp;
             spectrumBins++;
           }
@@ -1599,19 +1608,60 @@
       }
       tonalAccumSeconds+=dt;
     }
-    var total=tonalPowerAccum[0]+tonalPowerAccum[1]+tonalPowerAccum[2]+tonalPowerAccum[3];
-    var maxShare=0,shares=[];
-    for(var j=0;j<4;j++){var share=total>0?tonalPowerAccum[j]/total:0;shares.push(share);maxShare=Math.max(maxShare,share);}
-    for(var k=0;k<4;k++){
-      var pct=maxShare>0?Math.sqrt(shares[k]/maxShare)*100:0;
-      var stem=byId('tStem'+k),cap=byId('tCap'+k);
-      if(stem)stem.style.height=pct+'%';
-      if(cap)cap.style.bottom=pct+'%';
+
+    // Baseline técnico temporal: promedio de las 31 bandas de 1/3 de octava.
+    // No representa todavía una curva comercial ni un objetivo certificado por género.
+    var bandDb=[],validDb=[];
+    for(var bi=0;bi<tonalSpectrumCenters.length;bi++){
+      var meanPower=tonalAccumSeconds>0?tonalSpectrumAccum[bi]/tonalAccumSeconds:0;
+      var value=meanPower>1e-20?10*Math.log10(meanPower):null;
+      bandDb.push(value);
+      if(value!==null&&isFinite(value))validDb.push(value);
+    }
+    var baselineDb=validDb.length?validDb.reduce(function(a,b){return a+b;},0)/validDb.length:null;
+    var groups=[[20,60],[60,250],[250,4000],[4000,20000]];
+    var labels=['SUB','LOW-MID','HIGH-MID','AIR'];
+    var deviations=[];
+    for(var g=0;g<groups.length;g++){
+      var groupValues=[];
+      for(var gi=0;gi<tonalSpectrumCenters.length;gi++){
+        var freq=tonalSpectrumCenters[gi];
+        if(freq>=groups[g][0]&&freq<groups[g][1]&&bandDb[gi]!==null)groupValues.push(bandDb[gi]);
+      }
+      var groupDb=groupValues.length?groupValues.reduce(function(a,b){return a+b;},0)/groupValues.length:null;
+      var deviation=groupDb!==null&&baselineDb!==null?groupDb-baselineDb:0;
+      deviations.push(deviation);
+      var stem=byId('tStem'+g),cap=byId('tCap'+g);
+      var magnitude=clamp(Math.abs(deviation)/12,0,1)*46;
+      var color=Math.abs(deviation)>=6?'#FF3B30':(Math.abs(deviation)>=3?'#F59E0B':'#34EE77');
+      if(stem){
+        stem.style.height=magnitude+'%';
+        stem.style.top=deviation>=0?(50-magnitude)+'%':'50%';
+        stem.style.bottom='auto';
+        stem.style.background=color;
+        stem.style.color=color;
+        stem.style.boxShadow='0 0 8px '+color;
+      }
+      if(cap){
+        cap.style.borderColor=color;
+        cap.style.color=color;
+        cap.style.boxShadow='0 0 10px '+color+', inset 0 1px 0 rgba(255,255,255,0.15)';
+      }
     }
     var status=byId('tonalStatus');
     if(status){
-      status.textContent=total<1e-12?'SIN SEÑAL':(tonalAccumSeconds<3?'ACUMULANDO LTAS':'LTAS · '+Math.floor(tonalAccumSeconds)+'s');
+      var maxDeviation=deviations.reduce(function(m,v){return Math.max(m,Math.abs(v));},0);
+      if(!validDb.length)status.textContent='SIN SEÑAL';
+      else if(tonalAccumSeconds<3)status.textContent='ANALIZANDO…';
+      else status.textContent=maxDeviation>=6?'DESVÍO ALTO':(maxDeviation>=3?'REVISAR BALANCE':'BASE NEUTRA');
+      var statusColor=!validDb.length?'#9CA3AF':(maxDeviation>=6?'#FF3B30':(maxDeviation>=3?'#F59E0B':'#34EE77'));
+      status.style.color=statusColor;
+      status.style.borderColor=statusColor;
+      status.style.background=statusColor+'14';
+      status.style.boxShadow='0 0 8px '+statusColor+'30';
     }
+    var note=byId('tonalReferenceNote');
+    if(note)note.textContent='BASE NEUTRA · ±3 dB AVISO · ±6 dB DESVÍO · NO ES PERFIL DE GÉNERO';
   }
   function updateDisplays() {
     var lDb=db(leftPeakDb===-120?0:Math.pow(10,leftPeakDb/20));
