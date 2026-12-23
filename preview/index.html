@@ -2211,6 +2211,10 @@
       'CORRELACIÓN '+(snapshot.correlation===null?'NO DISPONIBLE':snapshot.correlation.toFixed(2)),
       'BANDAS ESPECTRALES · NIVEL MEDIO POR BIN (dB):'
     ];
+    if(snapshot.context==='vocal'&&snapshot.vocalCalibration){
+      rows.push('VOZ · PAUSAS ≥150 ms '+snapshot.vocalCalibration.lowSegments+' · DURACIÓN '+fmt(snapshot.vocalCalibration.lowDuration,' s'));
+      rows.push('VOZ · TIEMPO ANALIZADO '+fmt(snapshot.vocalCalibration.analyzedDuration,' s')+' · BAJO UMBRAL '+fmt(snapshot.vocalCalibration.lowPercent,'%'));
+    }
     if(snapshot.context==='vocal'&&snapshot.vocalRmsStats){
       rows.push('VOZ · RMS MIN / PROM / MAX '+fmt(snapshot.vocalRmsStats.minDbfs,' / ') +fmt(snapshot.vocalRmsStats.averageDbfs,' / ') +fmt(snapshot.vocalRmsStats.maxDbfs,' dBFS'));
       rows.push('VOZ · FACTOR DE CRESTA MÁX. '+fmt(snapshot.vocalRmsStats.maxCrestDb,' dB')+' · '+snapshot.vocalRmsStats.windows+' ventanas solapadas');
