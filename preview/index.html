@@ -2249,9 +2249,13 @@
           aiVocalCalibration.active=false;
           var sortedFloor=aiVocalCalibration.values.slice().sort(function(a,b){return a-b;});
           var mid=Math.floor(sortedFloor.length/2);
-          aiVocalCalibration.noiseFloorDb=sortedFloor.length?(sortedFloor.length%2?sortedFloor[mid]:(sortedFloor[mid-1]+sortedFloor[mid])/2):null;
-          if(aiVocalCalibration.noiseFloorDb!==null){aiVocalCalibration.thresholdDb=Math.min(-20,aiVocalCalibration.noiseFloorDb+10);setAiVocalCalibrationStatus('FONDO CALIBRADO · '+aiVocalCalibration.noiseFloorDb.toFixed(1)+' dBFS · UMBRAL '+aiVocalCalibration.thresholdDb.toFixed(1)+' dBFS');}
-          else setAiVocalCalibrationStatus('CALIBRACIÓN SIN MUESTRAS VÁLIDAS.');
+          var floorMedian=sortedFloor.length?(sortedFloor.length%2?sortedFloor[mid]:(sortedFloor[mid-1]+sortedFloor[mid])/2):null;
+          var floorP10=sortedFloor.length?sortedFloor[Math.floor((sortedFloor.length-1)*0.10)]:null;
+          var floorP90=sortedFloor.length?sortedFloor[Math.ceil((sortedFloor.length-1)*0.90)]:null;
+          var floorStable=sortedFloor.length>=10&&floorP10!==null&&floorP90-floorP10<=8&&floorMedian!==null&&floorMedian< -30;
+          aiVocalCalibration.noiseFloorDb=floorStable?floorMedian:null;
+          if(floorStable){aiVocalCalibration.thresholdDb=floorMedian+10;aiVocalCalibration.lastTime=vocalNow;setAiVocalCalibrationStatus('FONDO CALIBRADO · '+floorMedian.toFixed(1)+' dBFS · UMBRAL '+aiVocalCalibration.thresholdDb.toFixed(1)+' dBFS');}
+          else{aiVocalCalibration.thresholdDb=null;setAiVocalCalibrationStatus('PAUSA NO ESTABLE O DEMASIADO ALTA. REPITE EN UNA PAUSA REAL.');}
           if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=false;
         }
       }else if(aiVocalCalibration.thresholdDb!==null){
