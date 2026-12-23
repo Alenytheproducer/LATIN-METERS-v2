@@ -27,6 +27,32 @@ try{
   await page.locator('#testSignalBtn').click();
   await page.waitForFunction(()=>document.querySelector('#micStatus')?.textContent.includes('TEST'),null,{timeout:10000});
   await page.waitForTimeout(2000);
+  // Validate the real NORMAL/MINI controls and internal stereo test signals.
+  const rack=page.locator('.rack-unit');
+  await page.locator('#btnModeMini').click();
+  assert.ok(await rack.evaluate(el=>el.classList.contains('is-mini')),'MINI debe activar la vista compacta.');
+  await page.locator('#miniToNormBtn').click();
+  assert.ok(!(await rack.evaluate(el=>el.classList.contains('is-mini'))),'El retorno desde MINI debe restaurar NORMAL.');
+  await page.locator('#btnModeMini').click();
+  await page.locator('#btnModeNorm').click();
+  assert.ok(!(await rack.evaluate(el=>el.classList.contains('is-mini'))),'NORMAL debe quedar activo tras el cambio.');
+  const phaseBar=page.locator('#phaseBarFill');
+  async function checkSignal(mode,kind){
+    await page.locator('#testMode').selectOption(mode);
+    await page.waitForTimeout(1100);
+    const left=parseFloat(await phaseBar.evaluate(el=>el.style.left))||0;
+    const rail=await phaseBar.evaluate(el=>el.parentElement.clientWidth);
+    const ratio=left/Math.max(1,rail-6);
+    if(kind==='positive')assert.ok(ratio>0.8,mode+' debe indicar correlación positiva; posición='+ratio);
+    if(kind==='negative')assert.ok(ratio<0.2,mode+' debe indicar correlación negativa; posición='+ratio);
+    if(kind==='neutral')assert.ok(ratio>0.30&&ratio<0.70,mode+' debe indicar correlación cercana a cero; posición='+ratio);
+  }
+  await checkSignal('c','positive');
+  await checkSignal('s','negative');
+  await checkSignal('invert','negative');
+  await checkSignal('phase90','neutral');
+  await page.locator('#testMode').selectOption('c');
+  await page.waitForTimeout(500);
   await page.evaluate(()=>{window.__lmFramePerf.durations=[];window.__lmFramePerf.rafCount=0;});
   await page.waitForTimeout(7000);
   const stats=await page.evaluate(()=>{
