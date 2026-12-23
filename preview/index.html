@@ -1439,8 +1439,8 @@
 
         wCtx.clearRect(0, 0, ww, wh);
 
-        // Dos líneas de umbral 0 dB en verde neón sutil (arriba y abajo)
-        wCtx.strokeStyle = 'rgba(46, 230, 107, 0.28)';
+        // Dos líneas de umbral 0 dB (arriba y abajo) en gris sutil
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
         wCtx.moveTo(0, limitTop);
@@ -1449,57 +1449,51 @@
         wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Degradado vertical continuo exacto: Rojo (>0dB) -> Verde -> Lavanda/Púrpura (centro) -> Verde -> Rojo (>0dB)
-        var grad = wCtx.createLinearGradient(0, 0, 0, wh);
-        grad.addColorStop(0.00, '#FF3B30');
-        grad.addColorStop(0.14, '#FF3B30');
-        grad.addColorStop(0.22, '#34EE77');
-        grad.addColorStop(0.34, '#A78BFA');
-        grad.addColorStop(0.50, '#818CF8');
-        grad.addColorStop(0.66, '#A78BFA');
-        grad.addColorStop(0.78, '#34EE77');
-        grad.addColorStop(0.86, '#FF3B30');
-        grad.addColorStop(1.00, '#FF3B30');
+        // Línea central (0 silencio)
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        wCtx.beginPath();
+        wCtx.moveTo(0, mid);
+        wCtx.lineTo(gw, mid);
+        wCtx.stroke();
 
-        // Función generadora de onda de audio realista que cruza el centro con picos afilados
-        function traceAudioWave(phaseOffset, alpha, widthMult) {
+        // Silueta pura de MP3 en gris/blanco (sin colores todavía)
+        var step = Math.max(1.5, 1.5 * sc);
+        for (var x = 1; x < gw; x += step) {
+          var pos = x / sc + mt * 30;
+
+          // Dinámica de canción real (frases musicales + golpes de batería + micro-detalle)
+          var songMacro = 0.45 + 0.55 * Math.pow(Math.abs(Math.sin(pos * 0.012 + 0.3)), 0.8);
+          var beatHit = Math.pow(Math.abs(Math.sin(pos * 0.16)), 4) * 0.65;
+          var offBeat = Math.pow(Math.abs(Math.cos(pos * 0.32 + 0.7)), 6) * 0.48;
+          var texture = Math.abs(Math.sin(pos * 1.13) * Math.cos(pos * 2.41));
+
+          var peakAmp = Math.min(1.18, (0.10 + songMacro * (0.28 + beatHit + offBeat) * (0.55 + texture * 0.55)));
+          var rmsAmp = peakAmp * 0.52;
+
+          var yPeakTop = Math.max(3 * sc, mid - peakAmp * maxRange);
+          var yPeakBot = Math.min(wh - 3 * sc, mid + peakAmp * maxRange * 0.96);
+          var yRmsTop = mid - rmsAmp * maxRange;
+          var yRmsBot = mid + rmsAmp * maxRange * 0.96;
+
+          // 1. Picos exteriores (transientes MP3)
+          wCtx.strokeStyle = 'rgba(229, 231, 235, 0.45)';
+          wCtx.lineWidth = 1 * sc;
           wCtx.beginPath();
-          var step = Math.max(1.2, 1.2 * sc);
-          for (var x = 0; x <= gw; x += step) {
-            var pos = x / sc + mt * 36;
-
-            // Transientes estrechos y punzantes (kicks y snares reales)
-            var t1 = Math.pow(Math.max(0, Math.sin(pos * 0.048 + phaseOffset)), 12) * 1.18;
-            var t2 = Math.pow(Math.max(0, Math.sin(pos * 0.048 + 2.35 + phaseOffset)), 14) * 0.96;
-            var t3 = Math.pow(Math.max(0, Math.sin(pos * 0.096 + 1.1 + phaseOffset)), 10) * 0.68;
-
-            var env = 0.16 + t1 + t2 + t3;
-            // Oscilación rápida bipolar (sube y baja cruzando la línea central)
-            var carrier = Math.sin(pos * 0.92 + phaseOffset * 2.0) * 0.62
-                        + Math.cos(pos * 1.85 - phaseOffset) * 0.26
-                        + Math.sin(pos * 3.10) * 0.12;
-
-            var y = mid - (env * carrier * maxRange);
-            y = Math.max(3 * sc, Math.min(wh - 3 * sc, y));
-
-            x === 0 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
-          }
-          wCtx.globalAlpha = alpha;
-          wCtx.strokeStyle = grad;
-          wCtx.lineWidth = widthMult * sc;
-          wCtx.lineJoin = 'round';
+          wCtx.moveTo(x, yPeakTop);
+          wCtx.lineTo(x, yPeakBot);
           wCtx.stroke();
-          wCtx.globalAlpha = 1.0;
+
+          // 2. Núcleo denso central (cuerpo RMS del MP3)
+          wCtx.strokeStyle = 'rgba(243, 244, 246, 0.85)';
+          wCtx.beginPath();
+          wCtx.moveTo(x, yRmsTop);
+          wCtx.lineTo(x, yRmsBot);
+          wCtx.stroke();
         }
 
-        // 1. Onda secundaria sutil de fondo (profundidad estéreo)
-        traceAudioWave(0.65, 0.45, 1.1);
-        // 2. Onda principal nítida en primer plano
-        traceAudioWave(0.0, 1.0, 1.45);
-
-        // Etiquetas 0 dB en verde neón sutil
+        // Etiquetas 0 dB neutras
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
-        wCtx.fillStyle = 'rgba(46, 230, 107, 0.65)';
+        wCtx.fillStyle = '#9CA3AF';
         wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
         wCtx.fillText('0 dB', gw + 4 * sc, limitBot + 3 * sc);
       }
