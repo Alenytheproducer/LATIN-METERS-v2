@@ -1440,7 +1440,7 @@
         wCtx.clearRect(0, 0, ww, wh);
 
         // Dos líneas de umbral 0 dB en verde neón sutil (arriba y abajo)
-        wCtx.strokeStyle = 'rgba(46, 230, 107, 0.30)';
+        wCtx.strokeStyle = 'rgba(46, 230, 107, 0.28)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
         wCtx.moveTo(0, limitTop);
@@ -1449,56 +1449,53 @@
         wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Generar los dos contornos continuos (Superior e Inferior) idénticos a la foto de referencia
-        var topPts = new Array();
-        var botPts = new Array();
-        var step = Math.max(1.5, 1.5 * sc);
+        // Degradado vertical continuo exacto: Rojo (>0dB) -> Verde -> Lavanda/Púrpura (centro) -> Verde -> Rojo (>0dB)
+        var grad = wCtx.createLinearGradient(0, 0, 0, wh);
+        grad.addColorStop(0.00, '#FF3B30');
+        grad.addColorStop(0.14, '#FF3B30');
+        grad.addColorStop(0.22, '#34EE77');
+        grad.addColorStop(0.34, '#A78BFA');
+        grad.addColorStop(0.50, '#818CF8');
+        grad.addColorStop(0.66, '#A78BFA');
+        grad.addColorStop(0.78, '#34EE77');
+        grad.addColorStop(0.86, '#FF3B30');
+        grad.addColorStop(1.00, '#FF3B30');
 
-        for (var x = 0; x <= gw; x += step) {
-          var pos = x / sc + mt * 34;
+        // Función generadora de onda de audio realista que cruza el centro con picos afilados
+        function traceAudioWave(phaseOffset, alpha, widthMult) {
+          wCtx.beginPath();
+          var step = Math.max(1.2, 1.2 * sc);
+          for (var x = 0; x <= gw; x += step) {
+            var pos = x / sc + mt * 36;
 
-          // Transientes agudos aislados (kicks/snares) + vibración fina de onda continua
-          var hit1 = Math.pow(Math.max(0, Math.sin(pos * 0.042)), 7) * 0.95;
-          var hit2 = Math.pow(Math.max(0, Math.sin(pos * 0.042 + 2.1)), 9) * 0.72;
-          var micro = Math.sin(pos * 0.48) * 0.14 + Math.cos(pos * 1.12) * 0.09 + Math.sin(pos * 2.05) * 0.05;
+            // Transientes estrechos y punzantes (kicks y snares reales)
+            var t1 = Math.pow(Math.max(0, Math.sin(pos * 0.048 + phaseOffset)), 12) * 1.18;
+            var t2 = Math.pow(Math.max(0, Math.sin(pos * 0.048 + 2.35 + phaseOffset)), 14) * 0.96;
+            var t3 = Math.pow(Math.max(0, Math.sin(pos * 0.096 + 1.1 + phaseOffset)), 10) * 0.68;
 
-          var ampTop = Math.max(0.03, (0.14 + hit1 + hit2 * 0.7) * (0.65 + Math.abs(micro) * 1.8) + micro * 0.45);
-          var ampBot = Math.max(0.03, (0.14 + hit1 * 0.92 + hit2 * 0.85) * (0.65 + Math.abs(Math.cos(pos * 0.52)) * 0.9) - micro * 0.42);
+            var env = 0.16 + t1 + t2 + t3;
+            // Oscilación rápida bipolar (sube y baja cruzando la línea central)
+            var carrier = Math.sin(pos * 0.92 + phaseOffset * 2.0) * 0.62
+                        + Math.cos(pos * 1.85 - phaseOffset) * 0.26
+                        + Math.sin(pos * 3.10) * 0.12;
 
-          topPts.push({ x: x, y: mid - ampTop * maxRange });
-          botPts.push({ x: x, y: mid + ampBot * maxRange });
-        }
+            var y = mid - (env * carrier * maxRange);
+            y = Math.max(3 * sc, Math.min(wh - 3 * sc, y));
 
-        // Función para trazar contorno continuo coloreado por nivel (Violeta -> Verde -> Rojo al pasar 0 dB)
-        function drawContour(pts, isUpper) {
-          for (var i = 1; i < pts.length; i++) {
-            var p1 = pts[i - 1];
-            var p2 = pts[i];
-            var y1 = Math.max(3 * sc, Math.min(wh - 3 * sc, p1.y));
-            var y2 = Math.max(3 * sc, Math.min(wh - 3 * sc, p2.y));
-
-            var distFromMid = Math.abs(((y1 + y2) * 0.5) - mid) / maxRange;
-            var col = '#A78BFA'; // Violeta / lavanda base
-            if (distFromMid > 0.98) {
-              col = '#FF3B30'; // Rojo neón al cruzar 0 dB
-            } else if (distFromMid > 0.74) {
-              col = '#34EE77'; // Verde neón en transición de pico
-            }
-
-            wCtx.beginPath();
-            wCtx.moveTo(p1.x, y1);
-            wCtx.lineTo(p2.x, y2);
-            wCtx.strokeStyle = col;
-            wCtx.lineWidth = (distFromMid > 0.98 ? 1.65 : 1.35) * sc;
-            wCtx.shadowColor = col;
-            wCtx.shadowBlur = distFromMid > 0.74 ? 6 : 3;
-            wCtx.stroke();
+            x === 0 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
           }
-          wCtx.shadowBlur = 0;
+          wCtx.globalAlpha = alpha;
+          wCtx.strokeStyle = grad;
+          wCtx.lineWidth = widthMult * sc;
+          wCtx.lineJoin = 'round';
+          wCtx.stroke();
+          wCtx.globalAlpha = 1.0;
         }
 
-        drawContour(topPts, true);
-        drawContour(botPts, false);
+        // 1. Onda secundaria sutil de fondo (profundidad estéreo)
+        traceAudioWave(0.65, 0.45, 1.1);
+        // 2. Onda principal nítida en primer plano
+        traceAudioWave(0.0, 1.0, 1.45);
 
         // Etiquetas 0 dB en verde neón sutil
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
