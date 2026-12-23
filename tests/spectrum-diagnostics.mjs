@@ -23,7 +23,7 @@ try {
     const summary = document.querySelector('#summary')?.textContent || '';
     return summary.startsWith('Diagnóstico completado:') ||
       summary.startsWith('Diagnóstico incompleto:');
-  }, { timeout: 45000 });
+  }, null, { timeout: 45000 });
 
   const summary = (await page.locator('#summary').innerText()).trim();
   const rows = await page.locator('#results tr').allInnerTexts();
