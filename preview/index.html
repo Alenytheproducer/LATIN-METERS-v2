@@ -1944,6 +1944,8 @@
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;tonalLeftAnalyser=null;tonalRightAnalyser=null;
     leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;tonalLeftFreq=null;tonalRightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
     window.__latinMicData=null;history=[];spectrumLastTime=0;resetMeters(true);
+    ['mPurpL','mMainL','mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),0);});
+    paintMiniBar(byId('miniBarL'),0);paintMiniBar(byId('miniBarR'),0);
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
