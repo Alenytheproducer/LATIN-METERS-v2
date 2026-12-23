@@ -55,7 +55,7 @@ def download_track(artist, title, page_url, index):
     wav_path = audio_dir / f"{index:02d}.wav"
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(mp3_path),
-        "-ac", "1", "-ar", "44100", "-c:a", "pcm_f32le", str(wav_path)
+        "-ac", "2", "-ar", "44100", "-c:a", "pcm_f32le", str(wav_path)
     ], check=True)
     return {
         "title": title, "artist": artist, "page": page_url, "audio_url": audio_url,
@@ -65,17 +65,23 @@ def download_track(artist, title, page_url, index):
 
 def analyze_wav(path):
     sr, audio = wavfile.read(path)
-    if audio.ndim > 1:
-        audio = audio.mean(axis=1)
     audio = audio.astype(np.float64)
-    peak = np.max(np.abs(audio)) if len(audio) else 0
+    if audio.ndim == 1:
+        audio = audio[:, None]
+    peak = np.max(np.abs(audio)) if audio.size else 0
     if peak > 1.5:
         audio /= peak
     if len(audio) < sr * 8:
         raise RuntimeError("Track shorter than 8 seconds after decoding")
-    freqs, times, z = stft(audio, fs=sr, window="hann", nperseg=8192,
-                           noverlap=4096, boundary=None, padded=False)
-    power = np.mean(np.abs(z) ** 2, axis=1)
+    channel_powers = []
+    for channel in range(audio.shape[1]):
+        freqs, times, z = stft(audio[:, channel], fs=sr, window="hann",
+                               nperseg=8192, noverlap=4096,
+                               boundary=None, padded=False)
+        channel_powers.append(np.mean(np.abs(z) ** 2, axis=1))
+    # Average L/R power; never downmix before analysis, which can cancel
+    # out-of-phase stereo content and distort the measured tonal profile.
+    power = np.mean(np.vstack(channel_powers), axis=0)
     centers = 31.5 * (2 ** (np.arange(0, 27) / 3))
     rows = []
     for center in centers:
@@ -131,7 +137,7 @@ def main():
         "p20_relative_db": np.nanpercentile(artist_matrix, 20, axis=0).round(4).tolist(),
         "p80_relative_db": np.nanpercentile(artist_matrix, 80, axis=0).round(4).tolist(),
         "individual_relative_db": matrix.round(4).tolist(),
-        "warning": "Small pilot from one artist only. Do not present as a validated genre-wide reggaeton target."
+        "warning": "Small open-license pilot. Do not present as a validated genre-wide reggaeton target."
     }
     with open("tonal_reference_pilot.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
