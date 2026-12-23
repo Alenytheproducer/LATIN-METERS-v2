@@ -1936,7 +1936,7 @@
   }
   function stopMic() {
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
-    tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=Math.max.apply(null,tonalReleaseStartValues.map(function(v){return Math.abs(v); }))/3.2;tonalReleaseElapsed=0;
+    tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=1.5;tonalReleaseElapsed=0;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;});
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
