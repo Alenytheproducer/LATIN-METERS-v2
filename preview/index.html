@@ -2237,6 +2237,26 @@
     aiVocalCalibration.active=true;aiVocalCalibration.start=performance.now();aiVocalCalibration.values=[];aiVocalCalibration.noiseFloorDb=null;aiVocalCalibration.thresholdDb=null;aiVocalCalibration.lowActive=false;aiVocalCalibration.lowStartTime=0;aiVocalCalibration.lowCounted=false;aiVocalCalibration.lowDuration=0;aiVocalCalibration.lowSegments=0;aiVocalCalibration.analyzedDuration=0;aiVocalCalibration.lastTime=0;
     setAiVocalCalibrationStatus('CALIBRANDO… MANTÉN UNA PAUSA REAL DURANTE 1,5 S.');aiVocalCalibrateButton.disabled=true;
   });
+  // Seguimiento determinista de tramos vocales bajo el umbral calibrado.
+  function updateAiVocalPauseTracking(calibration,levelDb,thresholdDb,now) {
+    var delta=Math.max(0,Math.min(0.1,(now-calibration.lastTime)/1000));
+    calibration.analyzedDuration+=delta;
+    if(levelDb<=thresholdDb){
+      if(!calibration.lowActive){calibration.lowActive=true;calibration.lowStartTime=now;calibration.lowCounted=false;}
+      var elapsed=(now-calibration.lowStartTime)/1000;
+      if(elapsed>=0.15&&!calibration.lowCounted){
+        calibration.lowCounted=true;
+        calibration.lowSegments++;
+        calibration.lowDuration+=elapsed;
+      }else if(calibration.lowCounted){
+        calibration.lowDuration+=delta;
+      }
+    }else{
+      calibration.lowActive=false;calibration.lowStartTime=0;calibration.lowCounted=false;
+    }
+    calibration.lastTime=now;
+    return calibration;
+  }
   function processAudio() {
     if(!leftAnalyser||!leftTime)return;
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
@@ -2263,22 +2283,7 @@
           if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=false;
         }
       }else if(aiVocalCalibration.thresholdDb!==null){
-        var deltaVocal=Math.max(0,Math.min(0.1,(vocalNow-aiVocalCalibration.lastTime)/1000));
-        aiVocalCalibration.analyzedDuration+=deltaVocal;
-        if(vocalWindowDb<=aiVocalCalibration.thresholdDb){
-          if(!aiVocalCalibration.lowActive){aiVocalCalibration.lowActive=true;aiVocalCalibration.lowStartTime=vocalNow;aiVocalCalibration.lowCounted=false;}
-          var lowElapsed=(vocalNow-aiVocalCalibration.lowStartTime)/1000;
-          if(lowElapsed>=0.15&&!aiVocalCalibration.lowCounted){
-            aiVocalCalibration.lowCounted=true;
-            aiVocalCalibration.lowSegments++;
-            aiVocalCalibration.lowDuration+=lowElapsed;
-          }else if(aiVocalCalibration.lowCounted){
-            aiVocalCalibration.lowDuration+=deltaVocal;
-          }
-        }else{
-          aiVocalCalibration.lowActive=false;aiVocalCalibration.lowStartTime=0;aiVocalCalibration.lowCounted=false;
-        }
-        aiVocalCalibration.lastTime=vocalNow;
+        updateAiVocalPauseTracking(aiVocalCalibration,vocalWindowDb,aiVocalCalibration.thresholdDb,vocalNow);
       }
       var vocalWindowPeak=Math.max(l.peak,stereoAvailable?r.peak:l.peak);
       if(vocalWindowRms>0&&isFinite(vocalWindowRms)){
