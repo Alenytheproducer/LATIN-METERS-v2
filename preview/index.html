@@ -1474,36 +1474,47 @@
         wCtx.moveTo(0, limitBot); wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Envolvente orgánica y densa, como una vista de audio tipo Edison
+        // Waveform real del micrófono: picos positivos y negativos por columna.
+        var mic = window.__latinMicData;
+        var live = mic && mic.time && mic.time.length > 0;
         for (var i = 0; i <= count; i++) {
           var x = i / count * gw;
-          var pos = x / sc + phase;
-          var phrase = 0.52 + 0.48 * Math.pow(Math.abs(Math.sin(pos * 0.008 + 0.35)), 0.8);
-          var kick = Math.pow(Math.max(0, Math.sin(pos * 0.105 + 0.2)), 12);
-          var snare = Math.pow(Math.max(0, Math.sin(pos * 0.205 + 1.05)), 18);
-          var hats = Math.abs(Math.sin(pos * 0.91) * Math.cos(pos * 1.63));
-          var body = 0.16 + phrase * (0.34 + 0.20 * hats);
-          var transient = kick * 0.30 + snare * 0.22;
-          var micro = 0.88 + 0.12 * Math.abs(Math.sin(pos * 2.7));
-          var mic = window.__latinMicData;
-          var liveSample = mic && mic.time ? Math.abs((mic.time[Math.floor((i / count) * (mic.time.length - 1))] - 128) / 128) : null;
-          var amp = liveSample === null ? Math.min(0.94, (body + transient) * micro) : Math.min(0.96, 0.08 + liveSample * 0.88);
-          var asym = 0.94 + 0.06 * Math.sin(pos * 0.13);
-          topPts.push({x:x, y:mid - amp * maxRange});
-          botPts.push({x:x, y:mid + amp * maxRange * asym});
+          var upper = 0, lower = 0;
+          if (live) {
+            var from = Math.floor((i / (count + 1)) * mic.time.length);
+            var to = Math.max(from + 1, Math.floor(((i + 1) / (count + 1)) * mic.time.length));
+            for (var q = from; q < to && q < mic.time.length; q++) {
+              var sample = (mic.time[q] - 128) / 128;
+              if (sample > upper) upper = sample;
+              if (sample < lower) lower = sample;
+            }
+          } else {
+            upper = 0.012;
+            lower = -0.012;
+          }
+          topPts.push({x:x, y:mid - Math.max(0.012, upper) * maxRange});
+          botPts.push({x:x, y:mid - Math.min(-0.012, lower) * maxRange});
         }
 
-        // Relleno completamente transparente: solo contornos superior e inferior
+        // Guías finas del editor
+        wCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        wCtx.lineWidth = 1 * sc;
+        wCtx.beginPath();
+        wCtx.moveTo(0, limitTop); wCtx.lineTo(gw, limitTop);
+        wCtx.moveTo(0, limitBot); wCtx.lineTo(gw, limitBot);
+        wCtx.stroke();
+
+        // Contornos superior e inferior de la señal captada.
         wCtx.beginPath();
         for (var t = 0; t < topPts.length; t++) {
           if (t === 0) wCtx.moveTo(topPts[t].x, topPts[t].y);
           else wCtx.lineTo(topPts[t].x, topPts[t].y);
         }
-        wCtx.strokeStyle = 'rgba(238,240,244,0.92)';
-        wCtx.lineWidth = 1.15 * sc;
+        wCtx.strokeStyle = 'rgba(238,240,244,0.96)';
+        wCtx.lineWidth = 1.25 * sc;
         wCtx.lineJoin = 'round';
         wCtx.lineCap = 'round';
-        wCtx.shadowColor = 'rgba(255,255,255,0.16)';
+        wCtx.shadowColor = 'rgba(255,255,255,0.18)';
         wCtx.shadowBlur = 2 * sc;
         wCtx.stroke();
 
@@ -1512,11 +1523,10 @@
           if (b === 0) wCtx.moveTo(botPts[b].x, botPts[b].y);
           else wCtx.lineTo(botPts[b].x, botPts[b].y);
         }
-        wCtx.strokeStyle = 'rgba(238,240,244,0.82)';
-        wCtx.lineWidth = 1.05 * sc;
+        wCtx.strokeStyle = 'rgba(238,240,244,0.86)';
+        wCtx.lineWidth = 1.15 * sc;
         wCtx.stroke();
         wCtx.shadowBlur = 0;
-
 
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#9CA3AF';
