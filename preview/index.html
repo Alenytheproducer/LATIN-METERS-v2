@@ -1436,62 +1436,72 @@
         var limitTop = 14 * sc;
         var limitBot = wh - 14 * sc;
         var maxRange = mid - limitTop;
+        var count = Math.ceil(gw / Math.max(1, 1.25 * sc));
+        var upper = [];
+        var lower = [];
+        var rmsUpper = [];
+        var rmsLower = [];
 
         wCtx.clearRect(0, 0, ww, wh);
 
-        // Dos líneas de umbral 0 dB (arriba y abajo) en gris sutil
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        // Referencias discretas, como en el editor de audio de FL Studio
+        wCtx.strokeStyle = 'rgba(255,255,255,0.13)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
-        wCtx.moveTo(0, limitTop);
-        wCtx.lineTo(gw, limitTop);
-        wCtx.moveTo(0, limitBot);
-        wCtx.lineTo(gw, limitBot);
+        wCtx.moveTo(0, limitTop); wCtx.lineTo(gw, limitTop);
+        wCtx.moveTo(0, limitBot); wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
-
-        // Línea central (0 silencio)
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        wCtx.strokeStyle = 'rgba(255,255,255,0.08)';
         wCtx.beginPath();
-        wCtx.moveTo(0, mid);
-        wCtx.lineTo(gw, mid);
+        wCtx.moveTo(0, mid); wCtx.lineTo(gw, mid);
         wCtx.stroke();
 
-        // Silueta pura de MP3 en gris/blanco (sin colores todavía)
-        var step = Math.max(1.5, 1.5 * sc);
-        for (var x = 1; x < gw; x += step) {
+        // Envolvente musical continua: golpes marcados, cuerpo denso y pequeñas variaciones
+        for (var i = 0; i <= count; i++) {
+          var x = i / count * gw;
           var pos = x / sc + mt * 30;
-
-          // Dinámica de canción real (frases musicales + golpes de batería + micro-detalle)
-          var songMacro = 0.45 + 0.55 * Math.pow(Math.abs(Math.sin(pos * 0.012 + 0.3)), 0.8);
-          var beatHit = Math.pow(Math.abs(Math.sin(pos * 0.16)), 4) * 0.65;
-          var offBeat = Math.pow(Math.abs(Math.cos(pos * 0.32 + 0.7)), 6) * 0.48;
-          var texture = Math.abs(Math.sin(pos * 1.13) * Math.cos(pos * 2.41));
-
-          var peakAmp = Math.min(1.18, (0.10 + songMacro * (0.28 + beatHit + offBeat) * (0.55 + texture * 0.55)));
-          var rmsAmp = peakAmp * 0.52;
-
-          var yPeakTop = Math.max(3 * sc, mid - peakAmp * maxRange);
-          var yPeakBot = Math.min(wh - 3 * sc, mid + peakAmp * maxRange * 0.96);
-          var yRmsTop = mid - rmsAmp * maxRange;
-          var yRmsBot = mid + rmsAmp * maxRange * 0.96;
-
-          // 1. Picos exteriores (transientes MP3)
-          wCtx.strokeStyle = 'rgba(229, 231, 235, 0.45)';
-          wCtx.lineWidth = 1 * sc;
-          wCtx.beginPath();
-          wCtx.moveTo(x, yPeakTop);
-          wCtx.lineTo(x, yPeakBot);
-          wCtx.stroke();
-
-          // 2. Núcleo denso central (cuerpo RMS del MP3)
-          wCtx.strokeStyle = 'rgba(243, 244, 246, 0.85)';
-          wCtx.beginPath();
-          wCtx.moveTo(x, yRmsTop);
-          wCtx.lineTo(x, yRmsBot);
-          wCtx.stroke();
+          var phrase = 0.58 + 0.42 * Math.pow(Math.abs(Math.sin(pos * 0.009 + 0.4)), 0.72);
+          var kick = Math.pow(Math.max(0, Math.sin(pos * 0.105 + 0.25)), 10);
+          var snare = Math.pow(Math.max(0, Math.sin(pos * 0.21 + 1.1)), 15);
+          var groove = 0.18 + 0.48 * Math.abs(Math.sin(pos * 0.047 + 0.6));
+          var grain = 0.78 + 0.22 * Math.abs(Math.sin(pos * 0.83) * Math.cos(pos * 1.71));
+          var transient = Math.min(1, kick * 0.72 + snare * 0.42);
+          var amp = Math.min(0.96, (groove + phrase * 0.30 + transient) * grain);
+          var rms = amp * (0.60 + 0.08 * Math.sin(pos * 0.31));
+          upper.push({x:x, y:mid - amp * maxRange});
+          lower.push({x:x, y:mid + amp * maxRange * 0.96});
+          rmsUpper.push({x:x, y:mid - rms * maxRange * 0.72});
+          rmsLower.push({x:x, y:mid + rms * maxRange * 0.69});
         }
 
-        // Etiquetas 0 dB neutras
+        // Masa principal rellena: silueta compacta, típica de un audio clip
+        wCtx.beginPath();
+        wCtx.moveTo(upper[0].x, mid);
+        for (var u = 0; u < upper.length; u++) wCtx.lineTo(upper[u].x, upper[u].y);
+        for (var l = lower.length - 1; l >= 0; l--) wCtx.lineTo(lower[l].x, lower[l].y);
+        wCtx.closePath();
+        wCtx.fillStyle = 'rgba(220,223,228,0.78)';
+        wCtx.fill();
+
+        // Núcleo RMS más claro para dar densidad y lectura de volumen
+        wCtx.beginPath();
+        wCtx.moveTo(rmsUpper[0].x, rmsUpper[0].y);
+        for (var ru = 1; ru < rmsUpper.length; ru++) wCtx.lineTo(rmsUpper[ru].x, rmsUpper[ru].y);
+        for (var rl = rmsLower.length - 1; rl >= 0; rl--) wCtx.lineTo(rmsLower[rl].x, rmsLower[rl].y);
+        wCtx.closePath();
+        wCtx.fillStyle = 'rgba(255,255,255,0.48)';
+        wCtx.fill();
+
+        // Borde de transientes fino: conserva el detalle de los picos sin aspecto de barras
+        wCtx.beginPath();
+        for (var p = 0; p < upper.length; p++) {
+          if (p === 0) wCtx.moveTo(upper[p].x, upper[p].y);
+          else wCtx.lineTo(upper[p].x, upper[p].y);
+        }
+        wCtx.strokeStyle = 'rgba(255,255,255,0.34)';
+        wCtx.lineWidth = 0.7 * sc;
+        wCtx.stroke();
+
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#9CA3AF';
         wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
