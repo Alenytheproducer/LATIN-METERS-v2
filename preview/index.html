@@ -1413,7 +1413,18 @@
       phaseBar.style.background=phaseColor;
       phaseBar.style.boxShadow='0 0 8px '+phaseGlow;
     }
-    var phaseMini=byId('miniPhaseCursor');if(phaseMini){phaseMini.style.left=phasePos+'%';phaseMini.style.background=phaseColor;phaseMini.style.boxShadow='0 0 7px '+phaseGlow;}
+    var phaseMini=byId('miniPhaseCursor');
+    if(phaseMini){
+      var miniRail=phaseMini.parentElement;
+      var miniRailWidth=miniRail?miniRail.clientWidth:0;
+      var miniMarkerWidth=phaseMini.offsetWidth||6;
+      var miniTravelWidth=Math.max(0,miniRailWidth-miniMarkerWidth);
+      var miniPhaseTravel=clamp((phaseValue+1)*0.5,0,1);
+      phaseMini.style.left=(miniPhaseTravel*miniTravelWidth)+'px';
+      phaseMini.style.transform='none';
+      phaseMini.style.background=phaseColor;
+      phaseMini.style.boxShadow='0 0 7px '+phaseGlow;
+    }
   }
   function setupLoudnessProcessor() {
     blockSamples=Math.max(1,Math.round(sampleRate*0.4));
