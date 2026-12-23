@@ -18,7 +18,7 @@ const functions = [
   extract('addLraShortTerm'), extract('calculateLra'), extract('setupLoudnessProcessor')
 ].join('\n');
 
-function runSignal(sampleRate, stereo) {
+function runSignal(sampleRate, stereo, invertRight=false) {
   const harness = `
     var sampleRate=${sampleRate},stereoAvailable=${stereo};
     var LOUDNESS_HIST_MIN=-100,LOUDNESS_HIST_MAX=20,INTEGRATED_HIST_STEP=0.001,LRA_HIST_STEP=0.001;
@@ -53,7 +53,7 @@ function runSignal(sampleRate, stereo) {
     for (let i=0;i<count;i++) {
       const value = 0.5 * Math.sin(2*Math.PI*997*(sampleIndex+i)/sampleRate);
       left[i] = value;
-      if (right) right[i] = value;
+      if (right) right[i] = invertRight ? -value : value;
     }
     const output = new Float32Array(count);
     const channels = stereo ? [left,right] : [left];
@@ -77,6 +77,9 @@ function runSignal(sampleRate, stereo) {
   assert.ok(ctx.truePeakDb!==-120 && Math.abs(ctx.truePeakDb-(-6.0206))<0.25,
     `True Peak incorrecto a ${sampleRate} Hz: ${ctx.truePeakDb}`);
   assert.ok(ctx.loudnessElapsedSamples>=totalSamples);
+  assert.ok(ctx.maxMomentaryLufs!==null && ctx.maxMomentaryLufs>=ctx.momentaryLufs-0.01,'Max Momentary no puede quedar por debajo de la lectura actual.');
+  assert.ok(ctx.maxShortTermLufs!==null && ctx.maxShortTermLufs>=ctx.shortTermLufs-0.01,'Max Short-Term no puede quedar por debajo de la lectura actual.');
+  assert.ok(Math.abs(ctx.plrDb-(ctx.maxTruePeakDb-ctx.integratedLufs))<1e-9,'PLR debe ser Max True Peak menos Integrated Loudness.');
   return {
     sampleRate,channels:stereo?2:1,
     integrated:Number(ctx.integratedLufs.toFixed(4)),
@@ -90,5 +93,6 @@ function runSignal(sampleRate, stereo) {
 const results=[];
 for (const rate of [44100,48000,96000,192000]) results.push(runSignal(rate,false));
 results.push(runSignal(48000,true));
+results.push(runSignal(48000,true,true));
 console.log('LOUDNESS_END_TO_END: PASS');
 console.log('REFERENCE_TONE_RESULTS:',JSON.stringify(results));
