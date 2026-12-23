@@ -22,8 +22,8 @@ function runSignal(sampleRate, stereo, invertRight=false) {
   const harness = `
     var sampleRate=${sampleRate},stereoAvailable=${stereo};
     var LOUDNESS_HIST_MIN=-100,LOUDNESS_HIST_MAX=20,INTEGRATED_HIST_STEP=0.001,LRA_HIST_STEP=0.001;
-    var integratedHistCount=new Uint32Array(120001),integratedHistPower=new Float64Array(120001),integratedHistTotal=0;
-    var lraHistCount=new Uint32Array(120001),lraHistPower=new Float64Array(120001),lraHistTotal=0;
+    var integratedHistCount=new Uint32Array(120001),integratedHistPower=new Float64Array(120001),integratedHistTotal=0,integratedHistPowerTotal=0,integratedHistMaxIndex=-1;
+    var lraHistCount=new Uint32Array(120001),lraHistPower=new Float64Array(120001),lraHistTotal=0,lraHistPowerTotal=0,lraHistMaxIndex=-1;
     var blockSamples=0,hopSamples=0,maxHopSamples=0,shortBlockSamples=0;
     var energyRing=null,energyWrite=0,energyCount=0,energySum=0,energySinceHop=0,maxEnergySinceHop=0;
     var shortEnergyRing=null,shortEnergyWrite=0,shortEnergyCount=0,shortEnergySum=0;
