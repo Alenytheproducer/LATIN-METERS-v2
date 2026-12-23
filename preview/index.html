@@ -1330,7 +1330,8 @@
     var segs=col.children;
     for(var i=0;i<segs.length;i++){
       var ratio=(segs.length-i)/segs.length, on=ratio<=lvl;
-      var color=ratio>0.82?'#FF3B30':(ratio>0.54?'#C061FF':'#2EE66B');
+      var levelDb=-60+ratio*60;
+      var color=levelDb>-5?'#FF3B30':(levelDb>-10?'#C86BFF':'#34EE77');
       segs[i].style.background=on?color:'#171820';
       segs[i].style.boxShadow=on?'0 0 4px '+color:'none';
     }
@@ -1352,7 +1353,8 @@
     if(!track)return;
     for(var i=0;i<track.children.length;i++){
       var ratio=(i+1)/track.children.length, on=ratio<=lvl;
-      var color=ratio>0.82?'#FF3B30':(ratio>0.54?'#C061FF':'#2EE66B');
+      var levelDb=-60+ratio*60;
+      var color=levelDb>-5?'#FF3B30':(levelDb>-10?'#C86BFF':'#34EE77');
       track.children[i].style.background=on?color:'#171820';
       track.children[i].style.boxShadow=on?'0 0 4px '+color:'none';
     }
@@ -1487,7 +1489,7 @@
     var clipEl=byId("testClipStatus");
     if(clipEl&&testActive){if(peakMax>=0||truePeakDb>=0)testClipHold=Date.now()+900;clipEl.classList.toggle("active",Date.now()<testClipHold);}
     else if(clipEl)clipEl.classList.remove("active");
-    var targetL=meterLevel(peakL),targetR=meterLevel(peakR);
+    var targetL=meterLevel(db(leftRms)),targetR=meterLevel(db(rightRms));
     var now=Date.now(),meterDt=meterLastTime?Math.min(0.1,(now-meterLastTime)/1000):1/60;meterLastTime=now;
     meterSmoothL=smoothMeterLevel(targetL,meterSmoothL,meterDt);
     meterSmoothR=smoothMeterLevel(targetR,meterSmoothR,meterDt);
