@@ -1423,6 +1423,9 @@
     var hasRight=stereoAvailable&&rightTime;
     var n=hasRight?Math.min(leftTime.length,rightTime.length):leftTime.length;
     var stride=Math.max(1,Math.floor(n/(mini?170:500)));
+    // Clip only the trace to the scope circle; audio samples and metering stay untouched.
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,Math.max(1,r-1),0,Math.PI*2);ctx.clip();
     ctx.beginPath();var started=false;
     for(var i=0;i<n;i+=stride){
       var mid=hasRight?(leftTime[i]+rightTime[i])*0.5:leftTime[i];
@@ -1430,7 +1433,7 @@
       var x=cx+side*r*2.4,y=cy-mid*r*2.4;
       if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
     }
-    ctx.strokeStyle='#34EE77';ctx.lineWidth=mini?1:1.5;ctx.shadowColor='#2EE66B';ctx.shadowBlur=mini?3:7;ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='#34EE77';ctx.lineWidth=mini?1:1.5;ctx.shadowColor='#2EE66B';ctx.shadowBlur=mini?3:7;ctx.stroke();ctx.restore();
   }
   function drawMiniWave() {
     if(!miniWaveCtx)return;
