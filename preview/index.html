@@ -1287,7 +1287,7 @@
   var stereoAvailable = false, sampleRate = 48000;
   var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, loudnessBlocks = [], lraShortTermValues = [];
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
-  var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0];
+  var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0],tonalReleaseStartValues=[0,0,0,0],tonalReleaseDuration=0,tonalReleaseElapsed=0;
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
@@ -1936,7 +1936,7 @@
   }
   function stopMic() {
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
-    tonalReleaseValues=tonalDisplayDeviations.slice();
+    tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=Math.max.apply(null,tonalReleaseStartValues.map(function(v){return Math.abs(v); }))/3.2;tonalReleaseElapsed=0;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;});
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
@@ -1965,11 +1965,11 @@
     drawSpectrum();
     var now=Date.now(),dt=meterReleaseLastTime?Math.min(0.1,(now-meterReleaseLastTime)/1000):1/60;
     meterReleaseLastTime=now;
-    var tonalSettled=true;
+    tonalReleaseElapsed+=dt;
+    var tonalProgress=tonalReleaseDuration>0?Math.min(1,tonalReleaseElapsed/tonalReleaseDuration):1;
+    var tonalSettled=tonalProgress>=1;
     for(var tg=0;tg<tonalReleaseValues.length;tg++){
-      var tv=tonalReleaseValues[tg],ta=Math.max(0,Math.abs(tv)-3.2*dt);
-      tonalReleaseValues[tg]=tv<0?-ta:ta;
-      if(ta>0.05)tonalSettled=false;else tonalReleaseValues[tg]=0;
+      tonalReleaseValues[tg]=tonalReleaseStartValues[tg]*(1-tonalProgress);
       var tmag=clamp(Math.abs(tonalReleaseValues[tg])/12,0,1)*46;
       var tcolor=Math.abs(tonalReleaseValues[tg])>6?'#FF3B30':(Math.abs(tonalReleaseValues[tg])>=3?'#F59E0B':'#34EE77');
       var tstem=byId('tStem'+tg),tcap=byId('tCap'+tg);
