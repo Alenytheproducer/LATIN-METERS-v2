@@ -1525,7 +1525,7 @@
     return clamp(cross/Math.sqrt(ll*rr),-1,1);
   }
   function smoothCorrelation(value, returningToCenter) {
-    var now=Date.now(),dt=correlationLastTime?Math.min(0.25,(now-correlationLastTime)/1000):0.05;
+    var now=performance.now(),dt=correlationLastTime?clamp((now-correlationLastTime)/1000,0,0.25):0.05;
     correlationLastTime=now;
     var returnTime=returningToCenter?1.6:0.6;
     var alpha=1-Math.exp(-dt/returnTime);
