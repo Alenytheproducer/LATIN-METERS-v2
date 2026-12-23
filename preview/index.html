@@ -1365,8 +1365,8 @@
         spectrumSmooth[idx]=smoothVal+alpha*(val-smoothVal);
         spectrumPeak[idx]=Math.max(spectrumSmooth[idx],spectrumPeak[idx]-0.22*dt*60);
       }else{
-        spectrumSmooth[idx]=Math.max(-120,smoothVal-8*dt);
-        spectrumPeak[idx]=Math.max(spectrumSmooth[idx],Math.max(-120,spectrumPeak[idx]-8*dt));
+        spectrumSmooth[idx]=Math.max(-120,smoothVal-3.2*dt);
+        spectrumPeak[idx]=Math.max(spectrumSmooth[idx],Math.max(-120,spectrumPeak[idx]-3.2*dt));
       }
       var y=clamp((0-spectrumSmooth[idx])/80,0,1)*gh;
       var py=clamp((0-spectrumPeak[idx])/80,0,1)*gh;
