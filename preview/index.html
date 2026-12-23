@@ -1754,8 +1754,8 @@
   function updateInternalTest(){
     if(!testActive||!audioContext)return;
     var hz=testFrequencyFromSlider(testFreqSlider.value),level=Math.pow(10,Number(testLevelSlider.value)/20),mode=testModeSelect.value;
-    testNodes.forEach(function(node){if(node&&node.frequency)node.frequency.setTargetAtTime(hz*(testNodes.indexOf(node)===2&&mode==="stereo"?1.01:1),audioContext.currentTime,0.01);});
-    testGains.forEach(function(gain,index){gain.gain.setTargetAtTime(index===1&&mode==="invert"?-level:level,audioContext.currentTime,0.01);});
+    testNodes.forEach(function(node,index){if(node&&node.frequency)node.frequency.setTargetAtTime(mode==="stereo"&&index===1?hz*1.01:hz,audioContext.currentTime,0.01);});
+    testGains.forEach(function(gain,index){var enabled=mode!=="l"||index===0;if(mode==="r")enabled=index===1;var invert=index===1&&(mode==="invert"||mode==="s");gain.gain.setTargetAtTime(enabled?(invert?-level:level):0,audioContext.currentTime,0.01);});
     testDelays.forEach(function(delay){delay.delayTime.setTargetAtTime(Math.min(0.95,1/(4*Math.max(20,hz))),audioContext.currentTime,0.01);});
     setText("micStatus","TEST "+byId("testWave").value.toUpperCase()+" · "+mode.toUpperCase()+" · "+formatTestFrequency(hz)+" HZ");
   }
