@@ -82,7 +82,7 @@ def analyze_wav(path):
     # Average L/R power; never downmix before analysis, which can cancel
     # out-of-phase stereo content and distort the measured tonal profile.
     power = np.mean(np.vstack(channel_powers), axis=0)
-    centers = 31.5 * (2 ** (np.arange(0, 27) / 3))
+    centers = np.array([20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000], dtype=float)
     rows = []
     for center in centers:
         lo, hi = center / (2 ** (1/6)), center * (2 ** (1/6))
@@ -123,7 +123,7 @@ def main():
     for artist in sorted(set(artists)):
         artist_medians[artist] = np.nanmedian(matrix[artist_array == artist], axis=0)
     artist_matrix = np.vstack(list(artist_medians.values()))
-    centers = (31.5 * (2 ** (np.arange(0, 27) / 3))).tolist()
+    centers = centers.tolist()
     result = {
         "profile": "FMA CC BY reggaeton-tagged pilot; not a commercial-industry reference",
         "source": "Free Music Archive; individual track pages and CC BY declarations",
