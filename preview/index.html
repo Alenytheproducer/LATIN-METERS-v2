@@ -366,18 +366,26 @@
     margin: 4px 0 24px 0;
   }
 
+  .metric-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .metric-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
   .metric-tag {
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.8px;
     color: #9CA3AF;
-    margin-top: 9px;
+    margin: 0;
   }
-
-  .lufs-lbl + .metric-tag { margin-top: 0; }
-  .metric-tag + .metric-plr,
-  .metric-tag + .metric-tp { margin-top: 3px; }
-  .metric-tp { margin-bottom: 0; }
 
   .metric-tp {
     font-family: 'Segoe UI', system-ui, sans-serif;
@@ -385,7 +393,7 @@
     font-weight: 800;
     color: #FF3B30;
     text-shadow: 0 0 8px rgba(255, 59, 48, 0.45);
-    margin-bottom: 16px;
+    margin: 0;
   }
 
   .metric-plr {
@@ -1013,14 +1021,24 @@
                 <div class="loud-center">
                   <div class="lufs-val" id="lufsReadout">--.-</div>
                   <div class="lufs-lbl">LUFS</div>
-                  <div class="metric-tag">PEAK</div>
-                  <div class="metric-plr" id="peakReadout" style="color:#FF3B30;">--.- dBFS</div>
-                  <div class="metric-tag">TRUE PEAK</div>
-                  <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
-                  <div class="metric-tag">DYNAMIC PLR</div>
-                  <div class="metric-plr" id="plrReadout">--.- dB</div>
-                  <div class="metric-tag">RMS</div>
-                  <div class="metric-plr" id="rmsReadout" style="color:#C86BFF;">--.- dBFS</div>
+                  <div class="metric-stack">
+                    <div class="metric-item">
+                      <div class="metric-tag">PEAK</div>
+                      <div class="metric-plr" id="peakReadout" style="color:#FF3B30;">--.- dBFS</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">TRUE PEAK</div>
+                      <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">DYNAMIC PLR</div>
+                      <div class="metric-plr" id="plrReadout">--.- dB</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">RMS</div>
+                      <div class="metric-plr" id="rmsReadout" style="color:#C86BFF;">--.- dBFS</div>
+                    </div>
+                  </div>
                 </div>
                 <div class="dual-meter-box">
                   <div class="led-strip-col" id="mMainR"></div>
