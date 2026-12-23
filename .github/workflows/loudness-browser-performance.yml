@@ -1,0 +1,31 @@
+name: LOUDNESS browser performance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'preview/index.html'
+      - 'tests/loudness-browser-performance.mjs'
+      - '.github/workflows/loudness-browser-performance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run LOUDNESS browser callback performance test
+        run: node tests/loudness-browser-performance.mjs
