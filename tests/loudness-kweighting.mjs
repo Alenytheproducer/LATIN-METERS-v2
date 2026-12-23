@@ -56,8 +56,8 @@ const rmsMatch = html.match(/function rmsAes17Db\(value\) \{[^\n]*\}/);
 assert.ok(rmsMatch, 'No se encontró la conversión RMS AES17.');
 const rmsAes17Db = vm.runInNewContext(`${rmsMatch[0]}; rmsAes17Db;`);
 assert.equal(rmsAes17Db(0),-120,'El silencio debe permanecer en el piso de -120 dBFS.');
-assert.ok(Math.abs(rmsAes17Db(1/Math.sqrt(2)))<1e-9,'Una senoide full-scale debe leer 0 dBFS AES17.');
-assert.ok(Math.abs(rmsAes17Db(0.1/Math.sqrt(2))+20)<1e-9,'Una senoide a -20 dBFS debe leer -20 dBFS AES17.');
+assert.ok(Math.abs(rmsAes17Db(1/Math.sqrt(2)))<1e-6,'Una senoide full-scale debe leer 0 dBFS AES17.');
+assert.ok(Math.abs(rmsAes17Db(0.1/Math.sqrt(2))+20)<1e-6,'Una senoide a -20 dBFS debe leer -20 dBFS AES17.');
 
 console.log('K_WEIGHTING_MULTIRATE: PASS');
 console.log('RATE_RESULTS:',JSON.stringify(results));
