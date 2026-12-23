@@ -1,0 +1,28 @@
+name: Analyze open reggaeton reference audio
+on:
+  push:
+    branches:
+      - research/tonal-reference-data
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install audio decoder and numerical libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy
+      - name: Download and analyze CC BY reggaeton-tagged references
+        run: python research/tonal_reference/analyze_fma.py
+      - name: Upload measured spectral profile and source records
+        uses: actions/upload-artifact@v4
+        with:
+          name: tonal-reference-pilot
+          path: |
+            tonal_reference_pilot.json
+            tonal_reference_pilot.csv
