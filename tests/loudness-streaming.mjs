@@ -10,6 +10,25 @@ assert.ok(fnMatch, 'No se encontró la función True Peak del código principal.
 
 const truePeak = vm.runInNewContext(`var truePeakFir = ${firMatch[1]}; ${fnMatch[0]}; truePeak;`);
 
+
+function independentReferencePeak(samples) {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+  for (let center = 0; center < samples.length; center++) {
+    for (let phase = 0; phase < 4; phase++) {
+      let value = 0;
+      for (let tap = 0; tap < 12; tap++) {
+        const sourceIndex = center - 6 + tap;
+        if (sourceIndex >= 0 && sourceIndex < samples.length) {
+          value += samples[sourceIndex] * truePeakFir[tap][phase];
+        }
+      }
+      peak = Math.max(peak, Math.abs(value));
+    }
+  }
+  return peak;
+}
+
 function referencePeak(samples) {
   const padded = new Float32Array(samples.length + 12);
   padded.set(samples, 6);
@@ -39,7 +58,9 @@ for (const phase of phases) {
   for (let i = 0; i < samples.length; i++) {
     samples[i] = Math.sin(2 * Math.PI * 12000 * i / 48000 + phase);
   }
-  const reference = referencePeak(samples);
+  const reference = independentReferencePeak(samples);
+  const legacyReference = referencePeak(samples);
+  assert.ok(Math.abs(20*Math.log10(legacyReference/reference)) < 0.0001, 'La referencia independiente no coincide con el FIR base.');
   const streamed = streamedPeak(samples, 'zero');
   const errorDb = 20 * Math.log10(streamed.peak / reference);
   assert.ok(Math.abs(errorDb) < 0.0001, `Desajuste entre flujo y referencia en fase ${phase}: ${errorDb} dB`);
@@ -58,4 +79,35 @@ assert.ok(startupBiasDb > 0.1, 'La prueba no detectó el sesgo de pre-roll repet
 console.log('TRUE_PEAK_STREAMING: PASS');
 console.log('PHASE_RESULTS:', JSON.stringify(results));
 console.log('STARTUP_REPEAT_PRE_ROLL_BIAS_DB:', startupBiasDb.toFixed(4));
+
+const seeded = (length, seed) => {
+  const out = new Float32Array(length);
+  let state = seed >>> 0;
+  for (let i = 0; i < length; i++) {
+    state = (1664525 * state + 1013904223) >>> 0;
+    out[i] = (state / 2147483648 - 1) * 0.97;
+  }
+  return out;
+};
+const stressCases = [
+  seeded(1, 1),
+  seeded(11, 2),
+  seeded(1023, 3),
+  seeded(1024, 4),
+  seeded(1025, 5),
+  seeded(8191, 6),
+  seeded(48000, 7)
+];
+for (const signal of stressCases) {
+  const expected = independentReferencePeak(signal);
+  const actual = streamedPeak(signal, 'zero').peak;
+  const error = Math.abs(20 * Math.log10(Math.max(actual, 1e-20) / Math.max(expected, 1e-20)));
+  assert.ok(error < 0.0001, `True Peak streamed mismatch at length ${signal.length}: ${error} dB`);
+}
+const impulse = new Float32Array(4097);
+impulse[1023] = 1;
+impulse[1024] = -0.93;
+assert.ok(Math.abs(20*Math.log10(streamedPeak(impulse).peak/independentReferencePeak(impulse)))<0.0001,'Transient boundary mismatch.');
+console.log('INDEPENDENT_FIR_REFERENCE: PASS');
+console.log('STREAM_BOUNDARY_STRESS_CASES:', stressCases.length + 1);
 console.log('REUSED_BUFFER_ALLOCATIONS_PER_STREAM:', streamedPeak(edgeSamples).allocations);
