@@ -6,13 +6,20 @@ from scipy.io import wavfile
 from scipy.signal import stft
 
 TRACKS = [
-    ("Agua", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/agua-1/"),
-    ("Bounty", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/bounty/"),
-    ("Magnetic", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/magnetic/"),
-    ("Bloom", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/bloom-3/"),
-    ("Touch", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/touch-1/"),
-    ("Copa", "https://freemusicarchive.org/index.php/music/1000-handz/cc-by-free-to-use-tropical-vibes/copa/"),
-    ("Moth", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-electronicgaming-instrumentals/moth/"),
+    ("1000 Handz", "Agua", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/agua-1/"),
+    ("1000 Handz", "Bounty", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/bounty/"),
+    ("1000 Handz", "Magnetic", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/magnetic/"),
+    ("1000 Handz", "Bloom", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/bloom-3/"),
+    ("1000 Handz", "Touch", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/touch-1/"),
+    ("1000 Handz", "Copa", "https://freemusicarchive.org/index.php/music/1000-handz/cc-by-free-to-use-tropical-vibes/copa/"),
+    ("1000 Handz", "Moth", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-electronicgaming-instrumentals/moth/"),
+    ("JMHBM / Beat Mekanik", "Margaritas", "https://freemusicarchive.org/music/beat-mekanik/single/margaritas/"),
+    ("JMHBM / Beat Mekanik", "Honey", "https://freemusicarchive.org/music/beat-mekanik/single/honey-1/"),
+    ("JMHBM / Beat Mekanik", "Mirage", "https://freemusicarchive.org/music/beat-mekanik/single/mirage-2/"),
+    ("JMHBM / Beat Mekanik", "Pasion Hermosa", "https://freemusicarchive.org/music/beat-mekanik/single/pasion-hermosa/"),
+    ("JMHBM / Beat Mekanik", "Escapada", "https://freemusicarchive.org/music/beat-mekanik/single/escapada/"),
+    ("Chris Wolverine Matthew", "DONT WORRY", "https://freemusicarchive.org/music/chris-wolverine-matthew/single/dont-worry-1/"),
+    ("Elijah_K", "Slow Fire", "https://freemusicarchive.org/music/elijah-k/single/slow-fire/"),
 ]
 
 def get_page(url):
@@ -20,9 +27,11 @@ def get_page(url):
     with urlopen(req, timeout=45) as response:
         return response.read().decode("utf-8", "replace")
 
-def download_track(title, page_url, index):
+def download_track(artist, title, page_url, index):
     body = get_page(page_url)
-    license_ok = ("Attribution 4.0 International License" in body or "CC BY" in body)
+    license_name = "CC0 1.0" if "CC0 1.0 Universal License" in body else ("CC BY 4.0" if "Attribution 4.0 International License" in body else "unverified")
+    if license_name == "unverified":
+        raise RuntimeError("Track license is not verified as CC BY 4.0 or CC0")
     normalized = html.unescape(body).replace("\\/", "/")
     key = '"fileUrl":"'
     position = normalized.find(key)
@@ -47,8 +56,8 @@ def download_track(title, page_url, index):
         "-ac", "1", "-ar", "44100", "-c:a", "pcm_f32le", str(wav_path)
     ], check=True)
     return {
-        "title": title, "page": page_url, "audio_url": audio_url,
-        "license_cc_by_page_marker": license_ok,
+        "title": title, "artist": artist, "page": page_url, "audio_url": audio_url,
+        "license": license_name,
         "mp3_bytes": mp3_path.stat().st_size, "wav_path": str(wav_path)
     }
 
@@ -65,7 +74,7 @@ def analyze_wav(path):
     freqs, times, z = stft(audio, fs=sr, window="hann", nperseg=8192,
                            noverlap=4096, boundary=None, padded=False)
     power = np.mean(np.abs(z) ** 2, axis=1)
-    centers = 31.5 * (2 ** (np.arange(1, 29) / 3))
+    centers = 31.5 * (2 ** (np.arange(0, 27) / 3))
     rows = []
     for center in centers:
         lo, hi = center / (2 ** (1/6)), center * (2 ** (1/6))
@@ -85,9 +94,9 @@ def main():
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg is required")
     records, spectra = [], []
-    for i, (title, page) in enumerate(TRACKS, 1):
+    for i, (artist, title, page) in enumerate(TRACKS, 1):
         try:
-            rec = download_track(title, page, i)
+            rec = download_track(artist, title, page, i)
             spectrum = analyze_wav(rec["wav_path"])
             rec["duration_analysis"] = "full track"
             rec["status"] = "analyzed"
@@ -100,11 +109,11 @@ def main():
     if not spectra:
         raise RuntimeError("No audio tracks could be analyzed")
     matrix = np.vstack(spectra)
-    centers = (31.5 * (2 ** (np.arange(1, 29) / 3))).tolist()
+    centers = (31.5 * (2 ** (np.arange(0, 27) / 3))).tolist()
     result = {
         "profile": "FMA CC BY reggaeton-tagged pilot; not a commercial-industry reference",
         "source": "Free Music Archive; individual track pages and CC BY declarations",
-        "artist_count": 1,
+        "artist_count": len(set(r.get("artist") for r in records if r.get("status") == "analyzed")),
         "track_count": len(spectra),
         "track_records": records,
         "method": "Mono 44.1 kHz decode; Hann STFT 8192/4096; average frame power; integrate one-third-octave bands; convert to dB density; subtract each track's mean band level; aggregate tracks equally.",
