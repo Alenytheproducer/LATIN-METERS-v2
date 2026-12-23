@@ -1,0 +1,23 @@
+name: Probe open reggaeton reference audio
+on:
+  push:
+    branches:
+      - research/tonal-reference-data
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inspect CC BY FMA track pages for downloadable audio
+        run: python research/tonal_reference/probe_fma.py
+      - name: Upload probe results
+        uses: actions/upload-artifact@v4
+        with:
+          name: fma-audio-probe
+          path: fma_probe.json
