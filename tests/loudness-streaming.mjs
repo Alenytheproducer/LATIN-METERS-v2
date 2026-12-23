@@ -8,6 +8,7 @@ const fnMatch = html.match(/function truePeak\(samples\) \{[\s\S]*?\n  \}/);
 assert.ok(firMatch, 'No se encontraron los coeficientes True Peak del código principal.');
 assert.ok(fnMatch, 'No se encontró la función True Peak del código principal.');
 
+const truePeakFir = vm.runInNewContext(firMatch[1]);
 const truePeak = vm.runInNewContext(`var truePeakFir = ${firMatch[1]}; ${fnMatch[0]}; truePeak;`);
 
 
