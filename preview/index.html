@@ -1354,13 +1354,13 @@
     var bins=leftFreq?leftFreq.length:spectrumSmooth.length, nyquist=sampleRate/2, pts=[], peakPts=[];
     if(!spectrumPeak||spectrumPeak.length!==bins){spectrumPeak=new Float32Array(bins);spectrumSmooth=new Float32Array(bins);for(var z=0;z<bins;z++){spectrumPeak[z]=-120;spectrumSmooth[z]=-120;}spectrumLastTime=0;}
     var now=Date.now(),dt=spectrumLastTime?Math.min(0.1,(now-spectrumLastTime)/1000):1/60;spectrumLastTime=now;
-    var attackAlpha=1-Math.exp(-dt/0.035),releaseAlpha=1-Math.exp(-dt/3.0);
+    var attackAlpha=1-Math.exp(-dt/0.035),releaseAlpha=1-Math.exp(-dt/10.0);
     for(var x=0;x<=gw;x++){
       var f=20*Math.pow(1000,x/gw), idx=clamp(Math.round(f/nyquist*(bins-1)),0,bins-1);
       var val=leftFreq?leftFreq[idx]:-120;if(!isFinite(val))val=-120;
       var smoothVal=spectrumSmooth[idx];var alpha=val>smoothVal?attackAlpha:releaseAlpha;
       spectrumSmooth[idx]=smoothVal+alpha*(val-smoothVal);
-      spectrumPeak[idx]=Math.max(spectrumSmooth[idx],spectrumPeak[idx]-0.22*dt*60);
+      spectrumPeak[idx]=Math.max(spectrumSmooth[idx],spectrumPeak[idx]-0.066*dt*60);
       var y=clamp((0-spectrumSmooth[idx])/80,0,1)*gh;
       var py=clamp((0-spectrumPeak[idx])/80,0,1)*gh;
       pts.push({x:x,y:y});peakPts.push({x:x,y:py});
