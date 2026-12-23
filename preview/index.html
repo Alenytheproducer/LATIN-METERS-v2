@@ -1578,7 +1578,7 @@
           var averageDb=10*Math.log10(powerSum/powerCount),harmonicNumber=0;
           for(var hn=1;hn<=powerCount;hn++)harmonicNumber+=1/hn;
           var expectedNoisePeak=10*Math.log10(harmonicNumber);
-          val=powerCount<=2||rawMaxVal-averageDb>expectedNoisePeak?maxVal:averageDb;
+          val=powerCount<=4||rawMaxVal-averageDb>expectedNoisePeak?maxVal:averageDb;
         }
       }
       var smoothVal=spectrumSmooth[x];
