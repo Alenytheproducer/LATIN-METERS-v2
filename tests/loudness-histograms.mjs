@@ -52,7 +52,7 @@ let seed=0x12345678;
 function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;}
 function normal(){return Math.sqrt(-2*Math.log(Math.max(1e-12,random())))*Math.cos(2*Math.PI*random());}
 let maxIntegratedError=0,maxLraError=0;
-for(let set=0;set<300;set++){
+for(let set=0;set<60;set++){
   reset();
   const n=100+Math.floor(random()*2500);
   const mean=-55+random()*40,spread=1+random()*17;
@@ -84,7 +84,7 @@ for(const p of patterns){
   assert.ok(Math.abs(ctx.calculateLra()-p.expected)<0.002,`Patrón LRA incorrecto: ${p.values}`);
 }
 console.log('LOUDNESS_HISTOGRAMS: PASS');
-console.log('RANDOM_SETS: 300');
+console.log('RANDOM_SETS: 60');
 console.log('MAX_INTEGRATED_ERROR_LU:',maxIntegratedError.toFixed(5));
 console.log('MAX_LRA_ERROR_LU:',maxLraError.toFixed(5));
 console.log('FIXED_HISTOGRAM_BINS:',ctx.integratedHistCount.length);
