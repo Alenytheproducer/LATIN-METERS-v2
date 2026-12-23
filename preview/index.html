@@ -2134,6 +2134,12 @@
     if(snapshot.durationSeconds<0.4) {
       return {state:'incomplete',findings:findings.concat(['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.'])};
     }
+    if(snapshot.context==='vocal') {
+      var vocalPeak=snapshot.maxSamplePeakDb>-119.9?snapshot.maxSamplePeakDb.toFixed(1)+' dBFS':'sin pico medible';
+      var vocalRms=snapshot.rmsDbfs!==null?snapshot.rmsDbfs.toFixed(1)+' dBFS':'RMS no disponible';
+      findings.push('LECTURA DE CAPTURA VOCAL · pico de muestra máximo: '+vocalPeak+'; RMS de la ventana actual: '+vocalRms+'; canales: '+snapshot.channels+'. Son mediciones de nivel, no una valoración de la interpretación ni de la calidad sonora.');
+      findings.push('PARA EL SIGUIENTE DIAGNÓSTICO VOCAL hacen falta escucha y comprobaciones específicas: ruido entre frases, consonantes/sibilancia, plosivas, afinación, proximidad y consistencia de interpretación. Este medidor no puede confirmar esos aspectos por sí solo.');
+    }
     if(snapshot.maxSamplePeakDb>=0) {
       findings.push('PICO DE MUESTRA A 0 dBFS O MÁS: se alcanzó el límite digital. Revisa ganancia y posible clipping en la fuente.');
     }
