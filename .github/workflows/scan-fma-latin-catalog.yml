@@ -1,6 +1,9 @@
 name: Scan FMA metadata for Latin candidates
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research/tonal-reference-data
 permissions:
   contents: read
 jobs:
