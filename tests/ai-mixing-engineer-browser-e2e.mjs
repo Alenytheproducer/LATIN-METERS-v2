@@ -3,18 +3,23 @@ import { chromium } from 'playwright';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const appPath=fileURLToPath(new URL('../preview/index.html',import.meta.url));
-function makeVoicePauseWav(seconds=12,sampleRate=48000){
+function makeVoicePauseWav(seconds=11,sampleRate=48000){
   const samples=seconds*sampleRate,dataBytes=samples*2,wav=Buffer.alloc(44+dataBytes);
   wav.write('RIFF',0);wav.writeUInt32LE(36+dataBytes,4);wav.write('WAVE',8);
   wav.write('fmt ',12);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);
   wav.writeUInt16LE(1,22);wav.writeUInt32LE(sampleRate,24);
   wav.writeUInt32LE(sampleRate*2,28);wav.writeUInt16LE(2,32);
   wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(dataBytes,40);
+  // Xorshift32 determinista: ruido blanco con RMS objetivo cercano a -60 dBFS.
+  let seed=0x1a2b3c4d;
+  function randomSigned(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/0xffffffff*2-1;}
+  const noiseRms=Math.pow(10,-60/20),noisePeak=noiseRms*Math.sqrt(3);
   for(let i=0;i<samples;i++){
     const t=i/sampleRate;
-    const active=(t<2)||(t>=5&&t<7);
-    const envelope=active?0.16*(0.75+0.25*Math.sin(2*Math.PI*3*t)):0;
-    const sample=Math.max(-1,Math.min(1,envelope*Math.sin(2*Math.PI*220*t)));
+    const active=(t<1.5)||(t>=5&&t<6);
+    const tone=active?Math.SQRT2*Math.pow(10,-18/20)*Math.sin(2*Math.PI*220*t):0;
+    const noise=active?0:randomSigned()*noisePeak;
+    const sample=Math.max(-1,Math.min(1,tone+noise));
     wav.writeInt16LE(Math.round(sample*32767),44+i*2);
   }
   return wav;
@@ -25,29 +30,37 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL(appPath).href);
-  await page.locator('#aiAudioFile').setInputFiles({name:'synthetic-vocal-with-pauses.wav',mimeType:'audio/wav',buffer:wav});
+  await page.locator('#aiAudioFile').setInputFiles({name:'synthetic-vocal-with-minus-60dbfs-noise-floor.wav',mimeType:'audio/wav',buffer:wav});
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('AUDIO LISTO'),null,{timeout:15000});
   await page.locator('#aiSignalContext').selectOption('vocal');
   await page.locator('#aiAudioPlay').click();
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('ANALIZANDO'),null,{timeout:10000});
-  // Primeros 2 s son tono; la pausa calibrable comienza después.
-  await page.waitForTimeout(2300);
+  // El tono termina a 1,5 s; calibrar dentro del fondo determinista de aproximadamente -60 dBFS.
+  await page.waitForTimeout(1800);
   assert.equal(await page.locator('#aiVocalCalibrate').isDisabled(),false,'calibration must be available during vocal playback');
   await page.locator('#aiVocalCalibrate').click();
   await page.waitForFunction(()=>document.querySelector('#aiVocalCalibrationStatus')?.textContent.includes('FONDO CALIBRADO'),null,{timeout:7000});
   const calibration=await page.locator('#aiVocalCalibrationStatus').textContent();
-  assert.match(calibration,/FONDO CALIBRADO/,'stable pause should calibrate');
-  // Let the tracker observe the remainder of the first pause.
-  await page.waitForTimeout(1800);
+  assert.match(calibration,/FONDO CALIBRADO/,'stable non-silent background should calibrate');
+  const floorMatch=calibration.match(/FONDO CALIBRADO · (-?[0-9.]+) dBFS · UMBRAL (-?[0-9.]+) dBFS/);
+  assert.ok(floorMatch,'calibration must expose measured floor and threshold');
+  const measuredFloor=Number(floorMatch[1]),measuredThreshold=Number(floorMatch[2]);
+  assert.ok(measuredFloor>=-66&&measuredFloor<=-54,`noise floor should be near -60 dBFS, got ${measuredFloor}`);
+  assert.ok(Math.abs(measuredThreshold-(measuredFloor+10))<=0.11,'threshold must be measured floor + 10 dB');
+  // El tono vuelve de 5 a 6 s para interrumpir la pausa; luego vuelve el fondo bajo.
+  await page.waitForTimeout(3500);
   const metrics=await page.locator('#aiMetricsSnapshot').textContent();
   assert.match(metrics,/VOZ · PAUSAS ≥150 ms [1-9]\d*/,'post-calibration silence must register at least one sustained low-level segment');
   const durationMatch=metrics.match(/DURACIÓN ([0-9.]+) s/);
   assert.ok(durationMatch&&Number(durationMatch[1])>=0.15,'detected segment duration must be at least 150 ms');
+  const percentMatch=metrics.match(/BAJO UMBRAL ([0-9.]+)%/);
+  if(percentMatch)assert.ok(Number(percentMatch[1])<=100,'low-level percentage must never exceed 100%');
+  assert.ok(!/VOZ · PAUSAS ≥150 ms 0(?:\\D|$)/.test(metrics),'active tone must not erase all detected low-level pauses');
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
-  console.log('AI_MIXING_ENGINEER_VOCAL_PAUSE_BROWSER_E2E: PASS');
-  console.log('CALIBRATION:',calibration);
+  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_BROWSER_E2E: PASS');
+  console.log('CALIBRATION:',calibration);\n  console.log('MEASURED_FLOOR_DBFS:',measuredFloor,'THRESHOLD_DBFS:',measuredThreshold);
   console.log('METRICS:',metrics.split('\n').filter(x=>x.includes('VOZ · PAUSAS')||x.includes('VOZ · TIEMPO ANALIZADO')).join(' | '));
   console.log('BROWSER_ERRORS:',JSON.stringify(errors));
 }finally{
