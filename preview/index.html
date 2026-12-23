@@ -1447,6 +1447,7 @@
   if (vCanvas) { vCanvas.width = 74 * sc; vCanvas.height = 74 * sc; }
 
   var mt = 0;
+  var micWaveHistory = [];
   function animMini() {
     mt += 0.03;
     if (unit && unit.classList.contains('is-mini')) {
@@ -1474,64 +1475,64 @@
         wCtx.moveTo(0, limitBot); wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Waveform real del micrófono: picos positivos y negativos por columna.
+        // Waveform estilo audio de FL Studio: historial continuo de picos del micrófono.
         var mic = window.__latinMicData;
-        var live = mic && mic.time && mic.time.length > 0;
-        for (var i = 0; i <= count; i++) {
-          var x = i / count * gw;
-          var upper = 0, lower = 0;
-          if (live) {
-            var from = Math.floor((i / (count + 1)) * mic.time.length);
-            var to = Math.max(from + 1, Math.floor(((i + 1) / (count + 1)) * mic.time.length));
-            for (var q = from; q < to && q < mic.time.length; q++) {
-              var sample = (mic.time[q] - 128) / 128;
-              if (sample > upper) upper = sample;
-              if (sample < lower) lower = sample;
-            }
-          } else {
-            upper = 0.012;
-            lower = -0.012;
+        var amplitude = 0;
+        if (mic && mic.time && mic.time.length) {
+          var peak = 0, sumSq = 0;
+          for (var q = 0; q < mic.time.length; q++) {
+            var sample = (mic.time[q] - 128) / 128;
+            var absSample = Math.abs(sample);
+            if (absSample > peak) peak = absSample;
+            sumSq += sample * sample;
           }
-          topPts.push({x:x, y:mid - Math.max(0.012, upper) * maxRange});
-          botPts.push({x:x, y:mid - Math.min(-0.012, lower) * maxRange});
+          var rms = Math.sqrt(sumSq / mic.time.length);
+          amplitude = Math.min(1, Math.max(rms * 2.8, peak * 0.82));
         }
+        micWaveHistory.push(amplitude);
+        if (micWaveHistory.length > 280) micWaveHistory.shift();
 
-        // Guías finas del editor
-        wCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        // Fondo y guías
+        wCtx.clearRect(0, 0, ww, wh);
+        wCtx.fillStyle = '#08090C';
+        wCtx.fillRect(0, 0, ww, wh);
+        wCtx.strokeStyle = 'rgba(255,255,255,0.10)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
+        wCtx.moveTo(0, mid); wCtx.lineTo(gw, mid);
         wCtx.moveTo(0, limitTop); wCtx.lineTo(gw, limitTop);
         wCtx.moveTo(0, limitBot); wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Contornos superior e inferior de la señal captada.
-        wCtx.beginPath();
-        for (var t = 0; t < topPts.length; t++) {
-          if (t === 0) wCtx.moveTo(topPts[t].x, topPts[t].y);
-          else wCtx.lineTo(topPts[t].x, topPts[t].y);
+        // Silueta sólida y simétrica: cada columna conserva el pico captado en el tiempo.
+        var upperPts = [], lowerPts = [];
+        for (var i = 0; i < micWaveHistory.length; i++) {
+          var x = (i / 279) * gw;
+          var amp = micWaveHistory[i];
+          var height = Math.max(1.2 * sc, amp * maxRange);
+          upperPts.push({x:x, y:mid-height});
+          lowerPts.push({x:x, y:mid+height});
         }
-        wCtx.strokeStyle = 'rgba(238,240,244,0.96)';
-        wCtx.lineWidth = 1.25 * sc;
-        wCtx.lineJoin = 'round';
-        wCtx.lineCap = 'round';
-        wCtx.shadowColor = 'rgba(255,255,255,0.18)';
-        wCtx.shadowBlur = 2 * sc;
-        wCtx.stroke();
-
-        wCtx.beginPath();
-        for (var b = 0; b < botPts.length; b++) {
-          if (b === 0) wCtx.moveTo(botPts[b].x, botPts[b].y);
-          else wCtx.lineTo(botPts[b].x, botPts[b].y);
+        if (upperPts.length > 1) {
+          wCtx.beginPath();
+          wCtx.moveTo(upperPts[0].x, mid);
+          for (var u = 0; u < upperPts.length; u++) wCtx.lineTo(upperPts[u].x, upperPts[u].y);
+          for (var d = lowerPts.length - 1; d >= 0; d--) wCtx.lineTo(lowerPts[d].x, lowerPts[d].y);
+          wCtx.lineTo(lowerPts[0].x, mid);
+          wCtx.closePath();
+          var waveGrad = wCtx.createLinearGradient(0, limitTop, 0, limitBot);
+          waveGrad.addColorStop(0, 'rgba(225,228,235,0.92)');
+          waveGrad.addColorStop(0.5, 'rgba(155,160,172,0.78)');
+          waveGrad.addColorStop(1, 'rgba(225,228,235,0.92)');
+          wCtx.fillStyle = waveGrad;
+          wCtx.shadowColor = 'rgba(220,225,240,0.22)';
+          wCtx.shadowBlur = 3 * sc;
+          wCtx.fill();
+          wCtx.shadowBlur = 0;
         }
-        wCtx.strokeStyle = 'rgba(238,240,244,0.86)';
-        wCtx.lineWidth = 1.15 * sc;
-        wCtx.stroke();
-        wCtx.shadowBlur = 0;
-
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#9CA3AF';
-        wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
-        wCtx.fillText('0 dB', gw + 4 * sc, limitBot + 3 * sc);
+        wCtx.fillText('LIVE MIC', 5 * sc, 10 * sc);
       }
 
       // Vectorscope Mini circular gris metálico con trazos verdes/cian
