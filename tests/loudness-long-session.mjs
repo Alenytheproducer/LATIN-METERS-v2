@@ -16,7 +16,7 @@ const funcs=[
   extract('addLraShortTerm'),extract('calculateLra'),extract('setupLoudnessProcessor'),
   extract('resetMeters')
 ].join('\n');
-const sampleRate=48000,minutes=10,blockSize=8192,totalBlocks=Math.ceil(sampleRate*60*minutes/blockSize);
+const sampleRate=8000,minutes=10,blockSize=8192,totalBlocks=Math.ceil(sampleRate*60*minutes/blockSize);
 const harness=`
 var sampleRate=${sampleRate},stereoAvailable=true;
 var LOUDNESS_HIST_MIN=-100,LOUDNESS_HIST_MAX=20,INTEGRATED_HIST_STEP=0.001,LRA_HIST_STEP=0.001;
