@@ -6,6 +6,7 @@ on:
     paths:
       - 'preview/index.html'
       - 'tests/loudness-streaming.mjs'
+      - 'tests/loudness-kweighting.mjs'
       - '.github/workflows/loudness-streaming.yml'
   workflow_dispatch:
 
@@ -25,3 +26,5 @@ jobs:
           node-version: 22
       - name: Run True Peak streaming regression tests
         run: node tests/loudness-streaming.mjs
+      - name: Run multi-rate K-weighting regression tests
+        run: node tests/loudness-kweighting.mjs
