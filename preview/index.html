@@ -1239,7 +1239,7 @@
     if(!col)return;
     var segs=col.children;
     for(var i=0;i<segs.length;i++){
-      var ratio=(i+1)/segs.length, on=ratio<=lvl;
+      var ratio=(segs.length-i)/segs.length, on=ratio<=lvl;
       var color=ratio>0.82?'#FF3B30':(ratio>0.54?'#C061FF':'#2EE66B');
       segs[i].style.background=on?color:'#171820';
       segs[i].style.boxShadow=on?'0 0 4px '+color:'none';
@@ -1309,9 +1309,13 @@
     if(!ctx)return;
     var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.39);
     drawGrid(ctx,w,h,r,cx,cy);
-    if(!leftTime||!stereoAvailable||!rightTime){
+    if(!leftTime){
       ctx.fillStyle='#9CA3AF';ctx.font='700 '+(mini?'7':'10')+'px sans-serif';ctx.textAlign='center';
-      ctx.fillText(!leftTime?'SIN SEÑAL':'MONO · SIN ESTÉREO',cx,cy+3);ctx.textAlign='left';return;
+      ctx.fillText('SIN SEÑAL',cx,cy+3);ctx.textAlign='left';return;
+    }
+    if(!stereoAvailable||!rightTime){
+      ctx.fillStyle='#F59E0B';ctx.font='700 '+(mini?'7':'10')+'px sans-serif';ctx.textAlign='center';
+      ctx.fillText(mini?'MONO':'MONO · SIN ESTÉREO',cx,cy+3);ctx.textAlign='left';return;
     }
     var n=Math.min(leftTime.length,rightTime.length),stride=Math.max(1,Math.floor(n/(mini?170:500)));
     ctx.beginPath();var started=false;
@@ -1321,6 +1325,8 @@
       if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
     }
     ctx.strokeStyle='#34EE77';ctx.lineWidth=mini?1:1.5;ctx.shadowColor='#2EE66B';ctx.shadowBlur=mini?3:7;ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#34EE77';ctx.font='700 '+(mini?'7':'9')+'px sans-serif';ctx.textAlign='center';
+    ctx.fillText('ESTÉREO',cx,cy+r+ (mini?10:15));ctx.textAlign='left';
   }
   function drawMiniWave() {
     if(!miniWaveCtx)return;
@@ -1470,8 +1476,10 @@
       var AC=window.AudioContext||window.webkitAudioContext;
       audioContext=new AC();await audioContext.resume();sampleRate=audioContext.sampleRate;
       source=audioContext.createMediaStreamSource(stream);
-      var settings=stream.getAudioTracks()[0].getSettings?stream.getAudioTracks()[0].getSettings():{};
-      stereoAvailable=!!(settings.channelCount&&settings.channelCount>=2);
+      var audioTrack=stream.getAudioTracks()[0];
+      var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
+      var reportedChannels=Number(settings.channelCount)||0;
+      stereoAvailable=reportedChannels>=2 || (!reportedChannels && Number(source.channelCount)>=2);
       leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=4096;leftAnalyser.smoothingTimeConstant=0.15;
       leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
       if(stereoAvailable){
@@ -1489,6 +1497,20 @@
       setText('micStatus',err&&err.name==='NotAllowedError'?'PERMISO DENEGADO':'MICRÓFONO NO DISPONIBLE');
     }finally{if(micButton)micButton.disabled=false;}
   }
+  var rackUnit=document.querySelector('.rack-unit');
+  var modeMini=byId('btnModeMini'),modeNorm=byId('btnModeNorm');
+  var miniStay=byId('miniStayBtn'),miniToNorm=byId('miniToNormBtn');
+  function setRackMode(mini){
+    if(!rackUnit)return;
+    rackUnit.classList.toggle('is-mini',mini);
+    if(modeMini)modeMini.classList.toggle('active',mini);
+    if(modeNorm)modeNorm.classList.toggle('active',!mini);
+    if(miniStay)miniStay.classList.toggle('active',mini);
+  }
+  if(modeMini)modeMini.addEventListener('click',function(){setRackMode(true);});
+  if(modeNorm)modeNorm.addEventListener('click',function(){setRackMode(false);});
+  if(miniStay)miniStay.addEventListener('click',function(){setRackMode(true);});
+  if(miniToNorm)miniToNorm.addEventListener('click',function(){setRackMode(false);});
   if(micButton)micButton.addEventListener('click',function(){if(stream)stopMic();else startMic();});
   var resetNormal=byId('btnRstLoud'),resetMini=byId('miniRstBtn');
   if(resetNormal)resetNormal.addEventListener('click',resetMeters);
