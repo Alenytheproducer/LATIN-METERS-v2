@@ -1,0 +1,21 @@
+name: Scan FMA metadata for Latin candidates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/tonal-reference-data
+      - name: Install Python dependencies
+        run: python -m pip install pandas
+      - name: Scan FMA metadata (no audio download)
+        run: python research/tonal_reference/scan_fma_metadata.py
+      - name: Upload candidate report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fma-latin-catalog-scan
+          path: fma_catalog_scan/
