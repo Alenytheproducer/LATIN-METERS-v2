@@ -1546,10 +1546,18 @@
     for(var x=0;x<=gw;x++){
       var fLow=20*Math.pow(1000,Math.max(0,x-0.5)/gw),fHigh=20*Math.pow(1000,Math.min(gw,x+0.5)/gw);
       fLow=Math.max(20,Math.min(nyquist,fLow));fHigh=Math.max(fLow,Math.min(nyquist,fHigh));
-      var first=clamp(Math.floor(fLow/binHz),0,Math.max(0,spectrumBinCount-1)),last=clamp(Math.ceil(fHigh/binHz),0,Math.max(0,spectrumBinCount-1));
-      if(last<first)last=first;
-      var val=-120;
-      if(hasSignal){for(var bi=first;bi<=last;bi++){for(var sc=0;sc<spectrumChannels.length;sc++){var binVal=spectrumChannels[sc][bi];if(isFinite(binVal)&&binVal>val)val=binVal;}}}
+      var first=clamp(Math.ceil(fLow/binHz),1,Math.max(1,spectrumBinCount-1)),last=clamp(Math.floor(fHigh/binHz),1,Math.max(1,spectrumBinCount-1));
+      if(last<first){var nearest=clamp(Math.round(((fLow+fHigh)*0.5)/binHz),1,Math.max(1,spectrumBinCount-1));first=nearest;last=nearest;}
+      var powerSum=0,powerCount=0,val=-120;
+      if(hasSignal){
+        for(var bi=first;bi<=last;bi++){
+          for(var sc=0;sc<spectrumChannels.length;sc++){
+            var binVal=spectrumChannels[sc][bi];
+            if(isFinite(binVal)){powerSum+=Math.pow(10,binVal/10);powerCount++;}
+          }
+        }
+        if(powerCount>0)val=10*Math.log10(powerSum/powerCount);
+      }
       var smoothVal=spectrumSmooth[x];
       if(hasSignal){
         var alpha=val>smoothVal?attackAlpha:activeReleaseAlpha;
@@ -2016,11 +2024,11 @@
       var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
       var reportedChannels=Number(settings.channelCount)||0;
       stereoAvailable=reportedChannels>=2 || (!reportedChannels && Number(source.channelCount)>=2);
-      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=8192;leftAnalyser.smoothingTimeConstant=0.15;
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.smoothingTimeConstant=0;
       leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
       if(stereoAvailable){
         splitter=audioContext.createChannelSplitter(2);source.connect(splitter);
-        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=8192;rightAnalyser.smoothingTimeConstant=0.15;
+        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.smoothingTimeConstant=0;
         rightTime=new Float32Array(rightAnalyser.fftSize);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
         splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
       }else source.connect(leftAnalyser);
@@ -2096,8 +2104,8 @@
       }
       testNodes.forEach(function(node){node.start(audioContext.currentTime+0.01);});
       source=merger;testActive=true;stereoAvailable=true;
-      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=8192;leftAnalyser.smoothingTimeConstant=0.15;
-      rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=8192;rightAnalyser.smoothingTimeConstant=0.15;
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.smoothingTimeConstant=0;
+      rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.smoothingTimeConstant=0;
       leftTime=new Float32Array(leftAnalyser.fftSize);rightTime=new Float32Array(rightAnalyser.fftSize);
       leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
       splitter=audioContext.createChannelSplitter(2);source.connect(splitter);splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
