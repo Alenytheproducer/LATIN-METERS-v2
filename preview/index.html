@@ -1628,9 +1628,9 @@
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
-    maxTruePeakDb=Math.max(maxTruePeakDb,truePeakDb);
     rmsDb=db(stereoAvailable?Math.sqrt((l.energy+r.energy)/2):l.rms);
     truePeakDb=db(stereoAvailable?Math.max(truePeak(leftTime),truePeak(rightTime)):truePeak(leftTime));
+    maxTruePeakDb=Math.max(maxTruePeakDb,truePeakDb);
     var phaseTarget;
     if(l.rms<1e-6&&r.rms<1e-6)phaseTarget=0;
     else if(!stereoAvailable||!rightTime)phaseTarget=1;
