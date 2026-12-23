@@ -1351,17 +1351,32 @@
     f.x2=f.x1; f.x1=x; f.y2=f.y1; f.y1=y;
     return y;
   }
-  function makeKFilters() {
-    // Exact ITU-R BS.1770-5 K-weighting coefficients at 48 kHz.
-    // Stage 1: pre-filter high-frequency shelf; Stage 2: RLB high-pass.
+  function makeKFilters(rate) {
+    // ITU-R BS.1770 K-weighting, redesigned for the actual AudioContext rate.
+    // Bilinear-transform analog prototype; reproduces the published 48 kHz values.
+    var fs=Number(rate);
+    if(!isFinite(fs)||fs<8000)throw new Error("Frecuencia de muestreo no válida para K-weighting.");
     function stage(b0,b1,b2,a1,a2) {
       return {b0:b0,b1:b1,b2:b2,a1:a1,a2:a2,x1:0,x2:0,y1:0,y2:0};
     }
+    var f0=1681.974450955533,gainDb=3.999843853973347,q=0.7071752369554196;
+    var k=Math.tan(Math.PI*f0/fs),vh=Math.pow(10,gainDb/20),vb=Math.pow(vh,0.4996667741545416);
+    var den=1+k/q+k*k;
+    var shelf=stage(
+      (vh+vb*k/q+k*k)/den,
+      2*(k*k-vh)/den,
+      (vh-vb*k/q+k*k)/den,
+      2*(k*k-1)/den,
+      (1-k/q+k*k)/den
+    );
+    f0=38.13547087602444;q=0.5003270373238773;
+    k=Math.tan(Math.PI*f0/fs);den=1+k/q+k*k;
+    var hp=stage(1,-2,1,2*(k*k-1)/den,(1-k/q+k*k)/den);
     return {
-      lShelf:stage(1.53512485958697,-2.69169618940638,1.19839281085285,-1.69065929318241,0.73248077421585),
-      lHp:stage(1.0,-2.0,1.0,-1.99004745483398,0.99007225036621),
-      rShelf:stage(1.53512485958697,-2.69169618940638,1.19839281085285,-1.69065929318241,0.73248077421585),
-      rHp:stage(1.0,-2.0,1.0,-1.99004745483398,0.99007225036621)
+      lShelf:stage(shelf.b0,shelf.b1,shelf.b2,shelf.a1,shelf.a2),
+      lHp:stage(hp.b0,hp.b1,hp.b2,hp.a1,hp.a2),
+      rShelf:stage(shelf.b0,shelf.b1,shelf.b2,shelf.a1,shelf.a2),
+      rHp:stage(hp.b0,hp.b1,hp.b2,hp.a1,hp.a2)
     };
   }
   function kWeightedEnergy(data, hp, shelf) {
@@ -2101,7 +2116,7 @@
         channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false
       }});
       var AC=window.AudioContext||window.webkitAudioContext;
-      audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;if(sampleRate!==48000){throw new Error("LATIN METERS requiere AudioContext a 48000 Hz para K-weighting calibrado.");}
+      audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;
       source=audioContext.createMediaStreamSource(stream);
       var audioTrack=stream.getAudioTracks()[0];
       var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
@@ -2122,7 +2137,7 @@
         tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
         splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
       }else source.connect(tonalLeftAnalyser);
-      kFilters=makeKFilters();resetMeters();setupLoudnessProcessor();
+      kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();
       setText('micStatus',stereoAvailable?'ENTRADA ESTÉREO REAL':'ENTRADA MONO · FASE +1');
       micButton.classList.add('active');micButton.textContent='DESACTIVAR MICRÓFONO';
       loop();
@@ -2196,7 +2211,7 @@
       tonalRightAnalyser=audioContext.createAnalyser();tonalRightAnalyser.fftSize=32768;tonalRightAnalyser.smoothingTimeConstant=0.15;
       tonalLeftFreq=new Float32Array(tonalLeftAnalyser.frequencyBinCount);tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
       splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
-      kFilters=makeKFilters();resetMeters();setupLoudnessProcessor();
+      kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();
       setText("micStatus","TEST "+wave.toUpperCase()+" · "+mode.toUpperCase());
       if(testButton){testButton.classList.add("active");testButton.textContent="DETENER PRUEBA";}
       if(micButton){micButton.classList.remove("active");micButton.textContent="ACTIVAR MICRÓFONO";}
