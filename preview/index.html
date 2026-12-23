@@ -1035,6 +1035,10 @@
                       <div class="metric-plr" id="plrReadout">--.- dB</div>
                     </div>
                     <div class="metric-item">
+                      <div class="metric-tag">LOUDNESS RANGE</div>
+                      <div class="metric-plr" id="lraReadout">--.- LU</div>
+                    </div>
+                    <div class="metric-item">
                       <div class="metric-tag">RMS AES17</div>
                       <div class="metric-plr" id="rmsReadout" style="color:#34EE77;text-shadow:0 0 8px rgba(52,238,119,0.45);">--.- dBFS</div>
                     </div>
@@ -1208,10 +1212,10 @@
   var leftAnalyser = null, rightAnalyser = null, frameId = 0;
   var leftTime = null, rightTime = null, leftFreq = null, rightFreq = null;
   var stereoAvailable = false, sampleRate = 48000;
-  var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, loudnessBlocks = [];
+  var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, loudnessBlocks = [], lraShortTermValues = [];
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
-  var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
+  var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
   var lufsMode = "integrated";
   var correlationLastTime = 0;
@@ -1297,6 +1301,24 @@
     if (!gated.length) return null;
     var mean = gated.reduce(function(a,b){return a+b;},0)/gated.length;
     return -0.691 + 10*Math.log10(mean);
+  }
+  // EBU Tech 3342: 3 s short-term values, -70 LUFS absolute gate,
+  // -20 LU relative gate, and the 95th minus 10th percentile.
+  function calculateLra(values) {
+    var absolute = values.filter(function(v){return Number.isFinite(v) && v >= -70;});
+    if (absolute.length < 2) return null;
+    var meanPower = absolute.reduce(function(sum,v){return sum+Math.pow(10,v/10);},0)/absolute.length;
+    if (!(meanPower > 0)) return null;
+    var relativeGate = 10*Math.log10(meanPower)-20;
+    var gated = absolute.filter(function(v){return v >= relativeGate;}).sort(function(a,b){return a-b;});
+    if (gated.length < 2) return null;
+    var lowIndex = Math.round((gated.length-1)*0.10);
+    var highIndex = Math.round((gated.length-1)*0.95);
+    return Math.max(0,gated[highIndex]-gated[lowIndex]);
+  }
+  function updateLraReadout() {
+    var value = lraValue===null ? "--.- LU" : lraValue.toFixed(1)+" LU";
+    setText("lraReadout",value);
   }
   function selectedLufs() {
     if (lufsMode === "momentary") return momentaryLufs;
@@ -1643,13 +1665,15 @@
           momentaryLufs=energySum>0?(-0.691+10*Math.log10(energySum/blockSamples)):null;
           shortTermLufs=shortEnergyCount===shortBlockSamples&&shortEnergySum>0?(-0.691+10*Math.log10(shortEnergySum/shortBlockSamples)):null;
           if(momentaryLufs!==null)maxMomentaryLufs=maxMomentaryLufs===null?momentaryLufs:Math.max(maxMomentaryLufs,momentaryLufs);
-          if(shortTermLufs!==null)maxShortTermLufs=maxShortTermLufs===null?shortTermLufs:Math.max(maxShortTermLufs,shortTermLufs);
+          if(shortTermLufs!==null){maxShortTermLufs=maxShortTermLufs===null?shortTermLufs:Math.max(maxShortTermLufs,shortTermLufs);lraShortTermValues.push(shortTermLufs);}
           loudnessBlocks.push(energySum/blockSamples);
           // Integrated gating is unchanged; recalculate once per second instead of every 100 ms.
           integratedUpdateHops++;
           if(integratedUpdateHops>=10) {
             integratedUpdateHops=0;
             integratedLufs=integratedLoudness();
+            lraValue=calculateLra(lraShortTermValues);
+            updateLraReadout();
             plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
           }
         }
@@ -1679,10 +1703,10 @@
   }
   function resetMeters(preserveSpectrum) {
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
-    loudnessBlocks=[];integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakTailL=null;truePeakTailR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
+    loudnessBlocks=[];lraShortTermValues=[];lraValue=null;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakTailL=null;truePeakTailR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
-    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
+    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','--.- LU');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
     var rmsReadout = byId('rmsReadout');
     if(rmsReadout){rmsReadout.style.color='#34EE77';rmsReadout.style.textShadow='0 0 8px rgba(52,238,119,0.45)';}
     var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
