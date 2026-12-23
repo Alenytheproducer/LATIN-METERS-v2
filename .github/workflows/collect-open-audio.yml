@@ -1,11 +1,9 @@
 name: Collect and analyze open-licensed Latin audio
-on:
+'on':
   workflow_dispatch:
   push:
     branches:
       - research/tonal-audio-expansion
-    paths:
-      - research/tonal_reference/run_collect.txt
 permissions:
   contents: read
 jobs:
@@ -32,14 +30,7 @@ jobs:
           mkdir -p deliverable
           cp tonal_reference_pilot.json tonal_reference_pilot.csv deliverable/
           cp -r audio deliverable/
-          cat > deliverable/README.txt <<'EOF'
-LATIN METERS - OPEN AUDIO RESEARCH BUNDLE
-Source: Free Music Archive individual track pages.
-Only tracks whose pages declared CC BY 4.0 or CC0 1.0 were downloaded.
-MP3 files are original source downloads. WAV files are decoded 44.1 kHz stereo float PCM for analysis.
-Please retain attribution and license links in tonal_reference_pilot.json when reusing CC BY tracks.
-This is a small exploratory dataset, not a validated commercial reggaeton target curve.
-EOF
+          printf '%s\n' 'LATIN METERS - OPEN AUDIO RESEARCH BUNDLE' 'Source: Free Music Archive individual track pages.' 'Only tracks whose pages declared CC BY 4.0 or CC0 1.0 were downloaded.' 'MP3 files are original source downloads. WAV files are decoded 44.1 kHz stereo float PCM for analysis.' 'Retain attribution and license links in tonal_reference_pilot.json when reusing CC BY tracks.' 'Small exploratory dataset; not a validated commercial reggaeton target curve.' > deliverable/README.txt
           cd deliverable && zip -qr ../latin-audio-research-bundle.zip .
       - name: Upload audio bundle and analysis reports
         uses: actions/upload-artifact@v4
