@@ -1354,18 +1354,25 @@
     var bins=leftFreq?leftFreq.length:spectrumSmooth.length, nyquist=sampleRate/2, pts=[], peakPts=[];
     if(!spectrumPeak||spectrumPeak.length!==bins){spectrumPeak=new Float32Array(bins);spectrumSmooth=new Float32Array(bins);for(var z=0;z<bins;z++){spectrumPeak[z]=-120;spectrumSmooth[z]=-120;}spectrumLastTime=0;}
     var now=Date.now(),dt=spectrumLastTime?Math.min(0.1,(now-spectrumLastTime)/1000):1/60;spectrumLastTime=now;
-    var attackAlpha=1-Math.exp(-dt/0.035),releaseAlpha=1-Math.exp(-dt/10.0);
+    var hasSignal=!!leftFreq&&leftRms>1e-6;
+    var attackAlpha=1-Math.exp(-dt/0.035),activeReleaseAlpha=1-Math.exp(-dt/0.18);
     for(var x=0;x<=gw;x++){
       var f=20*Math.pow(1000,x/gw), idx=clamp(Math.round(f/nyquist*(bins-1)),0,bins-1);
-      var val=leftFreq?leftFreq[idx]:-120;if(!isFinite(val))val=-120;
-      var smoothVal=spectrumSmooth[idx];var alpha=val>smoothVal?attackAlpha:releaseAlpha;
-      spectrumSmooth[idx]=smoothVal+alpha*(val-smoothVal);
-      spectrumPeak[idx]=Math.max(spectrumSmooth[idx],spectrumPeak[idx]-0.066*dt*60);
+      var val=hasSignal?leftFreq[idx]:-120;if(!isFinite(val))val=-120;
+      var smoothVal=spectrumSmooth[idx];
+      if(hasSignal){
+        var alpha=val>smoothVal?attackAlpha:activeReleaseAlpha;
+        spectrumSmooth[idx]=smoothVal+alpha*(val-smoothVal);
+        spectrumPeak[idx]=Math.max(spectrumSmooth[idx],spectrumPeak[idx]-0.22*dt*60);
+      }else{
+        spectrumSmooth[idx]=Math.max(-120,smoothVal-8*dt);
+        spectrumPeak[idx]=Math.max(spectrumSmooth[idx],Math.max(-120,spectrumPeak[idx]-8*dt));
+      }
       var y=clamp((0-spectrumSmooth[idx])/80,0,1)*gh;
       var py=clamp((0-spectrumPeak[idx])/80,0,1)*gh;
       pts.push({x:x,y:y});peakPts.push({x:x,y:py});
     }
-    if(!leftFreq&&spectrumReleaseActive){var settled=true;for(var si=0;si<=gw;si++){var sf=20*Math.pow(1000,si/gw),sidx=clamp(Math.round(sf/nyquist*(bins-1)),0,bins-1);if(spectrumSmooth[sidx]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
+    if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<=gw;si++){var sf=20*Math.pow(1000,si/gw),sidx=clamp(Math.round(sf/nyquist*(bins-1)),0,bins-1);if(spectrumSmooth[sidx]>-119.5||spectrumPeak[sidx]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
     ctx.beginPath();ctx.moveTo(0,gh);for(var p=0;p<pts.length;p++)ctx.lineTo(pts[p].x,pts[p].y);ctx.lineTo(gw,gh);ctx.closePath();
     var grad=ctx.createLinearGradient(0,0,0,gh);grad.addColorStop(0,'rgba(46,230,107,0.28)');grad.addColorStop(1,'rgba(46,230,107,0)');ctx.fillStyle=grad;ctx.fill();
     ctx.beginPath();for(var q=0;q<pts.length;q++)q?ctx.lineTo(pts[q].x,pts[q].y):ctx.moveTo(pts[q].x,pts[q].y);
@@ -1585,7 +1592,7 @@
     if(silentGain){try{silentGain.disconnect();}catch(e){}}
     loudnessProcessor=null;silentGain=null;
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;
-    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
+    leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
     window.__latinMicData=null;history=[];spectrumLastTime=0;resetMeters(true);
     setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','MICRÓFONO APAGADO');
