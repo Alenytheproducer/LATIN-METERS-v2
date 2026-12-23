@@ -2141,7 +2141,7 @@
     if(!target)return;
     var result=evaluateAiDiagnostics(buildAiMetricsSnapshot());
     var title=result.state==='incomplete'?'DIAGNÓSTICO · ESPERANDO DATOS':(result.state==='attention'?'DIAGNÓSTICO · REVISAR':'DIAGNÓSTICO · PRELIMINAR');
-    target.textContent=title+'\\n'+result.findings.map(function(item){return '• '+item;}).join('\\n');
+    target.textContent=title+'\n'+result.findings.map(function(item){return '• '+item;}).join('\n');
   }
   function renderAiMetricsSnapshot() {
     var target=byId('aiMetricsSnapshot');
