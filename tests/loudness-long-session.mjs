@@ -16,7 +16,7 @@ const funcs=[
   extract('addLraShortTerm'),extract('calculateLra'),extract('setupLoudnessProcessor'),
   extract('resetMeters')
 ].join('\n');
-const sampleRate=48000,minutes=10,blockSize=1024,totalBlocks=Math.ceil(sampleRate*60*minutes/blockSize);
+const sampleRate=48000,minutes=10,blockSize=8192,totalBlocks=Math.ceil(sampleRate*60*minutes/blockSize);
 const harness=`
 var sampleRate=${sampleRate},stereoAvailable=true;
 var LOUDNESS_HIST_MIN=-100,LOUDNESS_HIST_MAX=20,INTEGRATED_HIST_STEP=0.001,LRA_HIST_STEP=0.001;
@@ -38,17 +38,17 @@ function setText(){} function setDynamicPlrColor(){} function byId(){return null
 `;
 const ctx=vm.createContext({});
 vm.runInContext(harness+funcs,ctx);
-vm.runInContext('setupLoudnessProcessor()',ctx);
+vm.runInContext('setupLoudnessProcessor();truePeakBufferL=new Float32Array(8192+12);truePeakBufferR=new Float32Array(8192+12)',ctx);
 const results=vm.runInContext(`
-const left=new Float32Array(1024),right=new Float32Array(1024),output=new Float32Array(1024);
+const left=new Float32Array(${blockSize}),right=new Float32Array(${blockSize}),output=new Float32Array(${blockSize});
 const event={inputBuffer:{numberOfChannels:2,getChannelData:(ch)=>ch===0?left:right},outputBuffer:{numberOfChannels:1,getChannelData:()=>output}};
 const callback=loudnessProcessor.onaudioprocess;
 const refs={energyRing,shortEnergyRing,truePeakBufferL,truePeakBufferR,integratedHistCount,lraHistCount,integratedHistPower,lraHistPower};
 let seed=0x12345678;
 for(let block=0;block<${totalBlocks};block++){
-  const segment=Math.floor(block/Math.max(1,Math.floor(${sampleRate}/1024)*60));
-  for(let i=0;i<1024;i++){
-    const n=block*1024+i;
+  const segment=Math.floor(block/Math.max(1,Math.floor(${sampleRate}/${blockSize})*60));
+  for(let i=0;i<${blockSize};i++){
+    const n=block*${blockSize}+i;
     let value;
     if(segment===0)value=.5*Math.sin(2*Math.PI*997*n/sampleRate);
     else if(segment===1)value=.1*Math.sin(2*Math.PI*997*n/sampleRate);
@@ -70,10 +70,10 @@ if(energyRing.length!==Math.round(sampleRate*.4)||shortEnergyRing.length!==Math.
 if(integratedHistCount.length!==120001||lraHistCount.length!==120001)throw new Error('Los histogramas crecieron.');
 if(energyRing!==refs.energyRing||shortEnergyRing!==refs.shortEnergyRing||truePeakBufferL!==refs.truePeakBufferL||truePeakBufferR!==refs.truePeakBufferR)throw new Error('Se reemplazó un buffer durante el flujo.');
 if(integratedHistCount!==refs.integratedHistCount||lraHistCount!==refs.lraHistCount||integratedHistPower!==refs.integratedHistPower||lraHistPower!==refs.lraHistPower)throw new Error('Se reemplazó un histograma durante el flujo.');
-if(beforeReset.elapsed<${totalBlocks}*1024)throw new Error('Contador de muestras inconsistente.');
+if(beforeReset.elapsed<${totalBlocks}*${blockSize})throw new Error('Contador de muestras inconsistente.');
 resetMeters(true);
 if(integratedHistTotal!==0||lraHistTotal!==0||loudnessElapsedSamples!==0||energyCount!==0||shortEnergyCount!==0||truePeakBufferL!==null||truePeakBufferR!==null)throw new Error('Reset tras estrés incompleto.');
-({blocks:${totalBlocks},samples:${totalBlocks}*1024,simulatedMinutes:${minutes},integratedBlocks:beforeReset.integrated,lraSamples:beforeReset.lra,finalIntegrated:beforeReset.integratedLufs,finalLra:beforeReset.lraValue,finalTruePeak:beforeReset.truePeakDb,ringSamples:energyRing.length+shortEnergyRing.length,histogramBins:integratedHistCount.length+lraHistCount.length});
+({blocks:${totalBlocks},samples:${totalBlocks}*${blockSize},simulatedMinutes:${minutes},integratedBlocks:beforeReset.integrated,lraSamples:beforeReset.lra,finalIntegrated:beforeReset.integratedLufs,finalLra:beforeReset.lraValue,finalTruePeak:beforeReset.truePeakDb,ringSamples:energyRing.length+shortEnergyRing.length,histogramBins:integratedHistCount.length+lraHistCount.length});
 `,ctx);
 assert.ok(results.integratedBlocks>5000,'Muy pocos bloques Integrated para 10 minutos.');
 assert.ok(results.lraSamples>1000,'Muy pocas muestras LRA.');
