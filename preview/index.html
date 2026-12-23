@@ -1439,18 +1439,16 @@
 
         wCtx.clearRect(0, 0, ww, wh);
 
-        // Línea central punteada tenue
-        wCtx.setLineDash([2 * sc, 3 * sc]);
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        // Línea central tenue (0 silencio)
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
         wCtx.lineWidth = 1;
         wCtx.beginPath();
         wCtx.moveTo(0, mid);
         wCtx.lineTo(gw, mid);
         wCtx.stroke();
-        wCtx.setLineDash([]);
 
-        // Dos líneas horizontales de 0 dB (arriba y abajo)
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        // Dos líneas de umbral 0 dB en verde neón sutil (arriba y abajo)
+        wCtx.strokeStyle = 'rgba(46, 230, 107, 0.32)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
         wCtx.moveTo(0, limitTop);
@@ -1459,47 +1457,47 @@
         wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Forma de onda estilo Edison (FL Studio) densa y picuda con colores Púrpura + Cian + Rojo en > 0 dB
-        var step = Math.max(1.2, 1.2 * sc);
-        for (var x = 0; x < gw; x += step) {
-          var pos = x / sc + mt * 38;
+        // Agujas finas estilo Playlist de FL Studio (púrpura/lavanda + picos rojos sobre 0 dB)
+        var step = Math.max(1.8, 1.8 * sc);
+        for (var x = 1; x < gw; x += step) {
+          var pos = x / sc + mt * 32;
 
-          // Secciones dinámicas tipo canción (intro suave, drop fuerte, cortes)
-          var section = 0.45 + 0.55 * Math.pow(Math.abs(Math.sin(pos * 0.0085)), 0.7);
-          // Golpes de kick/snare cada ~22px y transientes agudos irregulares
-          var transient = Math.pow(Math.abs(Math.sin(pos * 0.14)), 2.2);
-          var fineSpikes = Math.abs(Math.sin(pos * 0.67) * Math.cos(pos * 1.43) + Math.sin(pos * 2.31) * 0.45);
-          // Picos ocasionales que cruzan 0 dB (> 1.0)
-          var hotPeak = Math.pow(Math.max(0, Math.sin(pos * 0.052 + 0.3) * Math.cos(pos * 0.19)), 10) * 0.52;
+          // Patrón de dembow / reggaetón (kicks marcados, snares agudos y espacio entre golpes)
+          var kick = Math.pow(Math.max(0, Math.sin(pos * 0.24)), 6) * 0.85;
+          var snare = Math.pow(Math.max(0, Math.sin(pos * 0.24 + 1.57)), 10) * 0.95;
+          var hat = Math.abs(Math.sin(pos * 1.15) * Math.cos(pos * 2.37)) * 0.34;
+          var section = 0.55 + 0.45 * Math.sin(pos * 0.015);
 
-          var topLvl = Math.min(1.25, (0.08 + section * (0.28 + transient * 0.42 + fineSpikes * 0.34)) + hotPeak);
-          var botLvl = Math.min(1.25, (0.08 + section * (0.26 + transient * 0.40 + Math.abs(Math.cos(pos * 0.71) * Math.sin(pos * 1.37)) * 0.34)) + hotPeak * 0.92);
+          // Picos transientes que superan 0 dB (> 1.0)
+          var clipBurst = Math.pow(Math.max(0, Math.sin(pos * 0.065 + 0.4) * Math.sin(pos * 0.24 + 1.57)), 12) * 0.36;
 
-          var yTop = mid - topLvl * maxRange;
-          var yBot = mid + botLvl * maxRange;
+          var ampTop = Math.min(1.24, (0.04 + (kick + snare + hat) * section) + clipBurst);
+          var ampBot = Math.min(1.24, (0.04 + (kick * 0.95 + snare * 0.92 + Math.abs(Math.cos(pos * 1.21)) * 0.32) * section) + clipBurst * 0.9);
 
-          // Cuerpo denso púrpura/violeta con brillo cian en el núcleo
+          var yTop = mid - ampTop * maxRange;
+          var yBot = mid + ampBot * maxRange;
           var safeTop = Math.max(limitTop, yTop);
           var safeBot = Math.min(limitBot, yBot);
 
-          wCtx.strokeStyle = 'rgba(168, 85, 247, 0.78)';
-          wCtx.lineWidth = 1.15 * sc;
+          // Aguja principal en púrpura/lavanda neón
+          wCtx.strokeStyle = 'rgba(192, 97, 255, 0.85)';
+          wCtx.lineWidth = 1 * sc;
           wCtx.beginPath();
           wCtx.moveTo(x, safeTop);
           wCtx.lineTo(x, safeBot);
           wCtx.stroke();
 
-          // Núcleo central más brillante en cian/lavanda (da el efecto 3D de Edison)
-          wCtx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+          // Brillo interior claro en el centro de cada aguja (efecto FL Studio)
+          wCtx.strokeStyle = 'rgba(233, 213, 255, 0.55)';
           wCtx.beginPath();
-          wCtx.moveTo(x, mid - (mid - safeTop) * 0.52);
-          wCtx.lineTo(x, mid + (safeBot - mid) * 0.52);
+          wCtx.moveTo(x, mid - (mid - safeTop) * 0.45);
+          wCtx.lineTo(x, mid + (safeBot - mid) * 0.45);
           wCtx.stroke();
 
-          // Puntas rojas automáticas cuando supera 0 dB arriba o abajo
+          // Punta roja alerta cuando rebasa la línea verde de 0 dB
           if (yTop < limitTop) {
             wCtx.strokeStyle = '#FF3B30';
-            wCtx.lineWidth = 1.4 * sc;
+            wCtx.lineWidth = 1.2 * sc;
             wCtx.beginPath();
             wCtx.moveTo(x, Math.max(2 * sc, yTop));
             wCtx.lineTo(x, limitTop);
@@ -1507,7 +1505,7 @@
           }
           if (yBot > limitBot) {
             wCtx.strokeStyle = '#FF3B30';
-            wCtx.lineWidth = 1.4 * sc;
+            wCtx.lineWidth = 1.2 * sc;
             wCtx.beginPath();
             wCtx.moveTo(x, limitBot);
             wCtx.lineTo(x, Math.min(wh - 2 * sc, yBot));
@@ -1515,9 +1513,9 @@
           }
         }
 
-        // Etiquetas 0 dB alineadas exactamente con las dos líneas
+        // Etiquetas 0 dB en verde neón sutil
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
-        wCtx.fillStyle = '#71717A';
+        wCtx.fillStyle = 'rgba(46, 230, 107, 0.65)';
         wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
         wCtx.fillText('0 dB', gw + 4 * sc, limitBot + 3 * sc);
       }
