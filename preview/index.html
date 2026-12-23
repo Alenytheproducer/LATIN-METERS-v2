@@ -1500,8 +1500,8 @@
     ctx.strokeStyle='rgba(52,238,119,0.72)';ctx.lineWidth=1.6;ctx.shadowColor='rgba(46,230,107,0.8)';ctx.shadowBlur=11;ctx.stroke();ctx.shadowBlur=0;
     ctx.beginPath();for(var k=0;k<peakPts.length;k++)k?ctx.lineTo(peakPts[k].x,peakPts[k].y):ctx.moveTo(peakPts[k].x,peakPts[k].y);
     ctx.strokeStyle='rgba(192,97,255,0.68)';ctx.lineWidth=1.15;ctx.shadowColor='rgba(192,97,255,0.72)';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
-    var freqs=['50','100','250','500','1k','2k','5k','10k','20k'];
-    for(var j=0;j<freqs.length;j++){var xx=(gw/9)*(j+0.85);ctx.beginPath();ctx.moveTo(xx,0);ctx.lineTo(xx,gh);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.stroke();ctx.fillStyle='#71717A';ctx.fillText(freqs[j],xx-7,gh+13);}
+    var freqs=[50,100,250,500,1000,2000,5000,10000,20000];
+    for(var j=0;j<freqs.length;j++){var freq=freqs[j];if(freq>nyquist)continue;var xx=gw*Math.log(freq/20)/Math.log(nyquist/20);ctx.beginPath();ctx.moveTo(xx,0);ctx.lineTo(xx,gh);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.stroke();ctx.fillStyle='#71717A';var label=freq>=1000?(freq/1000)+'k':String(freq);ctx.fillText(label,clamp(xx-7,0,gw-20),gh+13);}
   }
   function drawGrid(ctx,w,h,r,cx,cy,showLabels) {
     ctx.clearRect(0,0,w,h);
@@ -1800,7 +1800,7 @@
         channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false
       }});
       var AC=window.AudioContext||window.webkitAudioContext;
-      audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;
+      audioContext=new AC({sampleRate:48000});await audioContext.resume();sampleRate=audioContext.sampleRate;if(sampleRate!==48000){throw new Error("LATIN METERS requiere AudioContext a 48000 Hz para K-weighting calibrado.");}
       source=audioContext.createMediaStreamSource(stream);
       var audioTrack=stream.getAudioTracks()[0];
       var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
