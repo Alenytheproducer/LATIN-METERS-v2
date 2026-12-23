@@ -1035,7 +1035,7 @@
                       <div class="metric-plr" id="plrReadout">--.- dB</div>
                     </div>
                     <div class="metric-item">
-                      <div class="metric-tag">RMS</div>
+                      <div class="metric-tag">RMS AES17</div>
                       <div class="metric-plr" id="rmsReadout" style="color:#34EE77;text-shadow:0 0 8px rgba(52,238,119,0.45);">--.- dBFS</div>
                     </div>
                   </div>
@@ -1211,7 +1211,7 @@
   var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, loudnessBlocks = [];
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
-  var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, plrDb = null, correlation = null, correlationSmooth = null;
+  var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var lufsMode = "integrated";
   var correlationLastTime = 0;
   var leftRms = 0, rightRms = 0;
@@ -1614,7 +1614,7 @@
           shortTermLufs=shortEnergyCount===shortBlockSamples&&shortEnergySum>0?(-0.691+10*Math.log10(shortEnergySum/shortBlockSamples)):null;
           loudnessBlocks.push(energySum/blockSamples);
           integratedLufs=integratedLoudness();
-          plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
+          plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
         }
       }
     };
@@ -1628,6 +1628,7 @@
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
+    maxTruePeakDb=Math.max(maxTruePeakDb,truePeakDb);
     rmsDb=db(stereoAvailable?Math.sqrt((l.energy+r.energy)/2):l.rms);
     truePeakDb=db(stereoAvailable?Math.max(truePeak(leftTime),truePeak(rightTime)):truePeak(leftTime));
     var phaseTarget;
@@ -1635,13 +1636,13 @@
     else if(!stereoAvailable||!rightTime)phaseTarget=1;
     else phaseTarget=calcCorrelation(leftTime,rightTime);
     correlation=smoothCorrelation(phaseTarget,l.rms<1e-6);
-    plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
+    plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
     history.unshift(Math.min(1,Math.max(l.rms*2.8,r.rms*2.8,l.peak*0.82,r.peak*0.82)));
     if(history.length>280)history.pop();
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters(preserveSpectrum) {
-    loudnessBlocks=[];integratedLufs=null;momentaryLufs=null;shortTermLufs=null;plrDb=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
+    loudnessBlocks=[];integratedLufs=null;momentaryLufs=null;shortTermLufs=null;plrDb=null;maxTruePeakDb=-120;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
