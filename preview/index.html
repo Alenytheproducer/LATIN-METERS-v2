@@ -1294,7 +1294,7 @@
   var lraHistPower=new Float64Array(lraHistCount.length), lraHistTotal=0;
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0],tonalReleaseStartValues=[0,0,0,0],tonalReleaseDuration=0,tonalReleaseElapsed=0;
-  var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
+  var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
   var loudnessElapsedSamples = 0;
@@ -1309,6 +1309,7 @@
 
   function byId(id) { return document.getElementById(id); }
   function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
+  function rmsAes17Db(value) { return value > 0 ? Math.max(-120,20*Math.log10(value)+3.0103) : -120; }
   function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
   function formatDb(value, suffix) {
     return value === null || !isFinite(value) ? '--.-' : value.toFixed(1) + (suffix || '');
@@ -1867,8 +1868,7 @@
     var clipEl=byId("testClipStatus");
     if(clipEl&&testActive){if(peakMax>=0||truePeakDb>=0)testClipHold=Date.now()+900;clipEl.classList.toggle("active",Date.now()<testClipHold);}
     else if(clipEl)clipEl.classList.remove("active");
-    var rmsCalibration=3.0103;
-    var targetL=meterLevel(db(leftRms)+rmsCalibration),targetR=meterLevel(db(rightRms)+rmsCalibration);
+    var targetL=meterLevel(rmsAes17Db(leftRms)),targetR=meterLevel(rmsAes17Db(rightRms));
     var now=Date.now(),meterDt=meterLastTime?Math.min(0.1,(now-meterLastTime)/1000):1/60;meterLastTime=now;
     meterSmoothL=smoothMeterLevel(targetL,meterSmoothL,meterDt);
     meterSmoothR=smoothMeterLevel(targetR,meterSmoothR,meterDt);
@@ -1879,7 +1879,8 @@
     setText('peakReadout',formatDb(peakMax,' dBFS'));
     setText('truePeakReadout',formatDb(maxTruePeakDb,' dBTP'));
     setText('plrReadout',formatDb(plrDb,' dB'));
-    var rmsDisplayDb = rmsDb + 3.0103;
+    var rmsCombined=stereoAvailable?Math.sqrt((leftRms*leftRms+rightRms*rightRms)/2):leftRms;
+    var rmsDisplayDb = rmsAes17Db(rmsCombined);
     var rmsReadout = byId('rmsReadout');
     setText('rmsReadout',formatDb(rmsDisplayDb,' dBFS'));
     if(rmsReadout){
@@ -2015,7 +2016,7 @@
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
-    rmsDb=db(stereoAvailable?Math.sqrt((l.energy+r.energy)/2):l.rms);
+    
     // True Peak is measured continuously in the audio processor, not on RAF snapshots.
     var phaseTarget;
     if(l.rms<1e-6&&r.rms<1e-6)phaseTarget=0;
