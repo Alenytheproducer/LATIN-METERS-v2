@@ -1329,11 +1329,6 @@
     }catch(err){aiAudioBuffer=null;setAiAudioStatus('NO SE PUDO DECODIFICAR');if(aiAudioFileName)aiAudioFileName.textContent='FORMATO O ARCHIVO NO VÁLIDO';}
   });
   if(aiAudioPlay)aiAudioPlay.addEventListener('click',startAiFileAnalysis);
-  if(aiVocalCalibrateButton)aiVocalCalibrateButton.addEventListener('click',function(){
-    if(aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running'){setAiVocalCalibrationStatus('SELECCIONA VOZ AISLADA Y REPRODUCE EL AUDIO ANTES DE CALIBRAR.');return;}
-    aiVocalCalibration.active=true;aiVocalCalibration.start=performance.now();aiVocalCalibration.values=[];aiVocalCalibration.noiseFloorDb=null;aiVocalCalibration.thresholdDb=null;aiVocalCalibration.lowActive=false;aiVocalCalibration.lowDuration=0;aiVocalCalibration.lowSegments=0;aiVocalCalibration.lastTime=0;
-    setAiVocalCalibrationStatus('CALIBRANDO… MANTÉN UNA PAUSA REAL DURANTE 1,5 S.');aiVocalCalibrateButton.disabled=true;
-  });
   if(aiAudioStop)aiAudioStop.addEventListener('click',function(){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS DETENIDO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;});
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
@@ -2232,6 +2227,11 @@
     if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running';
     renderAiMetricsSnapshot();
     renderAiDiagnostics();
+  });
+  if(aiVocalCalibrateButton)aiVocalCalibrateButton.addEventListener('click',function(){
+    if(aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running'){setAiVocalCalibrationStatus('SELECCIONA VOZ AISLADA Y REPRODUCE EL AUDIO ANTES DE CALIBRAR.');return;}
+    aiVocalCalibration.active=true;aiVocalCalibration.start=performance.now();aiVocalCalibration.values=[];aiVocalCalibration.noiseFloorDb=null;aiVocalCalibration.thresholdDb=null;aiVocalCalibration.lowActive=false;aiVocalCalibration.lowDuration=0;aiVocalCalibration.lowSegments=0;aiVocalCalibration.lastTime=0;
+    setAiVocalCalibrationStatus('CALIBRANDO… MANTÉN UNA PAUSA REAL DURANTE 1,5 S.');aiVocalCalibrateButton.disabled=true;
   });
   function processAudio() {
     if(!leftAnalyser||!leftTime)return;
