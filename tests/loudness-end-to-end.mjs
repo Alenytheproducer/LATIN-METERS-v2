@@ -9,14 +9,14 @@ function extract(name) {
   assert.ok(match, `No se encontró ${name}() en preview/index.html`);
   return match[0];
 }
-const firMatch = html.match(/var truePeakFir = \\[\\s\\S]*?\\n  \\];/);
+const firMatch = html.match(/var truePeakFir = \[[\s\S]*?\n  \];/);
 assert.ok(firMatch, 'No se encontró la tabla FIR True Peak.');
 
 const functions = [
   extract('filterSample'), extract('makeKFilters'), extract('db'), extract('clamp'),
   extract('truePeak'), extract('addIntegratedBlock'), extract('integratedLoudness'),
   extract('addLraShortTerm'), extract('calculateLra'), extract('setupLoudnessProcessor')
-].join('\\n');
+].join('\n');
 
 function runSignal(sampleRate, stereo) {
   const harness = `
@@ -40,7 +40,7 @@ function runSignal(sampleRate, stereo) {
     function setText(){} function setDynamicPlrColor(){}
   `;
   const ctx = vm.createContext({});
-  vm.runInContext(harness.replace('__FIR__', firMatch[0].replace('var truePeakFir = ','').replace(/;\\s*$/, '')) + functions, ctx);
+  vm.runInContext(harness.replace('__FIR__', firMatch[0].replace('var truePeakFir = ','').replace(/;\s*$/, '')) + functions, ctx);
   vm.runInContext('setupLoudnessProcessor()', ctx);
 
   const totalSamples = sampleRate * 4;
