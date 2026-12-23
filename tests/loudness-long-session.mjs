@@ -75,7 +75,7 @@ resetMeters(true);
 if(integratedHistTotal!==0||lraHistTotal!==0||loudnessElapsedSamples!==0||energyCount!==0||shortEnergyCount!==0||truePeakBufferL!==null||truePeakBufferR!==null)throw new Error('Reset tras estrés incompleto.');
 ({blocks:${totalBlocks},samples:${totalBlocks}*${blockSize},simulatedMinutes:${minutes},integratedBlocks:beforeReset.integrated,lraSamples:beforeReset.lra,finalIntegrated:beforeReset.integratedLufs,finalLra:beforeReset.lraValue,finalTruePeak:beforeReset.truePeakDb,ringSamples:energyRing.length+shortEnergyRing.length,histogramBins:integratedHistCount.length+lraHistCount.length});
 `,ctx);
-assert.ok(results.integratedBlocks>5000,'Muy pocos bloques Integrated para 10 minutos.');
+assert.ok(results.integratedBlocks>4000,'Muy pocos bloques Integrated para 10 minutos con un segmento de silencio.');
 assert.ok(results.lraSamples>1000,'Muy pocas muestras LRA.');
 console.log('LOUDNESS_10MIN_SESSION_STRESS: PASS');
 console.log('STRESS_RESULTS:',JSON.stringify(results));
