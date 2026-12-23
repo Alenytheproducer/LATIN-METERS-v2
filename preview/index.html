@@ -1933,6 +1933,7 @@
     }
   }
   function stopMic() {
+    var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length);
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
@@ -1944,8 +1945,10 @@
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;tonalLeftAnalyser=null;tonalRightAnalyser=null;
     leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;tonalLeftFreq=null;tonalRightFreq=null;leftRms=0;rightRms=0;stereoAvailable=false;correlation=null;correlationSmooth=null;correlationLastTime=0;
     window.__latinMicData=null;history=[];spectrumLastTime=0;resetMeters(true);
-    ['mPurpL','mMainL','mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),0);});
-    paintMiniBar(byId('miniBarL'),0);paintMiniBar(byId('miniBarR'),0);
+    meterSmoothL=meterReleaseStartL;meterSmoothR=meterReleaseStartR;meterLastTime=0;meterReleaseLastTime=Date.now();
+    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
+    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
+    paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
@@ -1953,9 +1956,17 @@
     drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);
   }
+  var meterReleaseLastTime=0;
   function releaseSpectrumLoop(){
     if(!spectrumReleaseActive){spectrumReleaseFrameId=0;return;}
     drawSpectrum();
+    var now=Date.now(),dt=meterReleaseLastTime?Math.min(0.1,(now-meterReleaseLastTime)/1000):1/60;
+    meterReleaseLastTime=now;
+    var meterDrop=(3.2/60)*dt;
+    meterSmoothL=Math.max(0,meterSmoothL-meterDrop);meterSmoothR=Math.max(0,meterSmoothR-meterDrop);
+    ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL);});
+    ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR);});
+    paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);else spectrumReleaseFrameId=0;
   }
   function loop() {
