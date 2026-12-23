@@ -955,6 +955,21 @@
   #testClipStatus.active { display:inline-block; text-shadow:0 0 8px rgba(255,59,48,.8); }
   @media(max-width:650px) { .mic-control-outside { width:calc(100% - 20px); bottom:8px; justify-content:center; gap:6px; padding:7px; flex-wrap:wrap; } .mic-control-outside button { padding:7px 9px; font-size:10px; } .test-controls { gap:4px; } .test-controls select { max-width:82px; } .test-controls input[type=range] { width:48px; } #micStatus { min-width:0; font-size:9px; } }
 
+
+  /* LOUDNESS & DYNAMICS: interfaz enfocada en los cuatro medidores principales.
+     Los cálculos internos de LUFS se conservan para alimentar DYNAMIC PLR. */
+  .loud-panel .loud-select,
+  .loud-panel .lufs-val,
+  .loud-panel .lufs-lbl,
+  .loud-panel .metric-item:nth-child(4),
+  .loud-panel .metric-item:nth-child(5),
+  .loud-panel .metric-item:nth-child(6) {
+    display: none !important;
+  }
+  .loud-panel .loud-top {
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
 </style>
 </head>
 <body>
@@ -1027,7 +1042,7 @@
                       <div class="metric-plr" id="peakReadout" style="color:#FF3B30;">--.- dBFS</div>
                     </div>
                     <div class="metric-item">
-                      <div class="metric-tag">TRUE PEAK MAX</div>
+                      <div class="metric-tag">TRUE PEAK</div>
                       <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
                     </div>
                     <div class="metric-item">
