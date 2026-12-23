@@ -1548,13 +1548,29 @@
       fLow=Math.max(20,Math.min(nyquist,fLow));fHigh=Math.max(fLow,Math.min(nyquist,fHigh));
       var first=clamp(Math.ceil(fLow/binHz),1,Math.max(1,spectrumBinCount-1)),last=clamp(Math.ceil(fHigh/binHz),1,Math.max(1,spectrumBinCount-1));
       if(last<first){var nearest=clamp(Math.round(((fLow+fHigh)*0.5)/binHz),1,Math.max(1,spectrumBinCount-1));first=nearest;last=nearest;}
-      var powerSum=0,powerCount=0,val=-120,maxVal=-120;
+      var powerSum=0,powerCount=0,val=-120,maxVal=-120,rawMaxVal=-120;
       if(hasSignal){
         for(var bi=first;bi<=last;bi++){
           var binPower=0,channelCount=0,binPeak=-120;
           for(var sc=0;sc<spectrumChannels.length;sc++){
             var binVal=spectrumChannels[sc][bi];
-            if(isFinite(binVal)){binPower+=Math.pow(10,binVal/10);channelCount++;if(binVal>binPeak)binPeak=binVal;}
+            if(isFinite(binVal)){
+              binPower+=Math.pow(10,binVal/10);channelCount++;
+              if(binVal>rawMaxVal)rawMaxVal=binVal;
+              var peakEstimate=binVal;
+              if(bi>0&&bi<spectrumChannels[sc].length-1){
+                var prevVal=spectrumChannels[sc][bi-1],nextVal=spectrumChannels[sc][bi+1];
+                if(isFinite(prevVal)&&isFinite(nextVal)&&binVal>=prevVal&&binVal>=nextVal){
+                  var peakDenominator=prevVal-2*binVal+nextVal;
+                  if(Math.abs(peakDenominator)>1e-9){
+                    var peakOffset=clamp(0.5*(prevVal-nextVal)/peakDenominator,-0.5,0.5);
+                    var interpolatedPeak=binVal-0.25*(prevVal-nextVal)*peakOffset;
+                    if(isFinite(interpolatedPeak))peakEstimate=Math.max(binVal,interpolatedPeak);
+                  }
+                }
+              }
+              if(peakEstimate>binPeak)binPeak=peakEstimate;
+            }
           }
           if(channelCount>0){powerSum+=binPower/channelCount;powerCount++;if(binPeak>maxVal)maxVal=binPeak;}
         }
@@ -1562,7 +1578,7 @@
           var averageDb=10*Math.log10(powerSum/powerCount),harmonicNumber=0;
           for(var hn=1;hn<=powerCount;hn++)harmonicNumber+=1/hn;
           var expectedNoisePeak=10*Math.log10(harmonicNumber);
-          val=powerCount<=2||maxVal-averageDb>expectedNoisePeak?maxVal:averageDb;
+          val=powerCount<=2||rawMaxVal-averageDb>expectedNoisePeak?maxVal:averageDb;
         }
       }
       var smoothVal=spectrumSmooth[x];
