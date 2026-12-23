@@ -1428,72 +1428,100 @@
     mt += 0.03;
     if (unit && unit.classList.contains('is-mini')) {
       if (wCanvas) {
-        var wCtx = wCanvas.getContext('2d'), ww = wCanvas.width, wh = wCanvas.height, mid = wh / 2;
-        var gw = ww - 30 * sc;
+        var wCtx = wCanvas.getContext('2d');
+        var ww = wCanvas.width;
+        var wh = wCanvas.height;
+        var mid = wh / 2;
+        var gw = ww - 32 * sc;
+        var limitTop = 14 * sc;
+        var limitBot = wh - 14 * sc;
+        var maxRange = mid - limitTop;
+
         wCtx.clearRect(0, 0, ww, wh);
 
-        wCtx.setLineDash([3 * sc, 3 * sc]);
-        wCtx.strokeStyle = 'rgba(255,255,255,0.14)';
-        wCtx.beginPath(); wCtx.moveTo(0, mid); wCtx.lineTo(gw, mid); wCtx.stroke();
+        // Línea central punteada (silencio -inf dB)
+        wCtx.setLineDash([2 * sc, 3 * sc]);
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        wCtx.lineWidth = 1;
+        wCtx.beginPath();
+        wCtx.moveTo(0, mid);
+        wCtx.lineTo(gw, mid);
+        wCtx.stroke();
         wCtx.setLineDash([]);
 
-        // Curva Superior irregular (Cian con picos rojos)
+        // Dos líneas de umbral 0 dB (arriba y abajo)
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
-        for (var x = 0; x <= gw; x += 2) {
-          var nx = x / gw;
-          var burst = Math.pow(Math.abs(Math.sin(nx * 6.2 - mt * 1.1) * Math.cos(nx * 14.5 + mt * 0.7)), 1.6);
-          var grit = Math.abs(Math.sin(x * 0.53 - mt * 9) * Math.cos(x * 1.17 + mt * 6));
-          var amp = (0.06 + burst * (0.45 + grit * 0.45)) * (wh * 0.44);
-          var y = mid - Math.min(wh * 0.44, amp);
-          x === 0 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
-        }
-        wCtx.strokeStyle = '#38BDF8';
-        wCtx.lineWidth = 1.3 * sc;
+        wCtx.moveTo(0, limitTop);
+        wCtx.lineTo(gw, limitTop);
+        wCtx.moveTo(0, limitBot);
+        wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Picos rojos arriba
-        wCtx.strokeStyle = '#FF3B30';
-        wCtx.lineWidth = 1.6 * sc;
-        var topP = new Array(0.16, 0.41, 0.72);
-        for (var tp = 0; tp < 3; tp++) {
-          var px = ((topP[tp] + mt * 0.03) % 0.92) * gw;
-          wCtx.beginPath();
-          wCtx.moveTo(px - 4 * sc, mid - wh * 0.25);
-          wCtx.lineTo(px, 6 * sc);
-          wCtx.lineTo(px + 4 * sc, mid - wh * 0.24);
-          wCtx.stroke();
+        // Forma de onda densa tipo MP3 / DAW con picos que cruzan 0 dB en rojo
+        var step = Math.max(1.5, 1.5 * sc);
+        for (var x = 0; x < gw; x += step) {
+          var pos = x / sc + mt * 45;
+          // Envolvente rítmica tipo kick/snare + micro-transientes de audio
+          var beatPulse = Math.pow(Math.abs(Math.sin(pos * 0.045)), 3);
+          var snareHit = Math.pow(Math.max(0, Math.sin(pos * 0.0225 + 1.5)), 8) * 0.45;
+          var hiFreq = Math.abs(Math.sin(pos * 0.37) * Math.cos(pos * 0.83));
+          var normAmp = 0.12 + (beatPulse * 0.72 + snareHit) * (0.45 + hiFreq * 0.68);
+
+          // Simulación de picos ocasionales que pasan 0 dB (> 1.0)
+          var overPeak = Math.pow(Math.max(0, Math.sin(pos * 0.014 + 0.4)), 14) * 0.32;
+          var totalLevel = normAmp + overPeak;
+
+          var topY = mid - totalLevel * maxRange;
+          var botY = mid + totalLevel * (maxRange * 0.96);
+
+          if (totalLevel > 1.0) {
+            // Cuerpo normal hasta 0 dB
+            wCtx.strokeStyle = '#38BDF8';
+            wCtx.lineWidth = 1.2 * sc;
+            wCtx.beginPath();
+            wCtx.moveTo(x, limitTop);
+            wCtx.lineTo(x, mid);
+            wCtx.stroke();
+
+            wCtx.strokeStyle = '#C061FF';
+            wCtx.beginPath();
+            wCtx.moveTo(x, mid);
+            wCtx.lineTo(x, limitBot);
+            wCtx.stroke();
+
+            // Punta roja por encima de 0 dB (Clipping DAW)
+            wCtx.strokeStyle = '#FF3B30';
+            wCtx.lineWidth = 1.5 * sc;
+            wCtx.beginPath();
+            wCtx.moveTo(x, Math.max(2 * sc, topY));
+            wCtx.lineTo(x, limitTop);
+            wCtx.moveTo(x, limitBot);
+            wCtx.lineTo(x, Math.min(wh - 2 * sc, botY));
+            wCtx.stroke();
+          } else {
+            // Mitad superior cian y mitad inferior púrpura (estéreo L/R MP3)
+            wCtx.strokeStyle = '#38BDF8';
+            wCtx.lineWidth = 1.2 * sc;
+            wCtx.beginPath();
+            wCtx.moveTo(x, topY);
+            wCtx.lineTo(x, mid);
+            wCtx.stroke();
+
+            wCtx.strokeStyle = '#C061FF';
+            wCtx.beginPath();
+            wCtx.moveTo(x, mid);
+            wCtx.lineTo(x, botY);
+            wCtx.stroke();
+          }
         }
 
-        // Curva Inferior irregular (Púrpura con picos rojos)
-        wCtx.beginPath();
-        for (var x2 = 0; x2 <= gw; x2 += 2) {
-          var nx2 = x2 / gw;
-          var burst2 = Math.pow(Math.abs(Math.cos(nx2 * 5.8 - mt * 1.2) * Math.sin(nx2 * 13.2 - mt * 0.8)), 1.6);
-          var grit2 = Math.abs(Math.cos(x2 * 0.49 - mt * 8.5) * Math.sin(x2 * 1.11 + mt * 5.5));
-          var amp2 = (0.06 + burst2 * (0.44 + grit2 * 0.44)) * (wh * 0.43);
-          var y2 = mid + Math.min(wh * 0.43, amp2);
-          x2 === 0 ? wCtx.moveTo(x2, y2) : wCtx.lineTo(x2, y2);
-        }
-        wCtx.strokeStyle = '#C061FF';
-        wCtx.lineWidth = 1.3 * sc;
-        wCtx.stroke();
-
-        // Picos rojos abajo
-        wCtx.strokeStyle = '#FF3B30';
-        var botP = new Array(0.18, 0.70);
-        for (var bp = 0; bp < 2; bp++) {
-          var bpx = ((botP[bp] + mt * 0.03) % 0.92) * gw;
-          wCtx.beginPath();
-          wCtx.moveTo(bpx - 4 * sc, mid + wh * 0.24);
-          wCtx.lineTo(bpx, wh - 6 * sc);
-          wCtx.lineTo(bpx + 4 * sc, mid + wh * 0.22);
-          wCtx.stroke();
-        }
-
+        // Etiquetas 0 dB alineadas exactamente con las dos líneas
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
-        wCtx.fillStyle = '#71717A';
-        wCtx.fillText('0 dB', gw + 4 * sc, 13 * sc);
-        wCtx.fillText('0 dB', gw + 4 * sc, wh - 6 * sc);
+        wCtx.fillStyle = '#9CA3AF';
+        wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
+        wCtx.fillText('0 dB', gw + 4 * sc, limitBot + 3 * sc);
       }
 
       // Vectorscope Mini circular gris metálico con trazos verdes/cian
