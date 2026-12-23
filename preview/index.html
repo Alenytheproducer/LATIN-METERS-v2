@@ -1036,7 +1036,7 @@
                     </div>
                     <div class="metric-item">
                       <div class="metric-tag">RMS</div>
-                      <div class="metric-plr" id="rmsReadout" style="color:#C86BFF;">--.- dBFS</div>
+                      <div class="metric-plr" id="rmsReadout" style="color:#34EE77;text-shadow:0 0 8px rgba(52,238,119,0.45);">--.- dBFS</div>
                     </div>
                   </div>
                 </div>
@@ -1640,6 +1640,8 @@
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
+    var rmsReadout = byId('rmsReadout');
+    if(rmsReadout){rmsReadout.style.color='#34EE77';rmsReadout.style.textShadow='0 0 8px rgba(52,238,119,0.45)';}
     var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
     if(normalPhase){
       var normalRail=normalPhase.parentElement;
