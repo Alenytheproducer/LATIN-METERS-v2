@@ -2124,7 +2124,7 @@
     rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
     if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
     if(!snapshot.readiness.integrated)rows.push('NOTA: LUFS integrado aún no disponible; resultado provisional.');
-    target.textContent=rows.join('\\n');
+    target.textContent=rows.join('\n');
     target.style.whiteSpace='pre-line';
   }
   function processAudio() {
