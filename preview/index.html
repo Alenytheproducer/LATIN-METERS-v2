@@ -2118,7 +2118,7 @@
       'RMS '+fmt(snapshot.rmsDbfs,' dBFS')+'  |  LUFS-I '+fmt(snapshot.integratedLufs,' LUFS'),
       'LUFS-S '+fmt(snapshot.shortTermLufs,' LUFS')+'  |  PLR '+fmt(snapshot.plrDb,' dB'),
       'CORRELACIÓN '+(snapshot.correlation===null?'NO DISPONIBLE':snapshot.correlation.toFixed(2)),
-      'ESPECTRO RELATIVO POR BANDAS:'
+      'BANDAS ESPECTRALES · NIVEL MEDIO POR BIN (dB):'
     ];
     snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
     rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
