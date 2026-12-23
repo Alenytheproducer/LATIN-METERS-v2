@@ -1280,7 +1280,7 @@
   function kWeightedEnergy(data, hp, shelf) {
     var sum = 0;
     for (var i=0;i<data.length;i++) {
-      var y = filterSample(shelf, filterSample(hp, data[i]));
+      var y = filterSample(hp, filterSample(shelf, data[i]));
       sum += y*y;
     }
     return sum / Math.max(1,data.length);
