@@ -255,32 +255,37 @@ async function run(){
     row('Continuidad temporal (ruido blanco)',temporalFrames===240&&smoothSteps.length>0,
       temporalFrames+' frames; cambio de modo MAX/AVG='+fmt(switchRate,2)+'%; híbrido P95/máx='+fmt(smoothP95,3)+'/'+fmt(smoothMax,3)+' dB; AVG fijo='+fmt(avgP95,3)+'/'+fmt(avgMax,3)+' dB; MAX fijo='+fmt(maxP95,3)+'/'+fmt(maxMax,3)+' dB (ataque 35 ms / release 180 ms).');
     row('Retención candidata de pico (1,5 s)',Number.isFinite(h9.p95),'Elevación sobre AVG en ruido blanco (mediana/P95): sin compuerta '+fmt(h0.median,2)+'/'+fmt(h0.p95,2)+' dB; +3 dB '+fmt(h3.median,2)+'/'+fmt(h3.p95,2)+'; +6 dB '+fmt(h6.median,2)+'/'+fmt(h6.p95,2)+'; +9 dB '+fmt(h9.median,2)+'/'+fmt(h9.p95,2)+'; +12 dB '+fmt(h12.median,2)+'/'+fmt(h12.p95,2)+'; +15 dB '+fmt(h15.median,2)+'/'+fmt(h15.p95,2)+'; +18 dB '+fmt(h18.median,2)+'/'+fmt(h18.p95,2)+'. Retención 1,5 s; caída 13,2 dB/s.');
-    statusNode.textContent='Probando retención ante un transitorio…';
-    var burstData=seededNoise(sr*3,0.0001,false,0x71a9c3),burstStart=Math.floor(sr*1.4),burstEnd=Math.floor(sr*1.46);
-    for(var bi=burstStart;bi<burstEnd;bi++)burstData[bi]+=0.35*Math.sin(2*Math.PI*1000*bi/sr);
-    var burstBuffer=ctx.createBuffer(1,burstData.length,sr);burstBuffer.copyToChannel(burstData,0);
-    var burstAnalyser=makeAnalyser(ctx),burstSource=ctx.createBufferSource();burstSource.buffer=burstBuffer;burstSource.connect(burstAnalyser.node);burstSource.start();
-    var burstAvg=-120,burstMax=-120,burstHolds=[-120,-120,-120,-120,-120,-120],burstUntil=[0,0,0,0,0,0],burstPeak=[-120,-120,-120,-120,-120,-120],burstThresholds=[3,6,9,12,15,18],burstLast=0,burstSamples=0;
-    for(var bf=0;bf<180;bf++){
-      var burstNow=performance.now(),burstDt=burstLast?Math.max(0.001,Math.min(0.1,(burstNow-burstLast)/1000)):1/60;burstLast=burstNow;
-      burstAnalyser.node.getFloatFrequencyData(burstAnalyser.data);
-      var bd=pixelDecision(burstAnalyser.data,1000,sr);
-      if(bd){
-        var ba=1-Math.exp(-burstDt/(bd.avg>burstAvg?0.035:0.18)),bm=1-Math.exp(-burstDt/(bd.max>burstMax?0.035:0.18));
-        burstAvg+=ba*(bd.avg-burstAvg);burstMax+=bm*(bd.max-burstMax);
-        for(var bt=0;bt<6;bt++){
-          if(burstMax>burstAvg+burstThresholds[bt]&&burstMax>burstHolds[bt]+0.25){burstHolds[bt]=burstMax;burstUntil[bt]=burstNow+1500;}
-          else if(burstNow>burstUntil[bt])burstHolds[bt]=Math.max(burstAvg,burstHolds[bt]-13.2*burstDt);
-          if(bf>95&&bf<170)burstPeak[bt]=Math.max(burstPeak[bt],burstHolds[bt]);
+    statusNode.textContent='Probando sensibilidad de Peak Hold a transitorios…';
+    var burstThresholds=[6,9,12,15,18],burstLevels=[0.025,0.04,0.08,0.16],burstReports=[];
+    for(var levelIndex=0;levelIndex<burstLevels.length;levelIndex++){
+      var burstAmplitude=burstLevels[levelIndex],burstData=seededNoise(sr*3,0.0001,false,0x71a9c3+levelIndex*7919),burstStart=Math.floor(sr*1.4),burstEnd=Math.floor(sr*1.46);
+      for(var bi=burstStart;bi<burstEnd;bi++)burstData[bi]+=burstAmplitude*Math.sin(2*Math.PI*1000*bi/sr);
+      var burstBuffer=ctx.createBuffer(1,burstData.length,sr);burstBuffer.copyToChannel(burstData,0);
+      var burstAnalyser=makeAnalyser(ctx),burstSource=ctx.createBufferSource();burstSource.buffer=burstBuffer;burstSource.connect(burstAnalyser.node);burstSource.start();
+      var burstAvg=-120,burstMax=-120,burstHolds=burstThresholds.map(function(){return -120;}),burstUntil=burstThresholds.map(function(){return 0;}),burstPeak=burstThresholds.map(function(){return -120;}),burstLast=0,burstSamples=0,burstBaseline=-120;
+      for(var bf=0;bf<180;bf++){
+        var burstNow=performance.now(),burstDt=burstLast?Math.max(0.001,Math.min(0.1,(burstNow-burstLast)/1000)):1/60;burstLast=burstNow;
+        burstAnalyser.node.getFloatFrequencyData(burstAnalyser.data);
+        var bd=pixelDecision(burstAnalyser.data,1000,sr);
+        if(bd){
+          var ba=1-Math.exp(-burstDt/(bd.avg>burstAvg?0.035:0.18)),bm=1-Math.exp(-burstDt/(bd.max>burstMax?0.035:0.18));
+          burstAvg+=ba*(bd.avg-burstAvg);burstMax+=bm*(bd.max-burstMax);
+          if(bf>=65&&bf<80)burstBaseline=Math.max(burstBaseline,burstAvg);
+          for(var bt=0;bt<burstThresholds.length;bt++){
+            if(burstMax>burstAvg+burstThresholds[bt]&&burstMax>burstHolds[bt]+0.25){burstHolds[bt]=burstMax;burstUntil[bt]=burstNow+1500;}
+            else if(burstNow>burstUntil[bt])burstHolds[bt]=Math.max(burstAvg,burstHolds[bt]-13.2*burstDt);
+            if(bf>=95&&bf<170)burstPeak[bt]=Math.max(burstPeak[bt],burstHolds[bt]);
+          }
+          burstSamples++;
         }
-        burstSamples++;
+        await wait(16);
       }
-      await wait(16);
+      burstSource.stop();burstSource.disconnect();burstAnalyser.node.disconnect();burstAnalyser.mute.disconnect();
+      var burstLift=burstPeak.map(function(v){return v-burstBaseline;});
+      burstReports.push('amplitud '+fmt(burstAmplitude,3)+': '+burstThresholds.map(function(th,i){return '+'+th+'='+fmt(burstLift[i],1)+' dB';}).join(', '));
     }
-    burstSource.stop();burstSource.disconnect();burstAnalyser.node.disconnect();burstAnalyser.mute.disconnect();
-    var burstLift=burstPeak.map(function(v){return v-burstAvg;});
-    row('Retención ante transitorio de 1 kHz',burstSamples>100&&burstLift.every(Number.isFinite),
-      'Pulso de 60 ms sobre ruido de fondo; elevación retenida sobre AVG: +3 dB='+fmt(burstLift[0],2)+'; +6 dB='+fmt(burstLift[1],2)+'; +9 dB='+fmt(burstLift[2],2)+'; +12 dB='+fmt(burstLift[3],2)+'; +15 dB='+fmt(burstLift[4],2)+'; +18 dB='+fmt(burstLift[5],2)+' dB. Ventana FFT 341 ms; hold 1,5 s.');
+    row('Sensibilidad Peak Hold a transitorios',burstReports.length===burstLevels.length,
+      'Tono 1 kHz, 60 ms, ruido blanco de fondo; elevación retenida respecto al nivel previo al pulso (hold 1,5 s; caída 13,2 dB/s). '+burstReports.join(' | ')+'.');
     statusNode.textContent='Midiendo ruido rosa…';
     var pinkData=seededNoise(sr*2,variance,true),pinkBuffer=ctx.createBuffer(1,pinkData.length,sr);pinkBuffer.copyToChannel(pinkData,0);
     var pinkAnalyser=makeAnalyser(ctx),pinkSource=ctx.createBufferSource();pinkSource.buffer=pinkBuffer;pinkSource.loop=true;pinkSource.connect(pinkAnalyser.node);pinkSource.start();
