@@ -46,7 +46,7 @@ const callback=loudnessProcessor.onaudioprocess;
 const refs={energyRing,shortEnergyRing,truePeakBufferL,truePeakBufferR,integratedHistCount,lraHistCount,integratedHistPower,lraHistPower};
 let seed=0x12345678;
 for(let block=0;block<${totalBlocks};block++){
-  const segment=Math.floor(block/Math.max(1,Math.floor(${sampleRate}/${blockSize})*60));
+  const segment=Math.min(3,Math.floor(block/Math.max(1,Math.ceil(${totalBlocks}/4))));
   for(let i=0;i<${blockSize};i++){
     const n=block*${blockSize}+i;
     let value;
