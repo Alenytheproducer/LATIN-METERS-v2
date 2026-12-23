@@ -26,3 +26,4 @@ jobs:
           path: |
             tonal_reference_pilot.json
             tonal_reference_pilot.csv
+            audio/
