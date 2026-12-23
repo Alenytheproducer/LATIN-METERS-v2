@@ -1,0 +1,22 @@
+name: Scan Openverse Latin music candidates
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/tonal-reference-data
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/tonal-reference-data
+      - name: Scan Openverse (no audio download)
+        run: python research/tonal_reference/scan_openverse_latin.py
+      - name: Upload candidate report
+        uses: actions/upload-artifact@v4
+        with:
+          name: openverse-latin-candidates
+          path: openverse_latin_scan/
