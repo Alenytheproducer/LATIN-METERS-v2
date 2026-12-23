@@ -1614,13 +1614,14 @@
     var bandDb=[],validDb=[];
     for(var bi=0;bi<tonalSpectrumCenters.length;bi++){
       var meanPower=tonalAccumSeconds>0?tonalSpectrumAccum[bi]/tonalAccumSeconds:0;
-      var value=meanPower>1e-20?10*Math.log10(meanPower):null;
+      // Integra cada banda de 1/3 de octava por su ancho: evita comparar densidad por Hz como si fuera energía total.
+      var bandPower=meanPower*tonalSpectrumCenters[bi]*(Math.pow(2,1/6)-Math.pow(2,-1/6));
+      var value=bandPower>1e-20?10*Math.log10(bandPower):null;
       bandDb.push(value);
       if(value!==null&&isFinite(value))validDb.push(value);
     }
     var baselineDb=validDb.length?validDb.reduce(function(a,b){return a+b;},0)/validDb.length:null;
     var groups=[[20,60],[60,250],[250,4000],[4000,20000]];
-    var labels=['SUB','LOW-MID','HIGH-MID','AIR'];
     var deviations=[];
     for(var g=0;g<groups.length;g++){
       var groupValues=[];
