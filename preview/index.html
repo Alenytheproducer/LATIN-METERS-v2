@@ -1135,7 +1135,9 @@
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
   var integratedLufs = null, plrDb = null, correlation = null;
   var leftRms = 0, rightRms = 0;
-  var kFilters = null, lastFrameTime = 0;
+  var kFilters = null, loudnessProcessor = null, silentGain = null;
+  var energyRing = null, energyWrite = 0, energyCount = 0, energySum = 0, energySinceHop = 0;
+  var blockSamples = 0, hopSamples = 0;
 
   function byId(id) { return document.getElementById(id); }
   function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
@@ -1383,6 +1385,43 @@
       var curOff=byId('miniPhaseCursor');if(curOff)curOff.style.left='50%';
     }
   }
+  function setupLoudnessProcessor() {
+    blockSamples=Math.max(1,Math.round(sampleRate*0.4));
+    hopSamples=Math.max(1,Math.round(sampleRate*0.1));
+    energyRing=new Float32Array(blockSamples);
+    energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
+    loudnessProcessor=audioContext.createScriptProcessor(1024,stereoAvailable?2:1,1);
+    silentGain=audioContext.createGain();silentGain.gain.value=0;
+    loudnessProcessor.onaudioprocess=function(event) {
+      var input=event.inputBuffer;
+      var l=input.getChannelData(0);
+      var r=stereoAvailable&&input.numberOfChannels>1?input.getChannelData(1):null;
+      var output=event.outputBuffer;
+      for(var o=0;o<output.numberOfChannels;o++)output.getChannelData(o).fill(0);
+      for(var i=0;i<l.length;i++) {
+        var yl=filterSample(kFilters.lShelf,filterSample(kFilters.lHp,l[i]));
+        var energy=yl*yl;
+        if(r) {
+          var yr=filterSample(kFilters.rShelf,filterSample(kFilters.rHp,r[i]));
+          energy+=yr*yr;
+        }
+        if(energyCount===blockSamples)energySum-=energyRing[energyWrite];
+        else energyCount++;
+        energyRing[energyWrite]=energy;energySum+=energy;
+        energyWrite=(energyWrite+1)%blockSamples;
+        energySinceHop++;
+        if(energySinceHop>=hopSamples&&energyCount===blockSamples) {
+          energySinceHop=0;
+          loudnessBlocks.push(energySum/blockSamples);
+          integratedLufs=integratedLoudness();
+          plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
+        }
+      }
+    };
+    source.connect(loudnessProcessor);
+    loudnessProcessor.connect(silentGain);
+    silentGain.connect(audioContext.destination);
+  }
   function processAudio() {
     if(!leftAnalyser||!leftTime)return;
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
@@ -1392,15 +1431,6 @@
     rmsDb=db(stereoAvailable?Math.sqrt((l.energy+r.energy)/2):l.rms);
     truePeakDb=db(stereoAvailable?Math.max(truePeak(leftTime),truePeak(rightTime)):truePeak(leftTime));
     correlation=stereoAvailable?calcCorrelation(leftTime,rightTime):null;
-    var eL=kWeightedEnergy(leftTime,kFilters.lHp,kFilters.lShelf);
-    var eR=stereoAvailable?kWeightedEnergy(rightTime,kFilters.rHp,kFilters.rShelf):0;
-    var weighted=stereoAvailable?(eL+eR):eL;
-    var now=performance.now();
-    if(!lastFrameTime||now-lastFrameTime>500)loudnessBlocks=[];
-    lastFrameTime=now;
-    loudnessBlocks.push(weighted);
-    if(loudnessBlocks.length>360)loudnessBlocks.shift();
-    integratedLufs=integratedLoudness();
     plrDb=integratedLufs===null?null:truePeakDb-integratedLufs;
     history.unshift(Math.min(1,Math.max(l.rms*2.8,l.peak*0.82)));
     if(history.length>280)history.pop();
@@ -1408,12 +1438,16 @@
   }
   function resetMeters() {
     loudnessBlocks=[];integratedLufs=null;plrDb=null;history=[];
+    if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
   }
   function stopMic() {
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
     if(audioContext&&audioContext.state!=='closed')audioContext.close().catch(function(){});
+    if(loudnessProcessor){loudnessProcessor.onaudioprocess=null;try{loudnessProcessor.disconnect();}catch(e){}}
+    if(silentGain){try{silentGain.disconnect();}catch(e){}}
+    loudnessProcessor=null;silentGain=null;
     stream=null;audioContext=null;source=null;splitter=null;leftAnalyser=null;rightAnalyser=null;
     leftTime=null;rightTime=null;leftFreq=null;rightFreq=null;stereoAvailable=false;
     window.__latinMicData=null;history=[];spectrumPeak=null;resetMeters();
@@ -1446,7 +1480,7 @@
         rightTime=new Float32Array(rightAnalyser.fftSize);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
         splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
       }else source.connect(leftAnalyser);
-      kFilters=makeKFilters();resetMeters();lastFrameTime=0;
+      kFilters=makeKFilters();resetMeters();setupLoudnessProcessor();
       setText('micStatus',stereoAvailable?'ENTRADA ESTÉREO REAL':'ENTRADA MONO · FASE N/A');
       micButton.classList.add('active');micButton.textContent='DESACTIVAR MICRÓFONO';
       loop();
