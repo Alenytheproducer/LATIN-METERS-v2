@@ -1,0 +1,27 @@
+name: LOUDNESS streaming diagnostics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'preview/index.html'
+      - 'tests/loudness-streaming.mjs'
+      - '.github/workflows/loudness-streaming.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  true-peak-streaming:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run True Peak streaming regression tests
+        run: node tests/loudness-streaming.mjs
