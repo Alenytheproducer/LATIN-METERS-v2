@@ -1533,9 +1533,12 @@
           wCtx.fill();
           wCtx.shadowBlur = 0;
         }
+        // Referencias de nivel 0 dB en las líneas superior e inferior.
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#9CA3AF';
-        wCtx.fillText('LIVE MIC', 5 * sc, 10 * sc);
+        wCtx.textAlign = 'left';
+        wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
+        wCtx.fillText('0 dB', gw + 4 * sc, limitBot + 3 * sc);
       }
 
       // Vectorscope Mini circular gris metálico con trazos verdes/cian
