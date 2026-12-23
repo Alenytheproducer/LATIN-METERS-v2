@@ -1405,9 +1405,11 @@
     if(phaseBar){
       var phaseRail=phaseBar.parentElement;
       var railWidth=phaseRail?phaseRail.clientWidth:0;
-      var halfMarkerPct=railWidth?(phaseBar.offsetWidth||6)*50/railWidth:1;
-      var phaseNormalPos=clamp((phaseValue+1)*50,halfMarkerPct,100-halfMarkerPct);
-      phaseBar.style.left=phaseNormalPos+'%';
+      var markerWidth=phaseBar.offsetWidth||6;
+      var travelWidth=Math.max(0,railWidth-markerWidth);
+      var phaseTravel=clamp((phaseValue+1)*0.5,0,1);
+      phaseBar.style.left=(phaseTravel*travelWidth)+'px';
+      phaseBar.style.transform='none';
       phaseBar.style.background=phaseColor;
       phaseBar.style.boxShadow='0 0 8px '+phaseGlow;
     }
