@@ -1485,6 +1485,9 @@
     loudnessBlocks=[];integratedLufs=null;plrDb=null;history=[];correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
+    var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
+    if(normalPhase){normalPhase.style.left='50%';normalPhase.style.transform='translateX(-50%)';}
+    if(miniPhase){miniPhase.style.left='50%';miniPhase.style.transform='translateX(-50%)';}
   }
   function stopMic() {
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
