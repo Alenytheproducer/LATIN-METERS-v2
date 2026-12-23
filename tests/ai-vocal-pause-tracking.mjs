@@ -46,6 +46,6 @@ assert.ok(capped.analyzedDuration <= 0.1, 'elapsed time per update must be cappe
 
 const resumed = state();
 feed(resumed, [true,true,true,true,true,false,true,true,true,true,true]);
-assert.equal(resumed.lowSegments, 1, 'high-level interruption must reset a new short segment');
+assert.equal(resumed.lowSegments, 2, 'high-level interruption must allow a new independent sustained segment');
 
 console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 scenarios)');
