@@ -20,6 +20,9 @@ TRACKS = [
     ("JMHBM / Beat Mekanik", "Escapada", "https://freemusicarchive.org/music/beat-mekanik/single/escapada/"),
     ("Chris Wolverine Matthew", "DONT WORRY", "https://freemusicarchive.org/music/chris-wolverine-matthew/single/dont-worry-1/"),
     ("Elijah_K", "Slow Fire", "https://freemusicarchive.org/music/elijah-k/single/slow-fire/"),
+    ("Elijah_K", "Endless Summer Days", "https://freemusicarchive.org/music/elijah-k/single/endless-summer-days/"),
+    ("Tadiwanaishe", "La Discoteca", "https://freemusicarchive.org/music/tadiwanaishe/wi-fi/la-discoteca/"),
+    ("1000 Handz", "Turqouise Water", "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-tropical-vibes/turqouise-water/"),
 ]
 
 def get_page(url):
