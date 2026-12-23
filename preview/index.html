@@ -1475,6 +1475,17 @@
     else correlationSmooth+=alpha*(value-correlationSmooth);
     return clamp(correlationSmooth,-1,1);
   }
+  function setDynamicPlrColor(value){
+    var color='#9CA3AF';
+    if(value!==null&&isFinite(value)){
+      color=value<6?'#FF3B30':(value<=8?'#F59E0B':(value<=12?'#34EE77':'#38BDF8'));
+    }
+    var glow=color+'73';
+    ['plrReadout','miniPlrVal'].forEach(function(id){
+      var el=byId(id);
+      if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
+    });
+  }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function paintStrip(col,lvl) {
     if(!col)return;
@@ -1782,6 +1793,7 @@
     setText('miniPeakVal',formatDb(peakMax));
     setText('miniRmsVal',formatDb(rmsDisplayDb));
     setText('miniPlrVal',formatDb(plrDb));
+    setDynamicPlrColor(plrDb);
     var phaseValue=correlation===null?0:correlation;
     var phasePos=clamp((phaseValue+1)*50,2.5,97.5);
     var phaseColor=phaseValue<0?'#FF3B30':'#34EE77';
@@ -1915,7 +1927,7 @@
     loudnessBlocks=[];lraShortTermValues=[];lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakTailL=null;truePeakTailR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;maxEnergySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
-    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','WAIT 60s');setText('maxMomentaryReadout','--.- LUFS');setText('maxShortTermReadout','--.- LUFS');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
+    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','WAIT 60s');setText('maxMomentaryReadout','--.- LUFS');setText('maxShortTermReadout','--.- LUFS');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');setDynamicPlrColor(null);
     var rmsReadout = byId('rmsReadout');
     if(rmsReadout){rmsReadout.style.color='#34EE77';rmsReadout.style.textShadow='0 0 8px rgba(52,238,119,0.45)';}
     var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
