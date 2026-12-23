@@ -1441,7 +1441,7 @@
 
         // Línea central punteada tenue
         wCtx.setLineDash([2 * sc, 3 * sc]);
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         wCtx.lineWidth = 1;
         wCtx.beginPath();
         wCtx.moveTo(0, mid);
@@ -1449,7 +1449,7 @@
         wCtx.stroke();
         wCtx.setLineDash([]);
 
-        // Dos líneas de umbral 0 dB (arriba y abajo)
+        // Dos líneas horizontales de 0 dB (arriba y abajo)
         wCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
         wCtx.lineWidth = 1 * sc;
         wCtx.beginPath();
@@ -1459,48 +1459,63 @@
         wCtx.lineTo(gw, limitBot);
         wCtx.stroke();
 
-        // Calcular muestras de audio para las dos curvas (Violeta y Cian)
-        var ptsPurp = new Array();
-        var ptsCyan = new Array();
-        var step = Math.max(1.5, 1.5 * sc);
+        // Forma de onda estilo Edison (FL Studio) densa y picuda con colores Púrpura + Cian + Rojo en > 0 dB
+        var step = Math.max(1.2, 1.2 * sc);
+        for (var x = 0; x < gw; x += step) {
+          var pos = x / sc + mt * 38;
 
-        for (var x = 0; x <= gw; x += step) {
-          var pos = x / sc + mt * 42;
-          var env = 0.25 + 0.65 * Math.pow(Math.abs(Math.sin(pos * 0.038)), 1.8);
-          var detail = Math.sin(pos * 0.42) * 0.48 + Math.cos(pos * 0.95) * 0.32 + Math.sin(pos * 1.7) * 0.2;
-          var spike = Math.pow(Math.max(0, Math.sin(pos * 0.017 + 0.6)), 16) * 0.58;
+          // Secciones dinámicas tipo canción (intro suave, drop fuerte, cortes)
+          var section = 0.45 + 0.55 * Math.pow(Math.abs(Math.sin(pos * 0.0085)), 0.7);
+          // Golpes de kick/snare cada ~22px y transientes agudos irregulares
+          var transient = Math.pow(Math.abs(Math.sin(pos * 0.14)), 2.2);
+          var fineSpikes = Math.abs(Math.sin(pos * 0.67) * Math.cos(pos * 1.43) + Math.sin(pos * 2.31) * 0.45);
+          // Picos ocasionales que cruzan 0 dB (> 1.0)
+          var hotPeak = Math.pow(Math.max(0, Math.sin(pos * 0.052 + 0.3) * Math.cos(pos * 0.19)), 10) * 0.52;
 
-          var valC = (env * detail) + (detail > 0 ? spike : -spike * 0.85);
-          var valP = (env * (Math.cos(pos * 0.36 + 0.8) * 0.52 + Math.sin(pos * 0.88) * 0.28)) * 0.88;
+          var topLvl = Math.min(1.25, (0.08 + section * (0.28 + transient * 0.42 + fineSpikes * 0.34)) + hotPeak);
+          var botLvl = Math.min(1.25, (0.08 + section * (0.26 + transient * 0.40 + Math.abs(Math.cos(pos * 0.71) * Math.sin(pos * 1.37)) * 0.34)) + hotPeak * 0.92);
 
-          ptsCyan.push({ x: x, y: mid - valC * maxRange });
-          ptsPurp.push({ x: x, y: mid - valP * maxRange });
-        }
+          var yTop = mid - topLvl * maxRange;
+          var yBot = mid + botLvl * maxRange;
 
-        // 1. Trazar onda secundaria Violeta translúcida
-        wCtx.beginPath();
-        for (var p = 0; p < ptsPurp.length; p++) {
-          p === 0 ? wCtx.moveTo(ptsPurp[p].x, ptsPurp[p].y) : wCtx.lineTo(ptsPurp[p].x, ptsPurp[p].y);
-        }
-        wCtx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
-        wCtx.lineWidth = 1.2 * sc;
-        wCtx.stroke();
+          // Cuerpo denso púrpura/violeta con brillo cian en el núcleo
+          var safeTop = Math.max(limitTop, yTop);
+          var safeBot = Math.min(limitBot, yBot);
 
-        // 2. Trazar onda principal Cian con clipping rojo automático al pasar 0 dB
-        for (var c = 1; c < ptsCyan.length; c++) {
-          var p1 = ptsCyan[c - 1];
-          var p2 = ptsCyan[c];
-          var isClip = (p1.y < limitTop || p2.y < limitTop || p1.y > limitBot || p2.y > limitBot);
-
+          wCtx.strokeStyle = 'rgba(168, 85, 247, 0.78)';
+          wCtx.lineWidth = 1.15 * sc;
           wCtx.beginPath();
-          wCtx.moveTo(p1.x, Math.max(3 * sc, Math.min(wh - 3 * sc, p1.y)));
-          wCtx.lineTo(p2.x, Math.max(3 * sc, Math.min(wh - 3 * sc, p2.y)));
-          wCtx.strokeStyle = isClip ? '#FF3B30' : '#7DD3FC';
-          wCtx.lineWidth = (isClip ? 1.6 : 1.25) * sc;
+          wCtx.moveTo(x, safeTop);
+          wCtx.lineTo(x, safeBot);
           wCtx.stroke();
+
+          // Núcleo central más brillante en cian/lavanda (da el efecto 3D de Edison)
+          wCtx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+          wCtx.beginPath();
+          wCtx.moveTo(x, mid - (mid - safeTop) * 0.52);
+          wCtx.lineTo(x, mid + (safeBot - mid) * 0.52);
+          wCtx.stroke();
+
+          // Puntas rojas automáticas cuando supera 0 dB arriba o abajo
+          if (yTop < limitTop) {
+            wCtx.strokeStyle = '#FF3B30';
+            wCtx.lineWidth = 1.4 * sc;
+            wCtx.beginPath();
+            wCtx.moveTo(x, Math.max(2 * sc, yTop));
+            wCtx.lineTo(x, limitTop);
+            wCtx.stroke();
+          }
+          if (yBot > limitBot) {
+            wCtx.strokeStyle = '#FF3B30';
+            wCtx.lineWidth = 1.4 * sc;
+            wCtx.beginPath();
+            wCtx.moveTo(x, limitBot);
+            wCtx.lineTo(x, Math.min(wh - 2 * sc, yBot));
+            wCtx.stroke();
+          }
         }
 
-        // Etiquetas 0 dB alineadas con las dos líneas horizontales
+        // Etiquetas 0 dB alineadas exactamente con las dos líneas
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#71717A';
         wCtx.fillText('0 dB', gw + 4 * sc, limitTop + 3 * sc);
