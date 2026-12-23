@@ -41,5 +41,24 @@ assert.equal(ctx.calcCorrelation(silence,silence),0,'El silencio debe devolver c
 const oneSilent = new Float32Array(n);
 const [active] = pair(0.5);
 assert.equal(ctx.calcCorrelation(active,oneSilent),0,'Un canal silencioso no debe producir correlación indefinida.');
+
+const smoothMatch=html.match(/function smoothCorrelation\\(value, returningToCenter\\) \\{[\\s\\S]*?\\n  \\}/);
+assert.ok(smoothMatch,'No se encontró smoothCorrelation().');
+const smoothContext=vm.createContext({});
+vm.runInContext(`
+var fakeNow=1000,performance={now:function(){return fakeNow;}};
+var correlationLastTime=0,correlationSmooth=null;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+`+smoothMatch[0],smoothContext);
+const initial=vm.runInContext('smoothCorrelation(0,false)',smoothContext);
+assert.equal(initial,0);
+const after600=vm.runInContext('fakeNow=1600;smoothCorrelation(1,false)',smoothContext);
+assert.ok(Math.abs(after600-(1-Math.exp(-1)))<1e-12,'El suavizado de 600 ms debe usar tiempo monotónico.');
+const afterClockJump=vm.runInContext('fakeNow=1500;smoothCorrelation(-1,false)',smoothContext);
+assert.equal(afterClockJump,after600,'Un salto atrás del reloj no debe invertir el suavizado.');
+const afterLongPause=vm.runInContext('fakeNow=10000;smoothCorrelation(-1,false)',smoothContext);
+const expectedLong=afterClockJump+(1-Math.exp(-0.25/0.6))*(-1-afterClockJump);
+assert.ok(Math.abs(afterLongPause-expectedLong)<1e-12,'El delta temporal debe limitarse a 250 ms.');
+
 console.log('STEREOSCOPE_CORRELATION: PASS');
 console.log('STEREOSCOPE_RESULTS:',JSON.stringify(cases.map(([name,value])=>({name,value:Number(value.toFixed(6))}))));
