@@ -128,14 +128,19 @@ function pixelNoiseModeShare(data,sampleRate){
   }
   return total?100*maxCount/total:0;
 }
+function makeSineBuffer(ctx,sampleRate,freq,amplitude){
+  var buffer=ctx.createBuffer(1,N*4,sampleRate),samples=buffer.getChannelData(0);
+  for(var i=0;i<samples.length;i++)samples[i]=Math.sin(2*Math.PI*freq*i/sampleRate)*amplitude;
+  return buffer;
+}
 async function runTone(ctx,sampleRate,k,offset){
-  var freq=(k+offset)*sampleRate/N,an=makeAnalyser(ctx),osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='sine';osc.frequency.value=freq;gain.gain.value=Math.pow(10,TARGET_DB/20);
-  osc.connect(gain);gain.connect(an.node);osc.start();
+  var freq=(k+offset)*sampleRate/N,an=makeAnalyser(ctx),source=ctx.createBufferSource();
+  source.buffer=makeSineBuffer(ctx,sampleRate,freq,Math.pow(10,TARGET_DB/20));
+  source.connect(an.node);source.start();
   await wait(430);an.node.getFloatFrequencyData(an.data);
   var p=getPeak(an.data,freq,sampleRate),errDb=p.db-TARGET_DB,errBins=(p.hz-freq)/(sampleRate/N);
   var pixel=pixelDecision(an.data,freq,sampleRate);
-  osc.stop();osc.disconnect();gain.disconnect();an.node.disconnect();an.mute.disconnect();
+  source.stop();source.disconnect();an.node.disconnect();an.mute.disconnect();
   return {freq:freq,peak:p,errDb:errDb,errBins:errBins,pixel:pixel};
 }
 async function run(){
@@ -186,15 +191,15 @@ async function run(){
     statusNode.textContent='Comprobando estéreo…';
     var merger=ctx.createChannelMerger(2),splitter=ctx.createChannelSplitter(2);
     var leftAn=makeAnalyser(ctx),rightAn=makeAnalyser(ctx);
-    var leftOsc=ctx.createOscillator(),rightOsc=ctx.createOscillator(),leftGain=ctx.createGain(),rightGain=ctx.createGain();
-    leftOsc.frequency.value=440;rightOsc.frequency.value=1000;leftGain.gain.value=0.1;rightGain.gain.value=0.1;
-    leftOsc.connect(leftGain);rightOsc.connect(rightGain);leftGain.connect(merger,0,0);rightGain.connect(merger,0,1);
-    merger.connect(splitter);splitter.connect(leftAn.node,0);splitter.connect(rightAn.node,1);leftOsc.start();rightOsc.start();
+    var leftSource=ctx.createBufferSource(),rightSource=ctx.createBufferSource();
+    leftSource.buffer=makeSineBuffer(ctx,sr,440,0.1);rightSource.buffer=makeSineBuffer(ctx,sr,1000,0.1);
+    leftSource.connect(merger,0,0);rightSource.connect(merger,0,1);
+    merger.connect(splitter);splitter.connect(leftAn.node,0);splitter.connect(rightAn.node,1);leftSource.start();rightSource.start();
     await wait(430);leftAn.node.getFloatFrequencyData(leftAn.data);rightAn.node.getFloatFrequencyData(rightAn.data);
     var lp=getPeak(leftAn.data,440,sr),rp=getPeak(rightAn.data,1000,sr);
     var stereoOk=Math.abs(lp.hz-440)<sr/N&&Math.abs(rp.hz-1000)<sr/N;
     row('Separación estéreo',stereoOk,'L='+fmt(lp.hz,2)+' Hz (esperado 440); R='+fmt(rp.hz,2)+' Hz (esperado 1000).');
-    leftOsc.stop();rightOsc.stop();[leftOsc,rightOsc,leftGain,rightGain,merger,splitter,leftAn.node,rightAn.node,leftAn.mute,rightAn.mute].forEach(function(node){try{node.disconnect();}catch(e){}});
+    leftSource.stop();rightSource.stop();[leftSource,rightSource,merger,splitter,leftAn.node,rightAn.node,leftAn.mute,rightAn.mute].forEach(function(node){try{node.disconnect();}catch(e){}});
     var failures=report.filter(function(x){return !x.passed;}).length;
     summaryNode.textContent=failures===0?'Diagnóstico completado: todas las comprobaciones pasaron.':'Diagnóstico completado: '+failures+' comprobación(es) requieren revisión.';
     summaryNode.className=failures===0?'pass':'warn';
