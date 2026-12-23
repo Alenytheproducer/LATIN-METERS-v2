@@ -2159,7 +2159,8 @@
       findings.push('En las comprobaciones disponibles no aparecen sobrecargas digitales ni correlación negativa relevante.');
       findings.push('Esto NO certifica que la mezcla esté equilibrada, suene profesional o esté lista para masterizar.');
     }
-    return {state:findings.some(function(item){return /0 dBFS|0 dBTP|CORRELACIÓN NEGATIVA/.test(item);})?'attention':'informational',findings:findings};
+    var hasCriticalFinding=snapshot.maxSamplePeakDb>=0||(snapshot.truePeakDbtp!==null&&snapshot.truePeakDbtp>=0)||(snapshot.channels>1&&snapshot.correlation!==null&&snapshot.correlation< -0.2);
+    return {state:hasCriticalFinding?'attention':'informational',findings:findings};
   }
   function renderAiDiagnostics() {
     var target=byId('aiDiagnosticReport');
