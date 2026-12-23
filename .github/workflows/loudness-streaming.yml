@@ -11,6 +11,7 @@ on:
       - 'tests/loudness-windows.mjs'
       - 'tests/loudness-reset.mjs'
       - 'tests/loudness-end-to-end.mjs'
+      - 'tests/loudness-long-session.mjs'
       - 'tests/loudness-rms-reference.mjs'
       - '.github/workflows/loudness-streaming.yml'
   workflow_dispatch:
@@ -43,3 +44,5 @@ jobs:
         run: node tests/loudness-end-to-end.mjs
       - name: Run RMS AES17 and True Peak coefficient reference tests
         run: node tests/loudness-rms-reference.mjs
+      - name: Run 10-minute LOUDNESS long-session stress test
+        run: node tests/loudness-long-session.mjs
