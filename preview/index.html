@@ -1496,15 +1496,6 @@
         wCtx.stroke();
         wCtx.shadowBlur = 0;
 
-        // Pequeños transientes verticales muy sutiles, sin rellenar el interior
-        wCtx.strokeStyle = 'rgba(255,255,255,0.22)';
-        wCtx.lineWidth = 0.65 * sc;
-        wCtx.beginPath();
-        for (var p = 0; p < topPts.length; p += 3) {
-          wCtx.moveTo(topPts[p].x, topPts[p].y);
-          wCtx.lineTo(botPts[p].x, botPts[p].y);
-        }
-        wCtx.stroke();
 
         wCtx.font = '700 ' + (8 * sc) + 'px sans-serif';
         wCtx.fillStyle = '#9CA3AF';
