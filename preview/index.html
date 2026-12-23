@@ -2047,11 +2047,11 @@
       var settings=audioTrack&&audioTrack.getSettings?audioTrack.getSettings():{};
       var reportedChannels=Number(settings.channelCount)||0;
       stereoAvailable=reportedChannels>=2 || (!reportedChannels && Number(source.channelCount)>=2);
-      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.smoothingTimeConstant=0;
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
       leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
       if(stereoAvailable){
         splitter=audioContext.createChannelSplitter(2);source.connect(splitter);
-        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.smoothingTimeConstant=0;
+        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
         rightTime=new Float32Array(rightAnalyser.fftSize);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
         splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
       }else source.connect(leftAnalyser);
@@ -2127,8 +2127,8 @@
       }
       testNodes.forEach(function(node){node.start(audioContext.currentTime+0.01);});
       source=merger;testActive=true;stereoAvailable=true;
-      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.smoothingTimeConstant=0;
-      rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.smoothingTimeConstant=0;
+      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
+      rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
       leftTime=new Float32Array(leftAnalyser.fftSize);rightTime=new Float32Array(rightAnalyser.fftSize);
       leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
       splitter=audioContext.createChannelSplitter(2);source.connect(splitter);splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
