@@ -1027,7 +1027,7 @@
                       <div class="metric-plr" id="peakReadout" style="color:#FF3B30;">--.- dBFS</div>
                     </div>
                     <div class="metric-item">
-                      <div class="metric-tag">TRUE PEAK</div>
+                      <div class="metric-tag">TRUE PEAK MAX</div>
                       <div class="metric-tp" id="truePeakReadout">--.- dBTP</div>
                     </div>
                     <div class="metric-item">
@@ -1037,6 +1037,14 @@
                     <div class="metric-item">
                       <div class="metric-tag">LOUDNESS RANGE</div>
                       <div class="metric-plr" id="lraReadout">--.- LU</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">MAX MOMENTARY</div>
+                      <div class="metric-plr" id="maxMomentaryReadout">--.- LUFS</div>
+                    </div>
+                    <div class="metric-item">
+                      <div class="metric-tag">MAX SHORT-TERM</div>
+                      <div class="metric-plr" id="maxShortTermReadout">--.- LUFS</div>
                     </div>
                     <div class="metric-item">
                       <div class="metric-tag">RMS AES17</div>
@@ -1217,6 +1225,7 @@
   var leftPeakDb = -120, rightPeakDb = -120, rmsDb = -120, truePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
+  var loudnessElapsedSamples = 0;
   var lufsMode = "integrated";
   var correlationLastTime = 0;
   var leftRms = 0, rightRms = 0;
@@ -1317,8 +1326,13 @@
     return Math.max(0,gated[highIndex]-gated[lowIndex]);
   }
   function updateLraReadout() {
-    var value = lraValue===null ? "--.- LU" : lraValue.toFixed(1)+" LU";
+    var value = loudnessElapsedSamples < audioContext.sampleRate*60
+      ? "WAIT 60s" : (lraValue===null ? "--.- LU" : lraValue.toFixed(1)+" LU");
     setText("lraReadout",value);
+  }
+  function updateLoudnessMaxReadouts() {
+    setText("maxMomentaryReadout",formatDb(maxMomentaryLufs," LUFS"));
+    setText("maxShortTermReadout",formatDb(maxShortTermLufs," LUFS"));
   }
   function selectedLufs() {
     if (lufsMode === "momentary") return momentaryLufs;
@@ -1560,7 +1574,7 @@
     var peakMax=Math.max(peakL,peakR);
     var overZero=peakMax>0;
     var tpEl=byId("truePeakReadout"),miniPeakEl=byId("miniPeakVal");
-    if(tpEl)tpEl.classList.toggle("meter-over",truePeakDb>0);
+    if(tpEl)tpEl.classList.toggle("meter-over",maxTruePeakDb>0);
     if(miniPeakEl)miniPeakEl.classList.toggle("meter-over",overZero);
     var clipEl=byId("testClipStatus");
     if(clipEl&&testActive){if(peakMax>=0||truePeakDb>=0)testClipHold=Date.now()+900;clipEl.classList.toggle("active",Date.now()<testClipHold);}
@@ -1575,7 +1589,7 @@
     paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
     updateLufsReadouts();
     setText('peakReadout',formatDb(peakMax,' dBFS'));
-    setText('truePeakReadout',formatDb(truePeakDb,' dBTP'));
+    setText('truePeakReadout',formatDb(maxTruePeakDb,' dBTP'));
     setText('plrReadout',formatDb(plrDb,' dB'));
     var rmsDisplayDb = rmsDb + 3.0103;
     var rmsReadout = byId('rmsReadout');
@@ -1660,6 +1674,7 @@
         shortEnergyRing[shortEnergyWrite]=energy;shortEnergySum+=energy;
         shortEnergyWrite=(shortEnergyWrite+1)%shortBlockSamples;
         energySinceHop++;
+        loudnessElapsedSamples++;
         if(energySinceHop>=hopSamples&&energyCount===blockSamples) {
           energySinceHop=0;
           momentaryLufs=energySum>0?(-0.691+10*Math.log10(energySum/blockSamples)):null;
@@ -1674,6 +1689,7 @@
             integratedLufs=integratedLoudness();
             lraValue=calculateLra(lraShortTermValues);
             updateLraReadout();
+            updateLoudnessMaxReadouts();
             plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
           }
         }
@@ -1703,10 +1719,10 @@
   }
   function resetMeters(preserveSpectrum) {
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
-    loudnessBlocks=[];lraShortTermValues=[];lraValue=null;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakTailL=null;truePeakTailR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
+    loudnessBlocks=[];lraShortTermValues=[];lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakTailL=null;truePeakTailR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);}correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
-    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','--.- LU');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
+    setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','WAIT 60s');setText('maxMomentaryReadout','--.- LUFS');setText('maxShortTermReadout','--.- LUFS');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');
     var rmsReadout = byId('rmsReadout');
     if(rmsReadout){rmsReadout.style.color='#34EE77';rmsReadout.style.textShadow='0 0 8px rgba(52,238,119,0.45)';}
     var normalPhase=byId('phaseBarFill'),miniPhase=byId('miniPhaseCursor');
