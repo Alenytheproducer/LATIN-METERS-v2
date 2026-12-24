@@ -45,6 +45,12 @@ try{
   assert.match(referenceComparison,/REFERENCIA .*LUFS-I .*PREMASTER .*LUFS-I/,'A/B comparison must show both integrated loudness readings');
   assert.match(referenceComparison,/GANANCIA REFERENCIA: 0.0 dB/,'identical reference and premaster should require no monitor gain offset');
 
+  assert.match(referenceComparison,/ANÁLISIS TONAL · VENTANAS/,'A/B comparison must calculate offline tonal spectrum windows');
+  assert.match(referenceComparison,/SUB 20–60 Hz/,'tonal comparison must report SUB band');
+  assert.match(referenceComparison,/AIR 8–20 kHz/,'tonal comparison must report AIR band');
+  assert.match(referenceComparison,/no son objetivos de EQ/,'tonal guidance must not prescribe EQ from spectrum alone');
+
+
   await page.locator('#aiSignalContext').selectOption('vocal');
   await page.locator('#aiAudioPlay').click();
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('ANALIZANDO'),null,{timeout:10000});
