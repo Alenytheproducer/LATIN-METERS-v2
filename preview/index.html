@@ -1864,9 +1864,8 @@
     ctx.textAlign='left';
     if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bandCount;si++){if(analyzerSmoothValues[si]>-119.5||analyzerPeakValues[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
   }
-  var vectorCorrelationSmooth=null;
   var vectorVisualMode=0;
-  var vectorOrbitState={mid:0.28,side:0.52,tilt:0.08,peak:0.72};
+  var vectorOrbitState={mid:0.28,side:0.52,tilt:0.08,peak:0.72,rotation:0};
   var vectorCorrelationSmooth=null,vectorLowCorrelationSmooth=null,vectorRmsSmooth=0,vectorRingSeveritySmooth=0;
   function setVectorMode(mode){
     vectorVisualMode=((mode%2)+2)%2;
@@ -1902,7 +1901,7 @@
   function drawVector(ctx,w,h,mini){
     if(!ctx)return;
     var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.365);
-    ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(11, 14, 20, 0.26)';ctx.fillRect(0,0,w,h);ctx.restore();
+    ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(11, 14, 20, 0.22)';ctx.fillRect(0,0,w,h);ctx.restore();
     drawGrid(ctx,w,h,r,cx,cy,!mini);
     var hasSignal=!!leftTime,hasRight=stereoAvailable&&rightTime,n=hasSignal?(hasRight?Math.min(leftTime.length,rightTime.length):leftTime.length):0;
     var sumLR=0,sumLL=0,sumRR=0,sumMid=0,sumSide=0,sumLowLR=0,sumLowLL=0,sumLowRR=0,lowL=0,lowR=0;
@@ -1923,8 +1922,8 @@
     vectorCorrelationSmooth=vectorCorrelationSmooth===null?corr:vectorCorrelationSmooth+(corr-vectorCorrelationSmooth)*0.16;
     vectorLowCorrelationSmooth=vectorLowCorrelationSmooth===null?lowCorr:vectorLowCorrelationSmooth+(lowCorr-vectorLowCorrelationSmooth)*0.12;
     vectorRmsSmooth+=(rms-vectorRmsSmooth)*0.18;
-    var red=vectorRmsSmooth>0.005&&(vectorCorrelationSmooth<0||vectorLowCorrelationSmooth<0.12);
-    var orange=!red&&vectorRmsSmooth>0.005&&((vectorCorrelationSmooth>=0&&vectorCorrelationSmooth<0.35)||vectorLowCorrelationSmooth<0.30);
+    var red=vectorRmsSmooth>0.005&&(vectorCorrelationSmooth<-0.02||vectorLowCorrelationSmooth<-0.05);
+    var orange=!red&&vectorRmsSmooth>0.005&&(vectorCorrelationSmooth<0.35||vectorLowCorrelationSmooth<0.25);
     var targetSeverity=red?2:(orange?1:0);vectorRingSeveritySmooth+=(targetSeverity-vectorRingSeveritySmooth)*0.14;
     var ringColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var ringGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
@@ -1937,23 +1936,47 @@
     }
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,Math.max(1,r-1),0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='source-over';ctx.lineCap='round';ctx.lineJoin='round';
     if(hasSignal&&vectorVisualMode===0){
-      var stride=Math.max(1,Math.floor(n/900));
-      for(var i=0;i<n;i+=stride){
-        var L=leftTime[i],R=hasRight?rightTime[i]:L,mid=(L+R)*0.7071,side=Math.abs(L-R)*0.7071,balance=(R-L)*0.7071;
-        var px=cx+(Math.tanh(balance*2.2)/Math.tanh(2.2))*r,py=cy+(Math.tanh((side-mid)*2.2)/Math.tanh(2.2))*r;
-        var pointColor=L*R<0?'rgba(255, 42, 85, 0.88)':(Math.abs(side)>Math.abs(mid)*0.65?'rgba(192, 38, 211, 0.82)':'rgba(0, 255, 136, 0.82)');
-        ctx.fillStyle=pointColor;ctx.fillRect(px-0.8,py-0.8,1.6,1.6);
+      var sampleCount=Math.min(260,n),lastIndex=Math.max(0,n-1);
+      ctx.shadowBlur=mini?3.5:6;
+      for(var i=0;i<sampleCount;i++){
+        var sampleIndex=sampleCount===1?0:Math.round(i*lastIndex/(sampleCount-1));
+        var L=leftTime[sampleIndex],R=hasRight?rightTime[sampleIndex]:L;
+        var mid=(L+R)*0.7071,side=Math.abs(L-R)*0.7071,balance=(R-L)*0.7071;
+        var px=cx+(Math.tanh(balance*2.1)/Math.tanh(2.1))*r*0.92+(Math.random()-0.5)*0.7;
+        var py=cy+(Math.tanh((side-mid)*2.1)/Math.tanh(2.1))*r*0.92+(Math.random()-0.5)*0.7;
+        var pointColor=L*R<0?'rgba(255, 42, 85, 0.92)':(side>mid*0.55?'rgba(192, 38, 211, 0.88)':'rgba(0, 255, 136, 0.85)');
+        var pointSize=1.3+Math.random()*0.9;
+        ctx.fillStyle=pointColor;ctx.shadowColor=pointColor;ctx.shadowBlur=mini?2.5:5;
+        ctx.beginPath();ctx.arc(px,py,pointSize/2,0,Math.PI*2);ctx.fill();
       }
     }else if(hasSignal){
-      var balanceNow=(rightRmsNow-leftRmsNow)/(rightRmsNow+leftRmsNow+1e-9),sideRatio=sideRms/(midRms+sideRms+1e-9);
-      var verticalBias=(sideRms-midRms)/(midRms+sideRms+1e-9),orbitX=cx+clamp(balanceNow,-1,1)*r*0.18,orbitY=cy+clamp(verticalBias,-1,1)*r*0.18;
-      vectorOrbitState.mid+=(clamp(midRms*3.4,0.08,0.92)-vectorOrbitState.mid)*0.14;
+      var balanceNow=(rightRmsNow-leftRmsNow)/(rightRmsNow+leftRmsNow+1e-9);
+      var sideRatio=sideRms/(midRms+sideRms+1e-9);
+      var tiltAngle=clamp(balanceNow,-1,1)*0.65;
+      var pulse=clamp(midRms*3.4,0.08,0.92);
+      vectorOrbitState.mid+=(pulse-vectorOrbitState.mid)*0.14;
       vectorOrbitState.side+=(clamp(sideRatio,0.08,0.92)-vectorOrbitState.side)*0.14;
-      vectorOrbitState.tilt+=(clamp(balanceNow,-1,1)-vectorOrbitState.tilt)*0.14;
-      function orbit(rx,ry,color,width){ctx.beginPath();ctx.ellipse(orbitX,orbitY,Math.max(2,rx),Math.max(2,ry),0,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
-      orbit(r*(0.18+vectorOrbitState.mid*0.20),r*(0.16+vectorOrbitState.mid*0.13),'rgba(0, 255, 136, 0.86)',1.35);
-      orbit(r*(0.34+Math.abs(vectorOrbitState.tilt)*0.20),r*(0.30+vectorOrbitState.side*0.20),'rgba(192, 38, 211, 0.82)',1.45);
-      orbit(r*(0.52+Math.abs(vectorOrbitState.tilt)*0.18),r*(0.48+vectorOrbitState.side*0.22),'rgba(0, 255, 136, 0.62)',1.2);
+      vectorOrbitState.tilt+=(tiltAngle-vectorOrbitState.tilt)*0.14;
+      vectorOrbitState.rotation+=0.012+(Math.abs(balanceNow)*0.004);
+      var rot=vectorOrbitState.rotation,tilt=vectorOrbitState.tilt;
+      var orbitX=cx+clamp(balanceNow,-1,1)*r*0.10;
+      var orbitY=cy+clamp((sideRms-midRms)/(midRms+sideRms+1e-9),-1,1)*r*0.08;
+      function orbit(rx,ry,angle,color,width,glow){
+        ctx.save();ctx.translate(orbitX,orbitY);ctx.rotate(angle);
+        ctx.beginPath();ctx.ellipse(0,0,Math.max(2,rx),Math.max(2,ry),0,0,Math.PI*2);
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.shadowColor=color;ctx.shadowBlur=glow;ctx.stroke();ctx.restore();
+      }
+      var coreRx=r*(0.17+vectorOrbitState.mid*0.10),coreRy=r*(0.40+vectorOrbitState.mid*0.18);
+      var fieldRx=r*(0.34+vectorOrbitState.side*0.20),fieldRy=r*(0.22+vectorOrbitState.side*0.15);
+      var extremeRx=r*(0.57+vectorOrbitState.side*0.18),extremeRy=r*(0.49+vectorOrbitState.side*0.13);
+      var extremeColor=(sideRatio>0.48||vectorCorrelationSmooth<0)?'rgba(255, 42, 85, 0.78)':'rgba(34, 211, 238, 0.52)';
+      orbit(coreRx,coreRy,-0.10+Math.sin(rot)*0.035,'rgba(0, 255, 136, 0.90)',1.6,mini?4:7);
+      orbit(fieldRx,fieldRy,tilt+rot*0.22,'rgba(192, 38, 211, 0.88)',1.6,mini?4:7);
+      orbit(extremeRx,extremeRy,-tilt*0.55-rot*0.12,extremeColor,1.25,mini?3:5);
+      var nodeAngle=-Math.PI/2+(-0.10+Math.sin(rot)*0.035);
+      var nodeX=orbitX+Math.cos(nodeAngle)*coreRx*Math.cos(-0.10+Math.sin(rot)*0.035)-Math.sin(nodeAngle)*coreRy*Math.sin(-0.10+Math.sin(rot)*0.035);
+      var nodeY=orbitY+Math.sin(nodeAngle)*coreRx*Math.cos(-0.10+Math.sin(rot)*0.035)+Math.cos(nodeAngle)*coreRy*Math.sin(-0.10+Math.sin(rot)*0.035);
+      ctx.beginPath();ctx.arc(nodeX,nodeY,2.2,0,Math.PI*2);ctx.fillStyle='#d1fae5';ctx.shadowColor='#00ff88';ctx.shadowBlur=mini?6:11;ctx.fill();
     }
     ctx.restore();
     ctx.save();ctx.globalCompositeOperation='source-over';ctx.shadowColor=ringGlow;ctx.shadowBlur=mini?5:10;
@@ -2435,7 +2458,7 @@
       STEREO:[[0.22,0.101],[0.22,-0.101]],
       L:[[0.22,0.11],[0,0]],
       R:[[0,0],[0.22,0.11]],
-      WIDE:[[0.22,0.1834],[0.22,-0.1834]],
+      WIDE:[[0.22,0.165],[0.22,-0.165]],
       SIDE:[[0.22,0],[-0.22,0]],
       DESFASE:[[0.22,0.11],[-0.22,-0.11]]
     };
