@@ -2362,10 +2362,11 @@
     applyGenreLimitAlerts(selectedLufs(),peakMax,rmsDisplayDb,plrDb);
     var phaseValue=vectorCorrelationSmooth===null?(correlation===null?0:correlation):vectorCorrelationSmooth;
     updateMiniMixStatus(selectedLufs(),peakMax,rmsDisplayDb,plrDb,phaseValue);
-    var filePaused=!!(fileActive&&audioFilePlayer&&audioFilePlayer.paused);
-    var contextPaused=!!(audioContext&&audioContext.state!=='running');
-    var noSignal=rmsDisplayDb<=-70&&peakMax<=-70;
-    setLoudnessIdleState(filePaused||contextPaused||noSignal);
+    var samplePeakDb=peakMax;
+    var currentRmsDb=rmsDisplayDb;
+    var audioPaused=!!((fileActive&&audioFilePlayer&&audioFilePlayer.paused)||(audioContext&&audioContext.state!=='running'));
+    var noSignal=currentRmsDb<=-70&&samplePeakDb<=-70;
+    setLoudnessIdleState(audioPaused||noSignal);
     var phaseColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var phaseGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
     var phaseBar=byId('phaseBarFill');
