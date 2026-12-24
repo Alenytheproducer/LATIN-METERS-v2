@@ -53,14 +53,14 @@ try{
   await page.waitForTimeout(5500);
   const metrics=await page.locator('#aiMetricsSnapshot').textContent();
   assert.match(metrics,/VOZ · PAUSAS ≥150 ms [1-9]\d*/,'post-calibration silence must register at least one sustained low-level segment');
-  const broadbandMatch=metrics.match(/VOZ · TRAMOS DE BANDA ANCHA ≥150 ms ([1-9]\\d*) · DURACIÓN ([0-9.]+) s/);
+  const broadbandMatch=metrics.match(/VOZ · TRAMOS DE BANDA ANCHA ≥150 ms ([1-9]\d*) · DURACIÓN ([0-9.]+) s/);
   assert.ok(broadbandMatch,'synthetic broadband event above the calibrated floor should be reported as a texture candidate. Metrics: '+metrics);
   assert.ok(Number(broadbandMatch[2])>=0.15,'broadband candidate duration must be at least 150 ms');
   const durationMatch=metrics.match(/DURACIÓN ([0-9.]+) s/);
   assert.ok(durationMatch&&Number(durationMatch[1])>=0.15,'detected segment duration must be at least 150 ms');
   const percentMatch=metrics.match(/BAJO UMBRAL ([0-9.]+)%/);
   if(percentMatch)assert.ok(Number(percentMatch[1])<=100,'low-level percentage must never exceed 100%');
-  assert.ok(!/VOZ · PAUSAS ≥150 ms 0(?:\\D|$)/.test(metrics),'active tone must not erase all detected low-level pauses');
+  assert.ok(!/VOZ · PAUSAS ≥150 ms 0(?:\D|$)/.test(metrics),'active tone must not erase all detected low-level pauses');
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
