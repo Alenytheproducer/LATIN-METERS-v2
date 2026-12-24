@@ -2181,21 +2181,20 @@
       return mid+sign*(usableHalfH+overRatio*overMargin);
     }
     var hasSignal=!(leftRms<1e-6&&rightRms<1e-6);
-    if(typeof drawMiniWave.waveFadeProgress!=='number')drawMiniWave.waveFadeProgress=0;
+    if(typeof drawMiniWave.idleLineAlpha!=='number')drawMiniWave.idleLineAlpha=1.0;
     if(hasSignal){
-      drawMiniWave.waveFadeProgress=0;
+      drawMiniWave.idleLineAlpha=1.0;
       drawMiniWave.lastWaveMax=Array.prototype.slice.call(waveMaxHistory,0,267);
       drawMiniWave.lastWaveMin=Array.prototype.slice.call(waveMinHistory,0,267);
-    }else if(drawMiniWave.lastWaveMax&&drawMiniWave.lastWaveMin){
-      drawMiniWave.waveFadeProgress=Math.min(1,drawMiniWave.waveFadeProgress+0.035);
+    }else{
+      drawMiniWave.idleLineAlpha=Math.max(0,drawMiniWave.idleLineAlpha-0.015);
     }
     var waveMax=hasSignal?waveMaxHistory:drawMiniWave.lastWaveMax;
     var waveMin=hasSignal?waveMinHistory:drawMiniWave.lastWaveMin;
-    var showWave=!!(waveMax&&waveMin)&&(hasSignal||drawMiniWave.waveFadeProgress<1);
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
-    if(showWave){
+    if(hasSignal&&waveMax&&waveMin){
       if(!drawMiniWave.waveCanvas){
         drawMiniWave.waveCanvas=document.createElement('canvas');
         drawMiniWave.waveCanvas.width=gw;
@@ -2208,14 +2207,6 @@
       }
       var waveCtx=waveCanvas.getContext('2d');
       waveCtx.clearRect(0,0,gw,h);
-      var waveGrad=waveCtx.createLinearGradient(0,0,0,h);
-      waveGrad.addColorStop(0.00,'#ff2a55');
-      waveGrad.addColorStop(0.165,'#ff2a55');
-      waveGrad.addColorStop(0.175,'#cbd5e1');
-      waveGrad.addColorStop(0.50,'#9ca3af');
-      waveGrad.addColorStop(0.825,'#cbd5e1');
-      waveGrad.addColorStop(0.835,'#ff2a55');
-      waveGrad.addColorStop(1.00,'#ff2a55');
       waveCtx.save();
       waveCtx.beginPath();
       waveCtx.rect(0,0,gw,h);
@@ -2239,11 +2230,11 @@
       waveCtx.lineTo(0,mid);
       waveCtx.closePath();
       waveCtx.fill();
-      waveCtx.strokeStyle=waveGrad;
+      waveCtx.strokeStyle='#ffffff';
       waveCtx.lineWidth=1.25;
       waveCtx.lineJoin='round';
-      waveCtx.shadowColor='rgba(203, 213, 225, 0.25)';
-      waveCtx.shadowBlur=2.5;
+      waveCtx.shadowColor='rgba(255,255,255,0.22)';
+      waveCtx.shadowBlur=2;
       waveCtx.beginPath();
       for(var x=0;x<267;x++){
         var yTop=mapWaveY(waveMax[x]);
@@ -2259,26 +2250,28 @@
       waveCtx.restore();
       waveCtx.save();
       waveCtx.globalCompositeOperation='destination-in';
-      var edgeFade=waveCtx.createLinearGradient(0,0,gw,0);
-      edgeFade.addColorStop(0.0,'rgba(255,255,255,0)');
-      edgeFade.addColorStop(0.15,'rgba(255,255,255,1)');
-      edgeFade.addColorStop(0.85,'rgba(255,255,255,1)');
-      edgeFade.addColorStop(1.0,'rgba(255,255,255,0)');
-      waveCtx.fillStyle=edgeFade;
+      var flowFade=waveCtx.createLinearGradient(0,0,gw,0);
+      flowFade.addColorStop(0.0,'rgba(255,255,255,0)');
+      flowFade.addColorStop(0.15,'rgba(255,255,255,1)');
+      flowFade.addColorStop(1.0,'rgba(255,255,255,1)');
+      waveCtx.fillStyle=flowFade;
       waveCtx.fillRect(0,0,gw,h);
       waveCtx.restore();
-      if(!hasSignal&&drawMiniWave.waveFadeProgress>0){
-        var exitBoundary=gw*drawMiniWave.waveFadeProgress;
-        waveCtx.save();
-        waveCtx.globalCompositeOperation='destination-out';
-        var exitFade=waveCtx.createLinearGradient(0,0,Math.max(1,exitBoundary),0);
-        exitFade.addColorStop(0,'rgba(0,0,0,1)');
-        exitFade.addColorStop(1,'rgba(0,0,0,0)');
-        waveCtx.fillStyle=exitFade;
-        waveCtx.fillRect(0,0,gw,h);
-        waveCtx.restore();
-      }
       ctx.drawImage(waveCanvas,0,0);
+    }else if(drawMiniWave.idleLineAlpha>0){
+      ctx.save();
+      ctx.globalAlpha=drawMiniWave.idleLineAlpha;
+      var idleFade=ctx.createLinearGradient(0,0,gw,0);
+      idleFade.addColorStop(0.0,'rgba(255,255,255,0)');
+      idleFade.addColorStop(0.15,'rgba(255,255,255,1)');
+      idleFade.addColorStop(1.0,'rgba(255,255,255,1)');
+      ctx.strokeStyle=idleFade;
+      ctx.lineWidth=1.25;
+      ctx.beginPath();
+      ctx.moveTo(0,mid);
+      ctx.lineTo(gw,mid);
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
