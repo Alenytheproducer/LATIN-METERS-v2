@@ -2378,7 +2378,7 @@ const data={
 };
 const sel=$('gbGenre'),screen=$('gbScreen');let page=0,view=0,unit='RMS',live=false,light=0;
 const names=['MIX / MASTER','MIX','MASTER'];
-function read(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;}
+function read(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').replace(/[−–]/g,'-').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;}
 function status(v,r){if(v===null||!Number.isFinite(v))return 'SIN LECTURA';const n=r.match(/-?\d+(?:\.\d+)?/g).map(Number),lo=Math.min(n[0],n[1]),hi=Math.max(n[0],n[1]);return v<lo?'BAJO TARGET':v<=hi?'RANGO IDEAL':'MUY ALTO';}
 function render(){const g=data[sel.value];$('gbModeLabel').textContent=names[view]+(live?' · LIVE':'');$('gbPage').textContent=(page+1)+' / 02';$('gbTitle').textContent=sel.value;
 if(page===0){$('gbCopy').textContent='NIVELES OBJETIVO · '+(view===0?'MEZCLA Y MASTER':view===1?'MEZCLA':'MASTER');const mix='MIX  '+(unit==='RMS'?g.mr:g.ml)+'\nPICO MIX  '+g.mp,master='MASTER  '+(unit==='RMS'?g.ar:g.al)+'\nSTREAM PEAK  '+g.sp;$('gbMetric').textContent=view===2?master:view===1?mix:mix+'\n'+master;$('gbFoot').textContent='LUFS MIX  '+g.ml+'\nLUFS MASTER  '+g.al;}
@@ -2387,7 +2387,7 @@ if(live){const v=read(unit==='RMS'?'rmsReadout':'lufsReadout'),sm=status(v,unit=
 screen.classList.toggle('gb-night',light===1);screen.classList.toggle('gb-off',light===2);screen.style.opacity=light===2?'0.72':'1';}
 function genre(d){sel.selectedIndex=(sel.selectedIndex+d+5)%5;page=0;render();}
 $('gbLeft').addEventListener('click',()=>genre(-1));$('gbRight').addEventListener('click',()=>genre(1));$('gbUp').addEventListener('click',()=>{page=(page+1)%2;render();});$('gbDown').addEventListener('click',()=>{page=(page+1)%2;render();});
-$('gbA').addEventListener('click',()=>{view=(view+1)%3;render();});$('gbB').addEventListener('click',()=>{unit=unit==='RMS'?'LUFS':'RMS';render();});$('gbSelect').addEventListener('click',()=>{live=!live;render();});$('gbStart').addEventListener('click',()=>{light=(light+1)%3;render();});sel.addEventListener('change',()=>{page=0;render();});render();
+$('gbA').addEventListener('click',()=>{view=(view+1)%3;render();});$('gbB').addEventListener('click',()=>{unit=unit==='RMS'?'LUFS':'RMS';render();});$('gbSelect').addEventListener('click',()=>{live=!live;render();});$('gbStart').addEventListener('click',()=>{light=(light+1)%3;render();});sel.addEventListener('change',()=>{page=0;render();});const meterObserver=new MutationObserver(()=>{if(live)render();});['rmsReadout','lufsReadout'].forEach(id=>{const node=document.getElementById(id);if(node)meterObserver.observe(node,{childList:true,characterData:true,subtree:true});});render();
 })();
 </script>
 </body>
