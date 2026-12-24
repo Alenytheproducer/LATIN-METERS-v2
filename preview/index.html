@@ -2321,7 +2321,7 @@
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR,rmsBarColor);});
     paintMiniBar(byId('miniBarL'),meterSmoothL,rmsBarColor);paintMiniBar(byId('miniBarR'),meterSmoothR,rmsBarColor);
     var rmsReadout = byId('rmsReadout');
-    setText('rmsReadout',formatDb(rmsDisplayDb,' dBFS'));
+    setText('rmsReadout',formatDb(rmsDisplayDb));
     if(rmsReadout){
       var rmsColor = rmsDisplayDb >= -7 && rmsDisplayDb <= 0 ? '#FF3B30' : '#34EE77';
       rmsReadout.style.color = rmsColor;
@@ -2543,7 +2543,7 @@
     ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));});
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));});
     paintMiniBar(byId('miniBarL'),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));paintMiniBar(byId('miniBarR'),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));
-    setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
+    setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.-');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
     if(audioFileChoose){audioFileChoose.classList.remove('active');audioFileChoose.textContent='CARGAR AUDIO';}
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
