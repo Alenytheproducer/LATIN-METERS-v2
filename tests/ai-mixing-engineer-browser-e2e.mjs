@@ -53,6 +53,17 @@ try{
   await page.waitForTimeout(5500);
   const metrics=await page.locator('#aiMetricsSnapshot').textContent();
   assert.equal(await page.locator('#aiVocalSibilanceCheck').count(),1,'manual sibilance confirmation control must be present');
+  assert.equal(await page.locator('#aiVocalCleanupConcern').count(),1,'vocal cleanup concern control must be present');
+  assert.equal(await page.locator('#aiVocalCleanupConcern').inputValue(),'pending','vocal cleanup must default to pending');
+  await page.locator('#aiVocalCleanupConcern').selectOption('breaths');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('2–6 dB'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/clip gain\/automatización/,'breath coach should recommend localized gain edits');
+  await page.locator('#aiVocalCleanupConcern').selectOption('room-noise');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('1.5:1–2:1'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/por debajo de las palabras suaves/,'noise coach should protect quiet words');
+  await page.locator('#aiVocalCleanupConcern').selectOption('natural');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No limpies por rutina'),null,{timeout:3000});
+
   assert.equal(await page.locator('#aiVocalEqConcern').count(),1,'manual vocal EQ concern control must be present');
   assert.equal(await page.locator('#aiVocalCompConcern').count(),1,'manual compressor concern control must be present');
   assert.equal(await page.locator('#aiVocalDeesserMode').count(),1,'advanced de-esser mode control must be present');
@@ -104,7 +115,7 @@ try{
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
-  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_ADVANCED_DEESSER_EQ_AND_COMPRESSOR_COACH_BROWSER_E2E: PASS');
+  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_ADVANCED_DEESSER_EQ_COMPRESSOR_AND_CLEANUP_COACH_BROWSER_E2E: PASS');
   console.log('CALIBRATION:',calibration);
   console.log('MEASURED_FLOOR_DBFS:',measuredFloor,'THRESHOLD_DBFS:',measuredThreshold);
   console.log('METRICS:',metrics.split('\n').filter(x=>x.includes('VOZ · PAUSAS')||x.includes('VOZ · TIEMPO ANALIZADO')).join(' | '));
