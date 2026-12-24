@@ -1210,6 +1210,25 @@
                   <option value="uncertain">NO ESTOY SEGURO</option>
                 </select>
                 <div class="ai-engineer-intro">EL ANALIZADOR NO IDENTIFICA FONEMAS NI CONFIRMA PLOSIVAS. LOCALIZA EL EVENTO ESCUCHANDO EN SOLO Y CON EL BEAT; NO APLIQUES UN FILTRO GLOBAL POR RUTINA.</div>
+                <label class="ai-engineer-intro" for="aiVocalBeatConcern">INTEGRACIÓN VOZ + BEAT · ¿QUÉ ESCUCHAS?</label>
+                <select id="aiVocalBeatConcern" class="loud-select" aria-label="Problema de integración de voz y beat">
+                  <option value="pending" selected>ESCUCHA VOZ + BEAT Y SELECCIONA</option>
+                  <option value="buried">LA VOZ QUEDA ENTERRADA</option>
+                  <option value="too-loud">LA VOZ SOBRESALE DEMASIADO</option>
+                  <option value="masking">EL BEAT TAPA LA CLARIDAD DE LA VOZ</option>
+                  <option value="low-end">VOZ Y BEAT SE PELEAN EN LOS GRAVES</option>
+                  <option value="space">LA VOZ SUENA PEGADA / SECA O MUY LEJOS</option>
+                  <option value="balanced">LA VOZ YA ENCAJA BIEN</option>
+                  <option value="uncertain">NO ESTOY SEGURO</option>
+                </select>
+                <label class="ai-engineer-intro" for="aiVocalBeatResult">COMPROBACIÓN DEL PASO ACTUAL</label>
+                <select id="aiVocalBeatResult" class="loud-select" aria-label="Resultado del ajuste de integración">
+                  <option value="pending" selected>PRIMERO REALIZA UN SOLO AJUSTE</option>
+                  <option value="better">MEJORÓ · SEGUIR COMPROBANDO</option>
+                  <option value="worse">EMPEORÓ · DESHACER EL AJUSTE</option>
+                  <option value="same">NO CAMBIÓ · REVISAR EL AJUSTE</option>
+                </select>
+                <div class="ai-engineer-intro">COMPARA A VOLUMEN PERCIBIDO IGUALADO. NO CAMBIES FADER, EQ, COMPRESIÓN Y EFECTOS A LA VEZ. LAS RECOMENDACIONES SON PUNTOS DE PARTIDA, NO VALORES UNIVERSALES.</div>
                 <label class="ai-engineer-intro" for="aiVocalSibilanceCheck">COMPROBACIÓN AUDITIVA · ¿ES UNA SIBILANCIA MOLESTA?</label>
                 <select id="aiVocalSibilanceCheck" class="loud-select" aria-label="Confirmación auditiva de sibilancia">
                   <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
@@ -1378,6 +1397,10 @@
   var aiVocalCleanupConcern=aiVocalCleanupConcernSelect?aiVocalCleanupConcernSelect.value:'pending';
   var aiVocalPlosiveConcernSelect=byId('aiVocalPlosiveConcern');
   var aiVocalPlosiveConcern=aiVocalPlosiveConcernSelect?aiVocalPlosiveConcernSelect.value:'pending';
+  var aiVocalBeatConcernSelect=byId('aiVocalBeatConcern');
+  var aiVocalBeatConcern=aiVocalBeatConcernSelect?aiVocalBeatConcernSelect.value:'pending';
+  var aiVocalBeatResultSelect=byId('aiVocalBeatResult');
+  var aiVocalBeatResult=aiVocalBeatResultSelect?aiVocalBeatResultSelect.value:'pending';
   var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
   var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
   var aiVocalDeesserModeSelect=byId('aiVocalDeesserMode');
@@ -2190,6 +2213,8 @@
       context:aiSignalContext,
       vocalCleanupConcern:aiVocalCleanupConcern,
       vocalPlosiveConcern:aiVocalPlosiveConcern,
+      vocalBeatConcern:aiVocalBeatConcern,
+      vocalBeatResult:aiVocalBeatResult,
       vocalSibilanceCheck:aiVocalSibilanceCheck,
       vocalDeesserMode:aiVocalDeesserMode,
       vocalSibilanceZone:aiVocalSibilanceZone,
@@ -2292,6 +2317,26 @@
     guidance.push('VERIFICACIÓN · realiza únicamente este ajuste en tu EQ de FL Studio; iguala el volumen, compara activado/bypass y confirma si mejora antes de pasar al siguiente paso.');
     return guidance;
   }
+  // Guía de balance vocal-instrumental: las decisiones parten de escucha, no de un supuesto automático de masking.
+  function buildAiVocalBeatGuidance(snapshot) {
+    if(!snapshot||snapshot.context!=='mix')return [];
+    var concern=snapshot.vocalBeatConcern||'pending';
+    var result=snapshot.vocalBeatResult||'pending';
+    var steps={
+      buried:'PASO 1 · NIVEL VOCAL: si la voz está realmente enterrada, sube solo el fader del bus vocal +1 dB como primer movimiento. Escucha el estribillo y una estrofa; no cambies EQ ni compresión todavía.',
+      'too-loud':'PASO 1 · NIVEL VOCAL: baja solo el fader del bus vocal 1 dB como primer movimiento. Comprueba que las palabras sigan inteligibles sin que la voz domine el beat.',
+      masking:'PASO 1 · ENMASCARAMIENTO: identifica si el conflicto está en presencia o medios bajos. Como primera prueba, automatiza o usa EQ dinámica sidechain en el beat con la voz como detector: reducción suave de 1–2 dB solo cuando canta, en la zona que hayas confirmado al escuchar (por ejemplo 2–5 kHz para presencia o 200–500 Hz para barro). No recortes ambas zonas por rutina.',
+      'low-end':'PASO 1 · CONFLICTO DE GRAVES: escucha kick, bajo y fundamental vocal por separado y luego juntos. No cortes graves de la voz automáticamente. Si el beat invade el cuerpo vocal, prueba una reducción dinámica de 1–2 dB en el beat alrededor de la zona conflictiva, activada por la voz; localiza la frecuencia por escucha.',
+      space:'PASO 1 · PROFUNDIDAD: primero decide si la voz está demasiado seca/cercana o demasiado lejana. Si está seca, prueba un envío corto y discreto de reverb (predelay inicial 20–40 ms, decay 0.8–1.5 s) filtrando graves del retorno; si está lejana, baja el envío antes de tocar el fader. Haz solo una prueba y compara.',
+      balanced:'INTEGRACIÓN: indicaste que la voz ya encaja con el beat. No añadas procesamiento por rutina; escucha versos y coros y conserva el balance si se mantiene.',
+      uncertain:'INTEGRACIÓN: aún no está claro el problema. Escucha una sección con voz y otra sin voz; identifica si falla nivel, claridad, graves o profundidad antes de tocar plugins.'
+    };
+    if(result==='worse')return ['COMPROBACIÓN · El último ajuste empeoró el balance. Deshaz únicamente ese cambio, vuelve al punto anterior y escucha a volumen igualado. No pases a otro tratamiento todavía.'];
+    if(result==='same')return ['COMPROBACIÓN · El último ajuste no produjo una mejora clara. Vuelve al bypass o valor anterior y confirma qué parte del sonido intentabas corregir. No acumules otro proceso encima.'];
+    if(result==='better')return ['COMPROBACIÓN · El ajuste parece mejorar. Mantén solo ese cambio, escucha otra sección (verso y coro) y confirma que no haya creado un problema nuevo antes de elegir el siguiente paso.'];
+    if(steps[concern])return [steps[concern]+' Después, selecciona el resultado de esta comprobación; no se propone un segundo ajuste hasta verificar este.'];
+    return ['INTEGRACIÓN VOZ + BEAT · Reproduce una sección completa y escucha a volumen moderado. Selecciona el problema principal; el analizador de nivel/espectro no puede decidir por sí solo si la voz está enterrada, enmascarada o bien integrada.'];
+  }
   function evaluateAiDiagnostics(snapshot) {
     var findings=[];
     var contextNotes={
@@ -2304,6 +2349,10 @@
     findings.push(contextNotes[snapshot.context]||contextNotes.unknown);
     if(snapshot.durationSeconds<0.4) {
       return {state:'incomplete',findings:findings.concat(['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.'])};
+    }
+    if(snapshot.context==='mix') {
+      findings.push('COMPROBACIÓN DE INTEGRACIÓN · las métricas técnicas no determinan el balance perceptivo entre voz y beat. Escucha ambas señales juntas y utiliza una sola comprobación auditiva cada vez.');
+      buildAiVocalBeatGuidance(snapshot).forEach(function(item){findings.push(item);});
     }
     if(snapshot.context==='vocal') {
       var vocalPeak=snapshot.maxSamplePeakDb>-119.9?snapshot.maxSamplePeakDb.toFixed(1)+' dBFS':'sin pico medible';
@@ -2412,6 +2461,14 @@
     aiVocalPlosiveConcern=aiVocalPlosiveConcernSelect.value;
     renderAiMetricsSnapshot();
     renderAiDiagnostics();
+  });
+  [aiVocalBeatConcernSelect,aiVocalBeatResultSelect].forEach(function(control){
+    if(control)control.addEventListener('change',function(){
+      aiVocalBeatConcern=aiVocalBeatConcernSelect?aiVocalBeatConcernSelect.value:'pending';
+      aiVocalBeatResult=aiVocalBeatResultSelect?aiVocalBeatResultSelect.value:'pending';
+      renderAiMetricsSnapshot();
+      renderAiDiagnostics();
+    });
   });
   if(aiVocalCompConcernSelect)aiVocalCompConcernSelect.addEventListener('change',function(){
     aiVocalCompConcern=aiVocalCompConcernSelect.value;
