@@ -1198,6 +1198,18 @@
                   <option value="not-sibilance">NO · ES CONSONANTE / AIRE / OTRO SONIDO</option>
                 </select>
                 <div class="ai-engineer-intro">ESTA CONFIRMACIÓN LA HACES ESCUCHANDO LA TOMA; EL ANALIZADOR NO IDENTIFICA SIBILANCIAS POR SÍ SOLO.</div>
+                <label class="ai-engineer-intro" for="aiVocalEqConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ PROBLEMA TONAL ESCUCHAS?</label>
+                <select id="aiVocalEqConcern" class="loud-select" aria-label="Problema tonal vocal confirmado">
+                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
+                  <option value="muddy">EMBARRO / EXCESO DE CUERPO</option>
+                  <option value="boxy">SONIDO CAJOSO</option>
+                  <option value="nasal">SONIDO NASAL</option>
+                  <option value="harsh">DUREZA / ASPEREZA</option>
+                  <option value="thin">VOZ DEMASIADO DELGADA</option>
+                  <option value="rumble">RUMBLE / RETUMBO INDESEADO</option>
+                  <option value="none">NO ESCUCHO UN PROBLEMA TONAL</option>
+                </select>
+                <div class="ai-engineer-intro">SELECCIONA SOLO DESPUÉS DE ESCUCHAR LA VOZ EN CONTEXTO. LOS RANGOS SON PUNTOS DE PARTIDA; NO SON UN ANÁLISIS AUTOMÁTICO DEL TIMBRE.</div>
               </div>
               <div class="ai-engineer-workflow">
                 <div class="ai-workflow-step ai-step-current">
@@ -1322,6 +1334,8 @@
   var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
   var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
   var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
+  var aiVocalEqConcernSelect=byId('aiVocalEqConcern');
+  var aiVocalEqConcern=aiVocalEqConcernSelect?aiVocalEqConcernSelect.value:'pending';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
@@ -2123,6 +2137,7 @@
       durationSeconds:seconds,
       context:aiSignalContext,
       vocalSibilanceCheck:aiVocalSibilanceCheck,
+      vocalEqConcern:aiVocalEqConcern,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
       maxSamplePeakDb:maxSamplePeakDb,
@@ -2155,18 +2170,33 @@
   function buildAiVocalReviewGuidance(snapshot) {
     if(!snapshot||snapshot.context!=='vocal')return [];
     var events=snapshot.vocalBroadbandCandidates;
-    if(!events||!events.profiles)return ['GUÍA VOCAL: calibra el fondo y analiza una toma aislada antes de proponer procesamiento.'];
-    var p=events.profiles, guidance=[];
-    if(events.segments===0)return ['GUÍA VOCAL: todavía no hay eventos de banda ancha sostenidos sobre el umbral. No se justifica recomendar de-esser, EQ ni reducción de ruido a partir de estos datos.'];
-    if(p.highFrequency>0){
-      if(snapshot.vocalSibilanceCheck==='confirmed')guidance.push('PASO ACTUAL · DE-ESSER (PUNTO DE PARTIDA, NO PRESET): inserta un de-esser en la voz. Busca la zona sensible barriendo aproximadamente 5–9 kHz mientras escuchas la consonante; la frecuencia exacta depende de la voz y del micrófono. Ajusta el umbral para obtener solo 1–3 dB de reducción en las sibilancias molestas, sin apagar las consonantes. Compara bypass a volumen igualado.');
-      else if(snapshot.vocalSibilanceCheck==='not-sibilance')guidance.push('COMPROBACIÓN AUDITIVA: indicaste que esos eventos no son sibilancia molesta. No uses de-esser por este hallazgo; conserva consonantes y aire natural. Investiga otra causa solo si escuchas un problema concreto.');
-      else guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en contexto. El perfil no demuestra que sean sibilancias; pueden ser consonantes, aire, ruido o efectos. Confirma abajo qué escuchas antes de elegir un plugin.');
+    var p=events&&events.profiles?events.profiles:{highFrequency:0,midLow:0,mixed:0,unspecified:0};
+    var guidance=[];
+    if(events&&events.segments>0){
+      if(p.highFrequency>0){
+        if(snapshot.vocalSibilanceCheck==='confirmed')guidance.push('PASO ACTUAL · DE-ESSER (PUNTO DE PARTIDA, NO PRESET): inserta un de-esser en la voz. Busca la zona sensible barriendo aproximadamente 5–9 kHz mientras escuchas la consonante; la frecuencia exacta depende de la voz y del micrófono. Ajusta el umbral para obtener solo 1–3 dB de reducción en las sibilancias molestas, sin apagar las consonantes. Compara bypass a volumen igualado.');
+        else if(snapshot.vocalSibilanceCheck==='not-sibilance')guidance.push('COMPROBACIÓN AUDITIVA: indicaste que esos eventos no son sibilancia molesta. No uses de-esser por este hallazgo; conserva consonantes y aire natural. Investiga otra causa solo si escuchas un problema concreto.');
+        else guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en contexto. El perfil no demuestra que sean sibilancias; pueden ser consonantes, aire, ruido o efectos. Confirma abajo qué escuchas antes de elegir un plugin.');
+      }
+      if(p.midLow>0)guidance.push('REVISA '+p.midLow+' evento(s) de perfil medio/grave: escucha si son respiración, plosivas, ruido de sala o parte de la voz. No apliques puerta ni filtro automáticamente.');
+      if(p.mixed>0)guidance.push('REVISA '+p.mixed+' evento(s) de perfil mixto: compara el fragmento con el efecto insertado y en bypass.');
+      if(p.unspecified>0)guidance.push('HAY '+p.unspecified+' evento(s) sin perfil fiable: requieren escucha manual; no se propone tratamiento automático.');
+    } else if(!events||!events.profiles) {
+      guidance.push('GUÍA VOCAL: calibra el fondo y analiza una toma aislada; los perfiles de eventos todavía no están disponibles.');
     }
-    if(p.midLow>0)guidance.push('PASO 2 · REVISA '+p.midLow+' evento(s) de perfil medio/grave: escucha si son respiración, plosivas, ruido de sala o parte de la voz. No apliques puerta ni filtro automáticamente; conserva respiraciones naturales y comprueba las plosivas antes de decidir.');
-    if(p.mixed>0)guidance.push('PASO 3 · REVISA '+p.mixed+' evento(s) de perfil mixto: compara el fragmento con el efecto insertado y en bypass para descartar que provenga de reverb, saturación u otro procesamiento.');
-    if(p.unspecified>0)guidance.push('HAY '+p.unspecified+' evento(s) sin perfil fiable: requieren escucha manual; no se propone tratamiento automático.');
-    guidance.push('SIGUIENTE CONFIRMACIÓN · elige un fragmento y escucha antes/después a volumen igualado. Solo después de confirmar qué molesta se calcularán ajustes iniciales para el plugin adecuado.');
+    var eq=snapshot.vocalEqConcern;
+    var eqGuidance={
+      muddy:'EQ PARAMÉTRICA · EMBARRO: prueba un recorte amplio de -1 a -3 dB entre 200–500 Hz, Q aproximado 0.7–1.2. Barre dentro del rango y conserva el cuerpo; detente si la voz pierde peso.',
+      boxy:'EQ PARAMÉTRICA · CAJOSO: prueba -1 a -3 dB entre 300–700 Hz, Q 0.8–1.4. Ajusta la frecuencia escuchando la resonancia y compara bypass a volumen igualado.',
+      nasal:'EQ PARAMÉTRICA · NASAL: prueba -1 a -2 dB entre 700 Hz–1.5 kHz, Q 1.0–1.6. Haz un barrido moderado; no elimines toda la identidad nasal natural de la voz.',
+      harsh:'EQ PARAMÉTRICA · ASPEREZA: prueba -1 a -2 dB entre 2–5 kHz, Q 0.8–1.3. Comprueba que no pierdas inteligibilidad ni presencia; si el problema son eses aisladas, vuelve a la comprobación de de-esser.',
+      thin:'EQ PARAMÉTRICA · VOZ DELGADA: si la toma realmente carece de cuerpo, prueba un realce ancho de +1 a +2 dB entre 150–250 Hz, Q 0.6–1.0. Vigila proximidad y acumulación con el beat; no fuerces graves.',
+      rumble:'FILTRO PASA-ALTOS · RUMBLE: prueba un corte suave entre 70–100 Hz, 12 dB/octava. Sube el corte solo hasta eliminar el retumbo sin adelgazar la fundamental de la voz; la frecuencia depende del registro.',
+      none:'EQ: indicaste que no escuchas un problema tonal. No hagas cortes ni realces por rutina; conserva el tono y continúa con la siguiente comprobación de mezcla.'
+    };
+    if(eqGuidance[eq])guidance.push(eqGuidance[eq]+' Punto de partida orientativo: aplica un solo cambio, escucha en contexto y compara bypass a volumen igualado. Si no mejora claramente, deshazlo.');
+    else guidance.push('EQ VOCAL: escucha la voz con el beat y selecciona un problema tonal concreto solo si lo percibes. No se aplicará una curva automática.');
+    guidance.push('VERIFICACIÓN · realiza únicamente este ajuste en tu EQ de FL Studio; iguala el volumen, compara activado/bypass y confirma si mejora antes de pasar al siguiente paso.');
     return guidance;
   }
   function evaluateAiDiagnostics(snapshot) {
@@ -2272,6 +2302,11 @@
     target.textContent=rows.join('\n');
     target.style.whiteSpace='pre-line';
   }
+  if(aiVocalEqConcernSelect)aiVocalEqConcernSelect.addEventListener('change',function(){
+    aiVocalEqConcern=aiVocalEqConcernSelect.value;
+    renderAiMetricsSnapshot();
+    renderAiDiagnostics();
+  });
   if(aiVocalSibilanceCheckSelect)aiVocalSibilanceCheckSelect.addEventListener('change',function(){
     aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect.value;
     renderAiMetricsSnapshot();
