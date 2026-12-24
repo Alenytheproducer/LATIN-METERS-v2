@@ -2178,7 +2178,7 @@
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
-    var hasAudioData=!!(leftTime&&leftTime.length);
+    var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===2);
     var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
     var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks;
     for(var historyStep=0;historyStep<stepsPerFrame;historyStep++){
@@ -2204,6 +2204,7 @@
       miniWaveHistory.shift();
       miniWaveHistory.push(signedSample);
     }
+    drawMiniWave.pendingSubBlockPeaks=null;
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
