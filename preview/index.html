@@ -3295,6 +3295,7 @@
       else if(step.key==='listen')items=buildAiMasteringListeningGuidance(snap);
       else if(['prep','eq','compression','saturation','clipper','limiter','verify'].indexOf(step.key)>=0)items=buildAiMasteringChainGuidance(snap);
       else if(snap&&snap.context==='vocal')items=buildAiVocalReviewGuidance(snap);
+      if(step.key==='listen'&&items.length)return items[0];
       var found=items.find(function(item){return step.match&&item.toUpperCase().indexOf(step.match.toUpperCase())>=0;});
       if(found)return found;
       if(step.key==='deesserMode'||step.key==='deesserZone'){
