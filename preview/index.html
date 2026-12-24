@@ -1641,7 +1641,7 @@
     if(channelMode==='left'){if(leftFreq)channels.push(leftFreq);}
     else if(channelMode==='right'){if(rightFreq)channels.push(rightFreq);}
     else {if(leftFreq)channels.push(leftFreq);if(rightFreq)channels.push(rightFreq);}
-    var hasSignal=channels.length>0&&(leftRms>1e-7||rightRms>1e-7);
+    var hasSignal=channels.length>0&&(channelMode==='left'?leftRms>1e-7:(channelMode==='right'?rightRms>1e-7:(leftRms>1e-7||rightRms>1e-7)));
     if(!analyzerSmoothValues||analyzerSmoothValues.length!==bandCount){
       analyzerSmoothValues=new Float32Array(bandCount);analyzerPeakValues=new Float32Array(bandCount);analyzerPeakHoldUntil=new Float64Array(bandCount);
       analyzerSmoothValues.fill(-120);analyzerPeakValues.fill(-120);analyzerPeakHoldUntil.fill(0);
@@ -1650,12 +1650,18 @@
     var values=new Float32Array(bandCount);
     for(var bi=0;bi<bandCount;bi++){
       var center=centers[bi],low=center/Math.pow(2,1/12),high=center*Math.pow(2,1/12);
-      var power=0,count=0,peak=-120;
+      var combinedPower=0,combinedCount=0,combinedPeak=-120,lrMaxDb=-120;
       for(var ch=0;ch<channels.length;ch++){
         var arr=channels[ch],first=clamp(Math.ceil(low/binHz),1,arr.length-1),last=clamp(Math.floor(Math.min(high,nyquist)/binHz),first,arr.length-1);
-        for(var k=first;k<=last;k++){var db=arr[k];if(isFinite(db)){power+=Math.pow(10,db/10);count++;if(db>peak)peak=db;}}
+        var channelPower=0,channelCount=0,channelPeak=-120;
+        for(var k=first;k<=last;k++){var db=arr[k];if(isFinite(db)){channelPower+=Math.pow(10,db/10);channelCount++;if(db>channelPeak)channelPeak=db;}}
+        if(channelCount){
+          combinedPower+=channelPower;combinedCount+=channelCount;combinedPeak=Math.max(combinedPeak,channelPeak);
+          lrMaxDb=Math.max(lrMaxDb,10*Math.log10(channelPower/channelCount));
+        }
       }
-      values[bi]=mode==='peak'?peak:(count?10*Math.log10(power/count):-120);
+      if(channelMode==='lrmax')values[bi]=mode==='peak'?combinedPeak:lrMaxDb;
+      else values[bi]=mode==='peak'?combinedPeak:(combinedCount?10*Math.log10(combinedPower/combinedCount):-120);
     }
     var attackTau=mode==='peak'?0.012:(mode==='rms-fast'?0.045:0.18);
     var releaseTau=mode==='rms-slow'?0.9:(mode==='rms-fast'?0.32:0.55);
