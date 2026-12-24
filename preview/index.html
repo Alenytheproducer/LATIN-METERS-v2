@@ -1760,7 +1760,8 @@
         if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
       });
     }
-    paint(['lufsReadout','miniLufsVal'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#34EE77');
+    paint(['lufsReadout'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#C86BFF');
+    paint(['miniLufsVal'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#34EE77');
     paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax,'#34EE77');
     paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax,'#34EE77');
     paint(['rmsReadout','miniRmsVal'],isFinite(rmsVal)&&rmsVal>limits.rmsMax,'#34EE77');
