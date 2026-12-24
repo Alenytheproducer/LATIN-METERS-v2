@@ -1947,13 +1947,13 @@
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
     ctx.save();
-    ctx.strokeStyle='rgba(255, 255, 255, 0.16)';
+    ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
     ctx.lineWidth=0.85;
     ctx.beginPath();
-    ctx.moveTo(0,top+0.5);
-    ctx.lineTo(gw,top+0.5);
-    ctx.moveTo(0,bot-0.5);
-    ctx.lineTo(gw,bot-0.5);
+    ctx.moveTo(0,top);
+    ctx.lineTo(gw,top);
+    ctx.moveTo(0,bot);
+    ctx.lineTo(gw,bot);
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle='#9ca3af';
@@ -1970,11 +1970,11 @@
     }
     var waveGrad=ctx.createLinearGradient(0,0,0,h);
     waveGrad.addColorStop(0.00,'#ff2a55');
-    waveGrad.addColorStop(0.24,'#a855f7');
-    waveGrad.addColorStop(0.42,'#34ee77');
-    waveGrad.addColorStop(0.50,'#34ee77');
-    waveGrad.addColorStop(0.58,'#34ee77');
-    waveGrad.addColorStop(0.76,'#a855f7');
+    waveGrad.addColorStop(0.24,'#ff2a55');
+    waveGrad.addColorStop(0.27,'#cbd5e1');
+    waveGrad.addColorStop(0.50,'#9ca3af');
+    waveGrad.addColorStop(0.73,'#cbd5e1');
+    waveGrad.addColorStop(0.76,'#ff2a55');
     waveGrad.addColorStop(1.00,'#ff2a55');
     ctx.save();
     ctx.beginPath();
@@ -1983,8 +1983,8 @@
     ctx.strokeStyle=waveGrad;
     ctx.lineWidth=1.25;
     ctx.lineJoin='round';
-    ctx.shadowColor='rgba(168, 85, 247, 0.45)';
-    ctx.shadowBlur=3.5;
+    ctx.shadowColor='rgba(203, 213, 225, 0.25)';
+    ctx.shadowBlur=2.5;
     ctx.beginPath();
     for(var x=0;x<267;x++){
       var yTop=mid-Math.max(-1.85,Math.min(1.85,waveMaxHistory[x]*1.15))*usableHalfH;
