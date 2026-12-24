@@ -1891,6 +1891,13 @@
     var limits=window.activeMeterLimits;
     if(!limits)return;
     var signalActive=leftRms>1e-7||rightRms>1e-7;
+    if(!signalActive){
+      ['rmsReadout','lufsReadout','peakReadout','truePeakReadout','plrReadout','miniLufsVal','miniPeakVal','miniRmsVal','miniPlrVal'].forEach(function(id){
+        var el=byId(id);
+        if(el){el.style.color='#555966';el.style.textShadow='none';}
+      });
+      return;
+    }
     function paint(ids,color){
       var glow=color==='#FF3B30'?'rgba(255,59,48,0.58)':(color==='#F59E0B'?'rgba(245,158,11,0.48)':'rgba(52,238,119,0.35)');
       ids.forEach(function(id){
@@ -1965,15 +1972,17 @@
       var modeLabel=byId('gbModeLabel');
       var stageMatch=modeLabel&&modeLabel.textContent.match(/\[(MASTER|MIX)\]/);
       var stage=stageMatch?stageMatch[1]:'MASTER';
-      status.textContent=stage+': OK';
-      status.style.color='#34EE77';
-      status.style.borderColor='#34EE77';
-      status.style.background='rgba(46,230,107,0.1)';
-      status.style.boxShadow='0 0 8px rgba(52,238,119,0.32), inset 0 0 4px rgba(52,238,119,0.08)';
+      status.textContent='SIN SEÑAL';
+      status.style.color='#9CA3AF';
+      status.style.borderColor='#4B5563';
+      status.style.background='rgba(156,163,175,0.06)';
+      status.style.boxShadow='none';
     }
   }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function rmsRangeBarColor(rmsDb){
+    var signalActive=leftRms>1e-7||rightRms>1e-7;
+    if(!signalActive)return '#555966';
     var limits=window.activeMeterLimits;
     if(!Number.isFinite(rmsDb)||!limits||!Number.isFinite(limits.rmsMin)||!Number.isFinite(limits.rmsMax))return '#34EE77';
     if(rmsDb<limits.rmsMin)return '#34EE77';
