@@ -1942,7 +1942,17 @@
   }
   function drawMiniWave(){
     if(!miniWaveCtx)return;
-    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=h/2,top=16,bot=h-16,usableHalfH=mid-top;
+    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,usableHalfH=30,overMargin=16;
+    function mapWaveY(val){
+      var absVal=Math.abs(val);
+      var sign=val>=0?-1:1;
+      if(absVal<=1.0){
+        return mid+sign*(absVal*usableHalfH);
+      }
+      var overDb=20*Math.log10(absVal);
+      var overRatio=Math.min(overDb/5.0,1.0);
+      return mid+sign*(usableHalfH+overRatio*overMargin);
+    }
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
@@ -1987,17 +1997,13 @@
     ctx.shadowBlur=2.5;
     ctx.beginPath();
     for(var x=0;x<267;x++){
-      var peakAmp=waveMaxHistory[x],peakAbs=Math.abs(peakAmp);
-      if(peakAbs>1)peakAmp=(peakAmp<0?-1:1)*(1+(peakAbs-1)*3.5);
-      var yTop=mid-peakAmp*usableHalfH;
+      var yTop=mapWaveY(waveMaxHistory[x]);
       if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
     }
     ctx.stroke();
     ctx.beginPath();
     for(var lowerX=0;lowerX<267;lowerX++){
-      var troughAmp=waveMinHistory[lowerX],troughAbs=Math.abs(troughAmp);
-      if(troughAbs>1)troughAmp=(troughAmp<0?-1:1)*(1+(troughAbs-1)*3.5);
-      var yBot=mid-troughAmp*usableHalfH;
+      var yBot=mapWaveY(waveMinHistory[lowerX]);
       if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
     }
     ctx.stroke();
