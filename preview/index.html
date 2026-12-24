@@ -2180,6 +2180,7 @@
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
     var hasAudioData=!!(leftTime&&leftTime.length);
     var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
+    var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks;
     for(var historyStep=0;historyStep<stepsPerFrame;historyStep++){
       var signedSample=0;
       if(hasAudioData){
@@ -2199,6 +2200,7 @@
           }
         }
       }
+      if(subBlockPeaks&&subBlockPeaks.length>historyStep&&subBlockPeaks[historyStep]<=0.002)signedSample=0;
       miniWaveHistory.shift();
       miniWaveHistory.push(signedSample);
     }
@@ -2208,26 +2210,52 @@
     var xScale=gw/(historyLength-1);
     function pointFor(index){
       var val=miniWaveHistory[index]||0;
-      return {x:index*xScale,y:mid-val*zeroDbOffset,val:val};
+      var amp=Math.abs(val);
+      return {x:index*xScale,topY:mid-amp*zeroDbOffset,botY:mid+amp*zeroDbOffset,amp:amp};
     }
-    function drawWave(color){
-      ctx.strokeStyle=color;
-      ctx.lineWidth=color==='#ffffff'?1.35:1.35;
+    function drawWave(color,fillWave){
       ctx.lineJoin='round';
       ctx.lineCap='butt';
       for(var p=0;p<historyLength-1;p++){
         var first=pointFor(p),second=pointFor(p+1);
-        if(Math.abs(first.val)<=0.002&&Math.abs(second.val)<=0.002)continue;
+        if(first.amp<=0.002||second.amp<=0.002)continue;
+        if(fillWave){
+          var gradient=ctx.createLinearGradient(0,top,0,bot);
+          gradient.addColorStop(0.0,'rgba(200, 107, 255, 0.42)');
+          gradient.addColorStop(0.5,'rgba(200, 107, 255, 0.0)');
+          gradient.addColorStop(1.0,'rgba(200, 107, 255, 0.42)');
+          ctx.fillStyle=gradient;
+          ctx.beginPath();
+          ctx.moveTo(first.x,mid);
+          ctx.lineTo(first.x,first.topY);
+          ctx.lineTo(second.x,second.topY);
+          ctx.lineTo(second.x,mid);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(first.x,mid);
+          ctx.lineTo(first.x,first.botY);
+          ctx.lineTo(second.x,second.botY);
+          ctx.lineTo(second.x,mid);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle=color;
+        ctx.lineWidth=color==='#ffffff'?1.25:1.25;
         ctx.beginPath();
-        ctx.moveTo(first.x,first.y);
-        ctx.lineTo(second.x,second.y);
+        ctx.moveTo(first.x,first.topY);
+        ctx.lineTo(second.x,second.topY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(first.x,first.botY);
+        ctx.lineTo(second.x,second.botY);
         ctx.stroke();
       }
     }
     ctx.save();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawWave('#ffffff');
+    drawWave('#ffffff',true);
     ctx.restore();
     ctx.save();
     ctx.beginPath();
@@ -2236,7 +2264,7 @@
     ctx.clip();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawWave('#ff2a55');
+    drawWave('#ff2a55',false);
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.2)';
