@@ -1191,6 +1191,13 @@
                 </div>
                 <div class="ai-audio-actions"><button id="aiVocalCalibrate" type="button" disabled>CALIBRAR PAUSA · 1,5 S</button></div>
                 <div id="aiVocalCalibrationStatus" class="ai-engineer-intro" aria-live="polite">VOZ: CALIBRACIÓN DE FONDO PENDIENTE</div>
+                <label class="ai-engineer-intro" for="aiVocalSibilanceCheck">COMPROBACIÓN AUDITIVA · ¿ES UNA SIBILANCIA MOLESTA?</label>
+                <select id="aiVocalSibilanceCheck" class="loud-select" aria-label="Confirmación auditiva de sibilancia">
+                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
+                  <option value="confirmed">SÍ · SIBILANCIA MOLESTA CONFIRMADA</option>
+                  <option value="not-sibilance">NO · ES CONSONANTE / AIRE / OTRO SONIDO</option>
+                </select>
+                <div class="ai-engineer-intro">ESTA CONFIRMACIÓN LA HACES ESCUCHANDO LA TOMA; EL ANALIZADOR NO IDENTIFICA SIBILANCIAS POR SÍ SOLO.</div>
               </div>
               <div class="ai-engineer-workflow">
                 <div class="ai-workflow-step ai-step-current">
@@ -1313,6 +1320,8 @@
   var aiAudioFileName = byId('aiAudioFileName'), aiAudioStatus = byId('aiAudioStatus');
   var aiSignalContextSelect = byId('aiSignalContext');
   var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
+  var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
+  var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
@@ -2113,6 +2122,7 @@
     return {
       durationSeconds:seconds,
       context:aiSignalContext,
+      vocalSibilanceCheck:aiVocalSibilanceCheck,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
       maxSamplePeakDb:maxSamplePeakDb,
@@ -2148,7 +2158,11 @@
     if(!events||!events.profiles)return ['GUÍA VOCAL: calibra el fondo y analiza una toma aislada antes de proponer procesamiento.'];
     var p=events.profiles, guidance=[];
     if(events.segments===0)return ['GUÍA VOCAL: todavía no hay eventos de banda ancha sostenidos sobre el umbral. No se justifica recomendar de-esser, EQ ni reducción de ruido a partir de estos datos.'];
-    if(p.highFrequency>0)guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en bucle esos fragmentos. Si al oído son sibilancias molestas, prueba un de-esser suave y compara bypass; si son consonantes claras o aire natural, no los reduzcas por defecto.');
+    if(p.highFrequency>0){
+      if(snapshot.vocalSibilanceCheck==='confirmed')guidance.push('PASO ACTUAL · DE-ESSER (PUNTO DE PARTIDA, NO PRESET): inserta un de-esser en la voz. Busca la zona sensible barriendo aproximadamente 5–9 kHz mientras escuchas la consonante; la frecuencia exacta depende de la voz y del micrófono. Ajusta el umbral para obtener solo 1–3 dB de reducción en las sibilancias molestas, sin apagar las consonantes. Compara bypass a volumen igualado.');
+      else if(snapshot.vocalSibilanceCheck==='not-sibilance')guidance.push('COMPROBACIÓN AUDITIVA: indicaste que esos eventos no son sibilancia molesta. No uses de-esser por este hallazgo; conserva consonantes y aire natural. Investiga otra causa solo si escuchas un problema concreto.');
+      else guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en contexto. El perfil no demuestra que sean sibilancias; pueden ser consonantes, aire, ruido o efectos. Confirma abajo qué escuchas antes de elegir un plugin.');
+    }
     if(p.midLow>0)guidance.push('PASO 2 · REVISA '+p.midLow+' evento(s) de perfil medio/grave: escucha si son respiración, plosivas, ruido de sala o parte de la voz. No apliques puerta ni filtro automáticamente; conserva respiraciones naturales y comprueba las plosivas antes de decidir.');
     if(p.mixed>0)guidance.push('PASO 3 · REVISA '+p.mixed+' evento(s) de perfil mixto: compara el fragmento con el efecto insertado y en bypass para descartar que provenga de reverb, saturación u otro procesamiento.');
     if(p.unspecified>0)guidance.push('HAY '+p.unspecified+' evento(s) sin perfil fiable: requieren escucha manual; no se propone tratamiento automático.');
@@ -2258,6 +2272,11 @@
     target.textContent=rows.join('\n');
     target.style.whiteSpace='pre-line';
   }
+  if(aiVocalSibilanceCheckSelect)aiVocalSibilanceCheckSelect.addEventListener('change',function(){
+    aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect.value;
+    renderAiMetricsSnapshot();
+    renderAiDiagnostics();
+  });
   if(aiSignalContextSelect)aiSignalContextSelect.addEventListener('change',function(){
     aiSignalContext=aiSignalContextSelect.value;
     if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running';
