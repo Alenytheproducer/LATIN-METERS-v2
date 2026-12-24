@@ -351,6 +351,40 @@ assert.equal(measureAiBufferLoudness(syntheticBuffer(0,2)).ready,false,'digital 
 assert.equal(buildAiReferenceComparison(null,mixLoudness),null,'comparison must reject missing analysis');
 assert.ok(html.includes('id="aiReferenceFile"')&&html.includes('id="aiReferenceCompare"')&&html.includes('id="aiReferenceComparison"'),'reference A/B controls must exist');
 
+
+const measureAiBufferSpectrum=vm.runInNewContext('('+extractFunction(html,'function measureAiBufferSpectrum(','offline spectrum analyzer')+')');
+const buildAiTonalReferenceComparison=vm.runInNewContext('('+extractFunction(html,'function buildAiTonalReferenceComparison(','tonal reference comparison')+')');
+const buildAiTonalComparisonGuidance=vm.runInNewContext('('+extractFunction(html,'function buildAiTonalComparisonGuidance(','tonal comparison guidance')+')');
+function syntheticToneBuffer(tones,seconds=2,rate=48000,channels=2){
+  const count=Math.floor(seconds*rate),arrays=[];
+  for(let c=0;c<channels;c++){
+    const data=new Float32Array(count);
+    for(let i=0;i<count;i++){
+      for(const tone of tones)data[i]+=tone.amplitude*Math.sin(2*Math.PI*tone.frequency*i/rate);
+    }
+    arrays.push(data);
+  }
+  return {sampleRate:rate,length:count,numberOfChannels:channels,getChannelData:index=>arrays[index]};
+}
+const tonalReferenceBuffer=syntheticToneBuffer([{frequency:50,amplitude:0.1}]);
+const tonalMixBuffer=syntheticToneBuffer([{frequency:50,amplitude:0.1},{frequency:10000,amplitude:0.05}]);
+const tonalReference=measureAiBufferSpectrum(tonalReferenceBuffer);
+const tonalMix=measureAiBufferSpectrum(tonalMixBuffer);
+assert.ok(tonalReference.ready&&tonalMix.ready,'valid files must yield spectral band measurements');
+assert.equal(tonalReference.bands.length,6,'tonal comparison must expose six named bands');
+const tonalResult=buildAiTonalReferenceComparison(tonalReference,tonalMix,0,0);
+assert.equal(tonalResult.length,6,'comparison must preserve all six bands');
+const airResult=tonalResult.find(band=>band.key==='AIR');
+assert.ok(airResult&&airResult.differenceDb>3&&airResult.status==='above-reference','added 10 kHz energy must be reported as above reference in AIR');
+const subResult=tonalResult.find(band=>band.key==='SUB');
+assert.ok(subResult&&Math.abs(subResult.differenceDb)<0.5,'unchanged 50 Hz content must remain similar in SUB');
+const tonalGuidance=buildAiTonalComparisonGuidance(tonalResult).join(' ');
+assert.ok(tonalGuidance.includes('escucha')&&tonalGuidance.includes('no son objetivos de EQ'),'tonal guidance must remain listening-led and non-prescriptive');
+const identicalTonal=buildAiTonalReferenceComparison(tonalReference,measureAiBufferSpectrum(tonalReferenceBuffer),0,0);
+assert.ok(identicalTonal.every(band=>band.differenceDb===null||Math.abs(band.differenceDb)<1e-9),'identical reference files must produce zero tonal difference');
+assert.deepEqual(Array.from(buildAiTonalComparisonGuidance(null)),['COMPARACIÓN TONAL NO DISPONIBLE · se necesitan archivos con al menos una ventana FFT completa.'],'short files must not receive fabricated tonal results');
+assert.ok(html.includes('function measureAiBufferSpectrum(')&&html.includes('function buildAiTonalReferenceComparison('),'offline tonal analysis functions must be present');
+
 const listenMarker='function buildAiMasteringListeningGuidance(';
 const listenStart=html.indexOf(listenMarker);
 assert.notEqual(listenStart,-1,'manual mastering listening gate helper must exist');
@@ -371,4 +405,4 @@ assert.deepEqual(Array.from(listenCase('clean','mix')),[],'manual mastering chec
 assert.ok(html.includes('id="aiMasteringListenCheck"'),'manual listening selector must exist');
 assert.ok(html.includes('ESCUCHA · '+''),'metrics output must include listening state label');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks + 9 loudness-matched reference A/B checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks + 9 loudness-matched reference A/B checks + 9 six-band tonal reference checks)');
