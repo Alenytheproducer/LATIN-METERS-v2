@@ -2171,7 +2171,7 @@
   }
   function drawMiniWave(){
     if(!miniWaveCtx)return;
-    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,zeroDbOffset=Math.min(mid-top,bot-mid);
+    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=24,bot=68,zeroDbOffset=Math.min(mid-top,bot-mid);
     var stepsPerFrame=2,historyLength=180;
     if(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.length!==historyLength){
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
