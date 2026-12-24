@@ -489,36 +489,32 @@
   }
 
 
-  /* GAME BOY GUIDE: reemplazo visual de TONAL BALANCE, sin tocar los demás módulos */
-  .guide-panel { min-width:0; padding:10px 9px 9px; }
-  .gb-shell { flex:1; min-height:0; padding:8px; border:2px solid #343943; border-radius:13px 13px 18px 18px; background:linear-gradient(145deg,#d8d9c7 0%,#aeb3a0 48%,#858c7e 100%); box-shadow:inset 2px 2px 0 rgba(255,255,255,.55),inset -3px -4px 0 rgba(0,0,0,.22),0 3px 8px #0009; display:flex; flex-direction:column; gap:7px; }
-  .gb-brand-row { display:flex; align-items:center; justify-content:space-between; color:#30372e; font-size:8px; font-weight:900; letter-spacing:1px; }
-  .gb-power { display:flex; align-items:center; gap:4px; font-size:7px; letter-spacing:.7px; }
-  .gb-power i { width:6px; height:6px; border-radius:50%; background:#8a2424; box-shadow:0 0 4px #c33; }
-  .gb-screen { flex:0 1 70%; min-height:0; padding:8px 8px 6px; border:3px solid #394239; border-radius:5px; background:linear-gradient(145deg,#a9b78a,#87996b); color:#263522; box-shadow:inset 0 2px 8px #26352288,0 1px 0 #fff8; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; display:flex; flex-direction:column; }
-  .gb-screen-head { display:flex; justify-content:space-between; font-size:7px; font-weight:900; letter-spacing:.6px; opacity:.78; }
-  .gb-screen-title { margin:9px 0 5px; font-size:12px; line-height:1.1; font-weight:1000; letter-spacing:.3px; }
-  .gb-screen-copy { font-size:9px; line-height:1.35; font-weight:700; }
-  .gb-screen-rule { height:1px; background:#34452e88; margin:7px 0 5px; }
-  .gb-screen-metric { font-size:8px; line-height:1.35; font-weight:1000; }
-  .gb-screen-foot { margin-top:auto; padding-top:5px; font-size:6px; font-weight:800; opacity:.75; }
-  .gb-controls-row { display:flex; flex-direction:column; gap:3px; }
-  .gb-genre-label { color:#30372e; font-size:7px; font-weight:900; letter-spacing:1px; }
-  .gb-genre-select { width:100%; min-width:0; padding:5px 6px; border:1px solid #51594c; border-radius:4px; background:#d7dbc9; color:#283326; font-size:8px; font-weight:900; outline:none; }
-  .gb-bottom-row { display:flex; align-items:center; justify-content:space-between; gap:5px; }
-  .gb-dpad { display:grid; grid-template-columns:repeat(3,17px); grid-template-rows:repeat(2,15px); gap:1px; }
-  .gb-key { border:1px solid #343943; border-radius:4px; padding:3px 5px; background:linear-gradient(180deg,#555b59,#292e31); color:#f4f2df; font-size:7px; font-weight:900; line-height:1; box-shadow:0 2px 0 #171a1c; cursor:pointer; }
-  .gb-key:active { transform:translateY(1px); box-shadow:0 1px 0 #171a1c; }
-  .gb-dpad .gb-key { padding:1px; font-size:9px; }
-  .gb-dpad-up { grid-column:2; grid-row:1; }
-  .gb-dpad-left { grid-column:1; grid-row:2; }
-  .gb-dpad-down { grid-column:2; grid-row:2; }
-  .gb-dpad-right { grid-column:3; grid-row:2; }
-  .gb-action-keys { display:flex; gap:4px; align-items:center; }
-  .gb-ab { display:flex; gap:3px; transform:rotate(-18deg); }
-  .gb-round-key { width:20px; height:20px; border-radius:50%; padding:0; background:linear-gradient(180deg,#b65370,#742e49); border:1px solid #5c2338; }
-  .gb-system-keys { display:flex; gap:4px; }
-  .gb-system-key { border-radius:8px; padding:3px 5px; font-size:5px; letter-spacing:.3px; }
+  /* GAME BOY GUIDE · estilos aislados */
+  .gb-panel{min-width:0;padding:8px}
+  .gb-shell{flex:1;min-height:0;width:100%;padding:10px 9px 8px;border:1px solid #080a0f;border-radius:12px 12px 16px 16px;background:linear-gradient(145deg,#1b1f27,#151922 52%,#12151b);box-shadow:inset 1px 1px 0 #ffffff12,inset -3px -4px 8px #0009,0 4px 10px #0009;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+  .gb-brand-row{display:flex;justify-content:center;align-items:center;min-height:15px;color:#e6e8ed;font:900 9px/1 Arial,sans-serif;letter-spacing:2px;text-shadow:0 1px 2px #000}
+  .gb-screen{flex:1 1 auto;min-height:0;padding:9px 9px 7px;border:5px solid #090c11;border-radius:7px;background:linear-gradient(145deg,#9bbc0f,#8bac0f);color:#0f380f;box-shadow:inset 0 0 0 1px #d5e87999,inset 0 3px 12px #26380066,0 1px 0 #ffffff20;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;flex-direction:column;overflow:hidden}
+  .gb-screen.gb-night{background:linear-gradient(145deg,#101722,#070b12);color:#a8f3c2;box-shadow:inset 0 0 0 1px #315a49,inset 0 3px 14px #000}
+  .gb-screen.gb-off{background:#05070a;color:#26302a;box-shadow:inset 0 0 0 1px #161b20,inset 0 3px 14px #000}
+  .gb-screen-head{display:flex;justify-content:space-between;gap:5px;font-size:7px;font-weight:900;letter-spacing:.5px}
+  .gb-screen-title{margin:7px 0 4px;font-size:12px;line-height:1.1;font-weight:1000;letter-spacing:.2px}
+  .gb-screen-copy{font-size:8px;line-height:1.3;font-weight:750;white-space:pre-line}
+  .gb-screen-rule{flex:0 0 1px;background:currentColor;opacity:.35;margin:6px 0 5px}
+  .gb-screen-metric{font-size:8px;line-height:1.35;font-weight:1000;white-space:pre-line}
+  .gb-screen-foot{margin-top:auto;padding-top:5px;font-size:6px;line-height:1.25;font-weight:800;opacity:.82;white-space:pre-line}
+  .gb-controls-row{display:flex;flex-direction:column;gap:3px}
+  .gb-genre-label{color:#d7dbe3;font-size:7px;font-weight:900;letter-spacing:1px}
+  .gb-genre-select{width:100%;min-width:0;padding:5px 6px;border:1px solid #070a10;border-radius:4px;background:#242a35;color:#f3f4f6;font-size:8px;font-weight:900;outline:none}
+  .gb-bottom-row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+  .gb-dpad{display:grid;grid-template-columns:repeat(3,19px);grid-template-rows:repeat(2,16px);gap:1px}
+  .gb-key{border:1px solid #090b10;border-radius:4px;padding:3px 5px;background:linear-gradient(180deg,#454b56,#222832);color:#f4f2f6;font-size:7px;font-weight:900;line-height:1;box-shadow:0 2px 0 #080a0e;cursor:pointer}
+  .gb-key:active{transform:translateY(1px);box-shadow:0 1px 0 #080a0e}
+  .gb-dpad .gb-key{padding:1px;font-size:9px}
+  .gb-dpad-up{grid-column:2;grid-row:1}.gb-dpad-left{grid-column:1;grid-row:2}.gb-dpad-down{grid-column:2;grid-row:2}.gb-dpad-right{grid-column:3;grid-row:2}
+  .gb-action-keys{display:flex;gap:5px;align-items:center}.gb-ab{display:flex;gap:4px;transform:rotate(-18deg)}
+  .gb-round-key{width:22px;height:22px;border-radius:50%;padding:0;background:linear-gradient(180deg,#d46cff,#8524c4);border:1px solid #54127f;color:#fff;box-shadow:0 2px 0 #3d0b60,0 0 8px #b84dff66}
+  .gb-system-keys{display:flex;gap:4px}.gb-system-key{border-radius:8px;padding:4px 5px;font-size:5px;letter-spacing:.3px}
+
 
   .tonal-panel {
     background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
@@ -1181,28 +1177,20 @@
                 <div class="spec-footer">PHASE</div>
               </div>
             </div>
-                        <div class="tonal-panel guide-panel">
-              <div class="spec-title">GAME BOY GUIDE</div>
-              <div class="gb-shell">
-                <div class="gb-brand-row"><span>LATIN METERS</span><span class="gb-power"><i></i> GUIDE</span></div>
-                <div class="gb-screen">
-                  <div class="gb-screen-head"><span>STUDIO COACH</span><span id="gbPage">01 / 03</span></div>
-                  <div class="gb-screen-title" id="gbTitle">MEZCLA LIMPIA</div>
-                  <div class="gb-screen-copy" id="gbCopy">Deja espacio antes del mastering. Evita perseguir volumen durante la mezcla.</div>
-                  <div class="gb-screen-rule"></div>
-                  <div class="gb-screen-metric" id="gbMetric">PREMASTER · RMS −20 a −16 dBFS*</div>
-                  <div class="gb-screen-foot" id="gbFoot">*REFERENCIA ORIENTATIVA</div>
+            <div class="tonal-panel gb-panel">
+              <div class="spec-title">GAME BOY GUIDE</div><div class="gb-shell">
+                <div class="gb-screen" id="gbScreen">
+                  <div class="gb-screen-head"><span id="gbModeLabel">MIX / MASTER</span><span id="gbPage">01 / 02</span></div>
+                  <div class="gb-screen-title" id="gbTitle">REGGAETON</div><div class="gb-screen-copy" id="gbCopy">NIVELES OBJETIVO</div><div class="gb-screen-rule"></div>
+                  <div class="gb-screen-metric" id="gbMetric">MEZCLA · −20 a −16 dBFS RMS</div><div class="gb-screen-foot" id="gbFoot">MASTER · −9 a −7 dB RMS</div>
                 </div>
-                <div class="gb-controls-row">
-                  <label class="gb-genre-label" for="gbGenre">GENRE SELECT</label>
-                  <select id="gbGenre" class="gb-genre-select" aria-label="Seleccionar género musical">
-                    <option value="general">GENERAL</option><option value="urban">URBANO</option><option value="pop">POP</option><option value="hiphop">HIP-HOP</option><option value="edm">EDM</option><option value="rock">ROCK / METAL</option><option value="latin">LATINO</option><option value="acoustic">ACÚSTICA / JAZZ</option><option value="classical">CLÁSICA</option>
-                  </select>
+                <div class="gb-controls-row"><label class="gb-genre-label" for="gbGenre">GENRE SELECT</label>
+                  <select id="gbGenre" class="gb-genre-select" aria-label="Seleccionar género musical"><option value="REGGAETON">REGGAETON</option><option value="TRAP">TRAP</option><option value="DEMBOW">DEMBOW</option><option value="POP LATINO">POP LATINO</option><option value="HOUSE">HOUSE</option></select>
                 </div>
                 <div class="gb-bottom-row">
-                  <div class="gb-dpad" aria-label="Navegación"><button type="button" class="gb-key gb-dpad-up" id="gbUp" aria-label="Anterior">▲</button><button type="button" class="gb-key gb-dpad-left" id="gbLeft" aria-label="Anterior">◀</button><button type="button" class="gb-key gb-dpad-down" id="gbDown" aria-label="Siguiente">▼</button><button type="button" class="gb-key gb-dpad-right" id="gbRight" aria-label="Siguiente">▶</button></div>
-                  <div class="gb-action-keys"><div class="gb-ab"><button type="button" class="gb-key gb-round-key" id="gbB" aria-label="Volver">B</button><button type="button" class="gb-key gb-round-key" id="gbA" aria-label="Avanzar">A</button></div><div class="gb-system-keys"><button type="button" class="gb-key gb-system-key" id="gbSelect">SELECT</button><button type="button" class="gb-key gb-system-key" id="gbStart">START</button></div></div>
-                </div>
+                  <div class="gb-dpad" aria-label="Navegación"><button type="button" class="gb-key gb-dpad-up" id="gbUp">▲</button><button type="button" class="gb-key gb-dpad-left" id="gbLeft">◀</button><button type="button" class="gb-key gb-dpad-down" id="gbDown">▼</button><button type="button" class="gb-key gb-dpad-right" id="gbRight">▶</button></div>
+                  <div class="gb-action-keys"><div class="gb-ab"><button type="button" class="gb-key gb-round-key" id="gbB">B</button><button type="button" class="gb-key gb-round-key" id="gbA">A</button></div><div class="gb-system-keys"><button type="button" class="gb-key gb-system-key" id="gbSelect">SELECT</button><button type="button" class="gb-key gb-system-key" id="gbStart">START</button></div></div>
+                </div><div class="gb-brand-row">LATIN METERS</div>
               </div>
             </div>
           </div>
@@ -2341,71 +2329,7 @@
   if(testModeSelect)testModeSelect.addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
   
 
-  // Guía de mezcla/mastering por género. Los rangos son educativos y no objetivos obligatorios.
-  var gbGuides = {
-    general:[
-      ["MEZCLA LIMPIA","Deja margen en el premaster. No persigas el volumen final mientras mezclas.","PREMASTER · RMS −20 a −16 dBFS*","*REFERENCIA, NO REGLA"],
-      ["MASTER FINAL","Busca loudness según el estilo y la canción. Conserva pegada y claridad.","RMS AES17 · NO HAY META UNIVERSAL","ESCUCHA Y COMPARA"],
-      ["EVITA CLIPPING","Controla picos verdaderos y escucha la distorsión. El medidor no sustituye tus oídos.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    urban:[
-      ["MEZCLA URBANA","Cuida el espacio para kick y bajo. Mantén la voz clara y al frente.","PREMASTER · RMS −20 a −16 dBFS*","*REFERENCIA ORIENTATIVA"],
-      ["MASTER URBANO","Un master denso puede funcionar si conserva transientes, graves definidos y voz limpia.","RMS AES17 · −9 a −7 dB*","*OBJETIVO EXIGENTE, NO OBLIGATORIO"],
-      ["REVISA EL PICO","Evita clipping audible. Comprueba el True Peak después del limitador.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    pop:[
-      ["MEZCLA POP","Prioriza voz estable, bajo controlado y balance entre instrumentos y efectos.","PREMASTER · DEJA HEADROOM","NO COMPITAS POR LOUDNESS AÚN"],
-      ["MASTER POP","Adapta la dinámica al arreglo: íntimo en versos, más energía en coros.","LUFS / RMS · SEGÚN REFERENCIA","COMPARA A IGUAL VOLUMEN"],
-      ["PICOS LIMPIOS","Controla sibilancia, transientes y true peaks sin apagar la mezcla.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    hiphop:[
-      ["MEZCLA HIP-HOP","Dale espacio al kick y al bajo; conserva el golpe de caja y la inteligibilidad vocal.","PREMASTER · DEJA HEADROOM","EVITA LIMITAR DE MÁS"],
-      ["MASTER HIP-HOP","La densidad depende del beat y la interpretación. Conserva groove y transientes.","RMS / LUFS · SEGÚN REFERENCIA","NO HAY NÚMERO ÚNICO"],
-      ["GRAVES CONTROLADOS","Revisa subgrave, distorsión y picos verdaderos en el sistema y auriculares.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    edm:[
-      ["MEZCLA EDM","Controla kick, sub y capas laterales. Comprueba el headroom en drops densos.","PREMASTER · DEJA HEADROOM","REVISA EL LOW END"],
-      ["MASTER EDM","La densidad puede ser alta, pero evita aplastar el groove y los transientes.","LUFS / RMS · SEGÚN SUBGÉNERO","COMPARA CON REFERENCIAS"],
-      ["PICOS Y LIMITADOR","Escucha bombeo, clipping y pérdida de pegada al limitar.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    rock:[
-      ["MEZCLA ROCK","Conserva dinámica de batería y guitarras. Evita que el muro de sonido tape la voz.","PREMASTER · DEJA HEADROOM","CUIDA LOS TRANSIENTES"],
-      ["MASTER ROCK","El nivel depende del subgénero y la estética. No sacrifiques energía por un RMS alto.","RMS / LUFS · SEGÚN REFERENCIA","NO HAY META UNIVERSAL"],
-      ["CONTROL DE PICOS","Revisa caja, platos y guitarras densas para evitar aspereza y clipping.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    latin:[
-      ["MEZCLA LATINA","Equilibra percusión, bajo y voz principal. Mantén cada elemento definido y con espacio.","PREMASTER · DEJA HEADROOM","EL ARREGLO MANDA"],
-      ["MASTER LATINO","Salsa, bachata, merengue y otros estilos tienen dinámicas distintas.","RMS / LUFS · SEGÚN ESTILO","NO USES UNA SOLA META"],
-      ["PICOS LIMPIOS","Controla transientes de percusión y true peaks después del procesamiento.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
-    ],
-    acoustic:[
-      ["MEZCLA NATURAL","Prioriza balance, ruido bajo y dinámica real. Evita compresión innecesaria.","PREMASTER · CONSERVA DINÁMICA","ESCUCHA EN CONTEXTO"],
-      ["MASTER NATURAL","Jazz y acústica suelen beneficiarse de mayor rango dinámico.","RMS / LUFS · SEGÚN INTERPRETACIÓN","NO PERSIGAS VOLUMEN"],
-      ["PICOS Y ESPACIO","Mantén transientes naturales y revisa los picos verdaderos.","TRUE PEAK · SEGÚN DESTINO","EVITA CLIPPING"]
-    ],
-    classical:[
-      ["MEZCLA CLÁSICA","Respeta los contrastes musicales, la profundidad y el rango dinámico.","DINÁMICA · PRIORIDAD ALTA","NO COMPRIMAS POR COSTUMBRE"],
-      ["MASTER CLÁSICO","El nivel final depende de la obra, la interpretación y el destino de publicación.","RMS / LUFS · SIN META FIJA","CONSERVA LOS MATICES"],
-      ["PICOS LIMPIOS","Evita clipping y procesa con moderación para preservar la naturalidad.","TRUE PEAK · SEGÚN DESTINO","ESCUCHA LA OBRA COMPLETA"]
-    ]
-  };
-  var gbGenre=byId('gbGenre'),gbStep=0,gbMode='MIX';
-  function renderGameBoyGuide(){
-    if(!gbGenre)return;
-    var pages=gbGuides[gbGenre.value]||gbGuides.general;
-    var page=pages[gbStep%pages.length];
-    setText('gbPage',String(gbStep%pages.length+1).padStart(2,'0')+' / 03');
-    setText('gbTitle',page[0]);setText('gbCopy',page[1]);setText('gbMetric',page[2]);setText('gbFoot',page[3]);
-    var head=document.querySelector('.gb-screen-head span:first-child');
-    if(head)head.textContent=gbMode==='MIX'?'MIX GUIDE':'MASTER GUIDE';
-  }
-  function gbMove(delta){gbStep=(gbStep+delta+3)%3;renderGameBoyGuide();}
-  if(gbGenre)gbGenre.addEventListener('change',function(){gbStep=0;renderGameBoyGuide();});
-  [['gbA',1],['gbRight',1],['gbDown',1],['gbB',-1],['gbLeft',-1],['gbUp',-1]].forEach(function(item){var key=byId(item[0]);if(key)key.addEventListener('click',function(){gbMove(item[1]);});});
-  var gbStart=byId('gbStart'),gbSelect=byId('gbSelect');
-  if(gbStart)gbStart.addEventListener('click',function(){gbStep=0;gbMode='MIX';renderGameBoyGuide();});
-  if(gbSelect)gbSelect.addEventListener('click',function(){gbMode=gbMode==='MIX'?'MASTER':'MIX';gbStep=gbMode==='MIX'?0:1;renderGameBoyGuide();});
-  renderGameBoyGuide();
+
 
   var rackUnit=document.querySelector('.rack-unit');
   var modeMini=byId('btnModeMini'),modeNorm=byId('btnModeNorm');
@@ -2438,6 +2362,32 @@
   if(resetMini)resetMini.addEventListener('click',resetMeters);
   window.addEventListener('pagehide',stopMic);
   drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const root=document.querySelector('.gb-panel');if(!root)return;const $=id=>root.querySelector('#'+id);
+const data={
+'REGGAETON':{mr:'−20 a −16 dBFS RMS',ml:'−14 a −12 LUFS',mp:'−6 a −3 dBTP',ar:'−9 a −7 dB RMS',al:'−8.5 a −7.0 LUFS',sp:'≤ −1.0 dBTP',t:['Kick y bajo: define quién ocupa el subgrave y controla el solapamiento.','Voz: conserva presencia e inteligibilidad sin competir con el lead synth.','Percusión: deja espacio al dembow y revisa transientes en el bus.']},
+'TRAP':{mr:'−21 a −17 dBFS RMS',ml:'−15 a −13 LUFS',mp:'−6 a −3 dBTP',ar:'−10 a −8 dB RMS',al:'−9.5 a −7.5 LUFS',sp:'≤ −1.0 dBTP',t:['808 y kick: afina el balance de fundamental y armónicos.','Voz: controla resonancias y sibilancia sin quitar carácter.','Hi-hats y caja: evita aspereza acumulada y conserva el golpe.']},
+'DEMBOW':{mr:'−19 a −15 dBFS RMS',ml:'−13 a −11 LUFS',mp:'−5 a −3 dBTP',ar:'−8 a −6 dB RMS',al:'−7.5 a −6.0 LUFS',sp:'≤ −0.8 dBTP',t:['Bombo y bajo: mantén el patrón firme y el grave definido.','Voz y coros: separa planos con nivel, EQ y profundidad.','Percusión: conserva movimiento y evita que el limitador aplaste el ritmo.']},
+'POP LATINO':{mr:'−22 a −18 dBFS RMS',ml:'−16 a −14 LUFS',mp:'−6 a −4 dBTP',ar:'−11 a −9 dB RMS',al:'−10.5 a −8.5 LUFS',sp:'≤ −1.0 dBTP',t:['Voz principal: prioriza estabilidad, claridad y automatización.','Bajo y percusión: equilibra el groove sin cubrir melodías.','Capas y efectos: crea profundidad y deja respirar los coros.']},
+'HOUSE':{mr:'−20 a −16 dBFS RMS',ml:'−15 a −13 LUFS',mp:'−6 a −3 dBTP',ar:'−9 a −7 dB RMS',al:'−8.5 a −7.0 LUFS',sp:'≤ −1.0 dBTP',t:['Kick y bajo: controla fase, envolvente y energía del low-end.','Synths: reparte frecuencias y panorama para evitar enmascaramiento.','Bus de mezcla: vigila bombeo y conserva transientes del groove.']}
+};
+const sel=$('gbGenre'),screen=$('gbScreen');let page=0,view=0,unit='RMS',live=false,light=0;
+const names=['MIX / MASTER','MIX','MASTER'];
+function read(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;}
+function status(v,r){if(v===null||!Number.isFinite(v))return 'SIN LECTURA';const n=r.match(/-?\d+(?:\.\d+)?/g).map(Number),lo=Math.min(n[0],n[1]),hi=Math.max(n[0],n[1]);return v<lo?'BAJO TARGET':v<=hi?'RANGO IDEAL':'MUY ALTO';}
+function render(){const g=data[sel.value];$('gbModeLabel').textContent=names[view]+(live?' · LIVE':'');$('gbPage').textContent=(page+1)+' / 02';$('gbTitle').textContent=sel.value;
+if(page===0){$('gbCopy').textContent='NIVELES OBJETIVO · '+(view===0?'MEZCLA Y MASTER':view===1?'MEZCLA':'MASTER');const mix='MIX  '+(unit==='RMS'?g.mr:g.ml)+'\nPICO MIX  '+g.mp,master='MASTER  '+(unit==='RMS'?g.ar:g.al)+'\nSTREAM PEAK  '+g.sp;$('gbMetric').textContent=view===2?master:view===1?mix:mix+'\n'+master;$('gbFoot').textContent='LUFS MIX  '+g.ml+'\nLUFS MASTER  '+g.al;}
+else{$('gbCopy').textContent='BALANCE TONAL · 3 TIPS';$('gbMetric').textContent='1. '+g.t[0]+'\n2. '+g.t[1]+'\n3. '+g.t[2];$('gbFoot').textContent='REFERENCIAS ORIENTATIVAS · ESCUCHA Y COMPARA';}
+if(live){const v=read(unit==='RMS'?'rmsReadout':'lufsReadout'),sm=status(v,unit==='RMS'?g.mr:g.ml),sa=status(v,unit==='RMS'?g.ar:g.al);$('gbFoot').textContent+='\nLIVE '+unit+': '+(view===0?'MIX '+sm+' / MASTER '+sa:view===1?sm:sa);}
+screen.classList.toggle('gb-night',light===1);screen.classList.toggle('gb-off',light===2);screen.style.opacity=light===2?'0.72':'1';}
+function genre(d){sel.selectedIndex=(sel.selectedIndex+d+5)%5;page=0;render();}
+$('gbLeft').addEventListener('click',()=>genre(-1));$('gbRight').addEventListener('click',()=>genre(1));$('gbUp').addEventListener('click',()=>{page=(page+1)%2;render();});$('gbDown').addEventListener('click',()=>{page=(page+1)%2;render();});
+$('gbA').addEventListener('click',()=>{view=(view+1)%3;render();});$('gbB').addEventListener('click',()=>{unit=unit==='RMS'?'LUFS':'RMS';render();});$('gbSelect').addEventListener('click',()=>{live=!live;render();});$('gbStart').addEventListener('click',()=>{light=(light+1)%3;render();});sel.addEventListener('change',()=>{page=0;render();});render();
 })();
 </script>
 </body>
