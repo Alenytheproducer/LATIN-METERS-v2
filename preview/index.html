@@ -1886,6 +1886,32 @@
       el.style.boxShadow='0 0 8px rgba(52,238,119,0.32), inset 0 0 4px rgba(52,238,119,0.08)';
     }
   }
+  function setLoudnessIdleState(idle){
+    if(!idle)return;
+    var suffixes={peakReadout:' dBFS',truePeakReadout:' dBTP',plrReadout:' dB'};
+    ['rmsReadout','lufsReadout','peakReadout','truePeakReadout','plrReadout','miniLufsVal','miniPeakVal','miniRmsVal','miniPlrVal'].forEach(function(id){
+      var el=byId(id);
+      if(el){
+        el.textContent='--.-'+(suffixes[id]||'');
+        el.style.color='#555966';
+        el.style.textShadow='none';
+      }
+    });
+    ['mPurpL','mMainL','mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),0,'#555966');});
+    paintMiniBar(byId('miniBarL'),0,'#555966');
+    paintMiniBar(byId('miniBarR'),0,'#555966');
+    var status=byId('mini-mix-status');
+    if(status){
+      var modeLabel=byId('gbModeLabel');
+      var stageMatch=modeLabel&&modeLabel.textContent.match(/\[(MASTER|MIX)\]/);
+      var stage=stageMatch?stageMatch[1]:'MASTER';
+      status.textContent=stage+': OK';
+      status.style.color='#34EE77';
+      status.style.borderColor='#34EE77';
+      status.style.background='rgba(46,230,107,0.1)';
+      status.style.boxShadow='0 0 8px rgba(52,238,119,0.32), inset 0 0 4px rgba(52,238,119,0.08)';
+    }
+  }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function rmsRangeBarColor(rmsDb){
     var limits=window.activeMeterLimits;
@@ -2336,6 +2362,10 @@
     applyGenreLimitAlerts(selectedLufs(),peakMax,rmsDisplayDb,plrDb);
     var phaseValue=vectorCorrelationSmooth===null?(correlation===null?0:correlation):vectorCorrelationSmooth;
     updateMiniMixStatus(selectedLufs(),peakMax,rmsDisplayDb,plrDb,phaseValue);
+    var filePaused=!!(fileActive&&audioFilePlayer&&audioFilePlayer.paused);
+    var contextPaused=!!(audioContext&&audioContext.state!=='running');
+    var noSignal=rmsDisplayDb<=-70&&peakMax<=-70;
+    setLoudnessIdleState(filePaused||contextPaused||noSignal);
     var phaseColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var phaseGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
     var phaseBar=byId('phaseBarFill');
@@ -2544,6 +2574,7 @@
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));});
     paintMiniBar(byId('miniBarL'),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));paintMiniBar(byId('miniBarR'),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.-');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
+    setText('lufsReadout','--.-');setText('plrReadout','--.- dB');setText('miniLufsVal','--.-');setText('miniPlrVal','--.-');setLoudnessIdleState(true);
     setText('micStatus','ENTRADA APAGADA');
     if(audioFileChoose){audioFileChoose.classList.remove('active');audioFileChoose.textContent='CARGAR AUDIO';}
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
@@ -2573,6 +2604,7 @@
     ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));});
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));});
     paintMiniBar(byId('miniBarL'),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));paintMiniBar(byId('miniBarR'),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));
+    setLoudnessIdleState(true);
     var analyzerSettled=(!analyzerSmoothValues||analyzerSmoothValues.every(function(v){return v<=-80;}))&&(!analyzerPeakValues||analyzerPeakValues.every(function(v){return v<=-80;}));
     if(tonalSettled&&meterSmoothL===0&&meterSmoothR===0&&analyzerSettled&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;})))spectrumReleaseActive=false;
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);else spectrumReleaseFrameId=0;
