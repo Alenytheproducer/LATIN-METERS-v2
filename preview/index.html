@@ -1903,9 +1903,13 @@
     if(!mini){
       var phaseBar=byId('phaseBarFill');
       if(phaseBar){
-        var pos=(vectorCorrelationSmooth+1)*50;
+        var phaseRail=phaseBar.parentElement;
+        var markerWidth=phaseBar.offsetWidth||6;
+        var railWidth=phaseRail?phaseRail.clientWidth:0;
+        var travelWidth=Math.max(0,railWidth-markerWidth);
+        var phaseTravel=(vectorCorrelationSmooth+1)*0.5;
         var color=vectorCorrelationSmooth<0?'#f43f5e':(vectorCorrelationSmooth<0.2?'#f59e0b':'#00ff88');
-        phaseBar.style.left=pos+'%';
+        phaseBar.style.left=(markerWidth/2+travelWidth*phaseTravel)+'px';
         phaseBar.style.transform='translateX(-50%)';
         phaseBar.style.background=color;
         phaseBar.style.boxShadow='0 0 8px '+color+',0 0 13px '+color+'88';
