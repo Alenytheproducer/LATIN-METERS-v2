@@ -2183,13 +2183,13 @@
   function drawMiniWave(){
     if(!miniWaveCtx)return;
     var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76;
-    var stepsPerFrame=2,historyLength=180;
+    var stepsPerFrame=4,historyLength=360;
     var zeroDbOffset=Math.min(mid-top,bot-mid);
     if(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.length!==historyLength){
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
-    var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===2);
+    var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===4);
     var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
     var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks;
     for(var historyStep=0;historyStep<stepsPerFrame;historyStep++){
@@ -2608,11 +2608,11 @@
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
-    var miniWaveSubBlockPeaks=[0,0];
+    var miniWaveSubBlockPeaks=[0,0,0,0];
     var miniWaveHasRight=!!(stereoAvailable&&rightTime);
-    for(var miniWaveBlock=0;miniWaveBlock<2;miniWaveBlock++){
-      var miniWaveStart=Math.floor(leftTime.length*miniWaveBlock/2);
-      var miniWaveEnd=Math.floor(leftTime.length*(miniWaveBlock+1)/2);
+    for(var miniWaveBlock=0;miniWaveBlock<4;miniWaveBlock++){
+      var miniWaveStart=Math.floor(leftTime.length*miniWaveBlock/4);
+      var miniWaveEnd=Math.floor(leftTime.length*(miniWaveBlock+1)/4);
       var maxAbsSample=0;
       for(var miniWaveSample=miniWaveStart;miniWaveSample<miniWaveEnd;miniWaveSample++){
         var miniWaveLeft=leftTime[miniWaveSample];
