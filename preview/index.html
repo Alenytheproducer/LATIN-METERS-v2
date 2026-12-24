@@ -770,6 +770,262 @@
     transition:color .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
   }
   .settings-btn { width:36px; height:34px; border-radius:5px; }
+  .mini-settings-btn { width:28px; height:22px; border-radius:4px; border-color:#323440; }
+  .settings-btn svg, .mini-settings-btn svg { display:block; flex:none; color:currentColor; filter:none; transform:rotate(0deg); transform-origin:50% 50%; transition:transform .25s ease, filter .25s ease, color .18s ease; }
+  .settings-btn:hover, .mini-settings-btn:hover, .settings-btn.active, .mini-settings-btn.active { color:#C86BFF; border-color:#A855F7; background:linear-gradient(180deg,#292039 0%,#17121F 100%); box-shadow:0 0 9px rgba(168,85,247,.24), inset 0 1px 0 rgba(255,255,255,.10), inset 0 -2px 3px rgba(0,0,0,.55); }
+  .settings-btn:hover svg, .mini-settings-btn:hover svg, .settings-btn.active svg, .mini-settings-btn.active svg { color:#C86BFF; filter:drop-shadow(0 0 6px rgba(200, 107, 255, 0.7)); transform:rotate(45deg); }
+  .settings-btn:focus-visible, .mini-settings-btn:focus-visible { outline:1px solid #C86BFF; outline-offset:2px; }
+
+  /* TEXTO INFERIOR DEL RACK */
+  .rack-bottom-credits {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #6B7280;
+    pointer-events: none;
+  }
+
+
+/* TRANSICIÓN Y CHASIS REDONDEADO SIN OREJAS PARA MODO MINI */
+  .rack-unit {
+    transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease;
+  }
+  .rack-unit.is-mini {
+    height: 122px;
+    border-radius: 10px;
+    border: 1.5px solid #2E303A;
+    background: linear-gradient(180deg, #1E2026 0%, #131418 50%, #0E0F12 100%);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .rack-unit.is-mini .rack-ear,
+  .rack-unit.is-mini .top-plate,
+  .rack-unit.is-mini .bottom-plate {
+    display: none;
+  }
+  .rack-unit.is-mini .rack-center {
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+  }
+
+  .mini-rack-view {
+    display: none;
+    height: 100%;
+    width: 100%;
+    padding: 12px 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rack-unit.is-mini .mini-rack-view {
+    display: flex;
+  }
+
+  /* 4 Tornillos en las esquinas del chasis Mini */
+  .m-scr-tl { top: 8px; left: 8px; }
+  .m-scr-tr { top: 8px; right: 8px; }
+  .m-scr-bl { bottom: 8px; left: 8px; }
+  .m-scr-br { bottom: 8px; right: 8px; }
+
+  /* Izquierda Mini */
+  .mini-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 145px;
+    flex-shrink: 0;
+  }
+  .mini-logo-txt {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #E5E7EB;
+    text-shadow: 0 0 12px rgba(184, 77, 255, 0.65);
+    line-height: 1;
+  }
+  .mini-sub-txt {
+    font-family: system-ui, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #9CA3AF;
+    margin-bottom: 6px;
+  }
+  .mini-switch-row {
+    display: flex;
+    background: #0A0B0E;
+    border: 1px solid #2A2C35;
+    border-radius: 5px;
+    padding: 2px;
+    gap: 3px;
+    width: fit-content;
+  }
+  .mini-sw-btn {
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    border: 1px solid #2D2F3A;
+    color: #9CA3AF;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .mini-sw-btn.active {
+    background: linear-gradient(180deg, #3A205C 0%, #1F1133 100%);
+    border-color: #C86BFF;
+    color: #FFFFFF;
+    box-shadow: 0 0 10px rgba(184, 77, 255, 0.55);
+  }
+
+  /* Waveform Mini */
+  .mini-wave-panel {
+    width: 295px;
+    height: 92px;
+    flex-shrink: 0;
+    background: #08090C;
+    border: 1px solid #5D3391;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 8px rgba(184, 77, 255, 0.15);
+    overflow: hidden;
+  }
+  .mini-wave-panel canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Loudness Mini (Número -8.2 en blanco brillante como la foto) */
+  .mini-loud-panel {
+    width: 260px;
+    flex: 0 0 260px;
+    box-sizing: border-box;
+    height: 92px;
+    flex-shrink: 0;
+    background: #0B0C10;
+    border: 1px solid #2A2C38;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-loud-panel > div:first-child {
+    flex: 0 0 135px;
+    min-width: 135px;
+  }
+  .mini-loud-panel > div:last-child {
+    flex: 0 0 75px;
+    width: 75px;
+  }
+  .mini-loud-panel > div:last-child span {
+    display: inline-block;
+    width: 5ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-lufs-num {
+    display: inline-block;
+    width: 6ch;
+    flex: 0 0 6ch;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
+    font-weight: 800;
+    color: #C86BFF;
+    text-shadow: 0 0 14px rgba(184, 77, 255, 0.75), 0 0 28px rgba(168, 85, 247, 0.45);
+    line-height: 1;
+  }
+
+  /* Stereo & Fase Mini */
+  .mini-stereo-panel {
+    height: 92px;
+    flex-shrink: 0;
+    background: #0B0C10;
+    border: 1px solid #2A2C38;
+    border-radius: 6px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-vec-box {
+    width: 74px;
+    height: 74px;
+  }
+  .mini-vec-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mini-bars-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 118px;
+  }
+  .mini-h-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #9CA3AF;
+  }
+  .mini-h-track {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+  }
+  .mini-h-seg {
+    height: 8px;
+    flex: 1;
+    background: #171820;
+    border-radius: 1px;
+  }
+  /* Indicador vertical verde en barra PHASE */
+  .mini-phase-cursor {
+    position: absolute;
+    left: 76%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: #34EE77;
+    box-shadow: 0 0 10px #2EE66B;
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+
+  /* Derecha Mini */
+  .mini-right-col {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-led-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mini-led-stack .led-pill {
+    padding: 3.5px 10px;
+    font-size: 9px;
+    border-radius: 4px;
+  }
+  .mini-vst-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
   .mini-mix-ok {
     border: 1px solid #2EE66B;
     background: rgba(46, 230, 107, 0.1);
@@ -972,7 +1228,8 @@
         <button class="led-pill" id="monitorMonoNormal" type="button" aria-pressed="false"><span class="led-orb orb-red"></span>MONO</button>
         <button class="led-pill" id="monitorSidesNormal" type="button" aria-pressed="false"><span class="led-orb orb-purp"></span>SIDES</button>
         
-        <button class="settings-btn" id="settingsBtn" type="button" title="Configuración" aria-label="Configuración" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M9.7 2.6h4.6l.55 2.15a7.65 7.65 0 0 1 1.45.84l2.1-.7 2.3 3.98-1.55 1.6a7.6 7.6 0 0 1 0 1.68l1.55 1.6-2.3 3.98-2.1-.7a7.65 7.65 0 0 1-1.45.84l-.55 2.15H9.7l-.55-2.15a7.65 7.65 0 0 1-1.45-.84l-2.1.7-2.3-3.98 1.55-1.6a7.6 7.6 0 0 1 0-1.68L3.3 8.87l2.3-3.98 2.1.7a7.65 7.65 0 0 1 1.45-.84L9.7 2.6Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.05" stroke="currentColor" stroke-width="1.55"/></svg>
+        <button class="settings-btn" id="settingsBtn" type="button" title="Configuración" aria-label="Configuración" aria-expanded="false">
+           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M9.7 2.6h4.6l.55 2.15a7.65 7.65 0 0 1 1.45.84l2.1-.7 2.3 3.98-1.55 1.6a7.6 7.6 0 0 1 0 1.68l1.55 1.6-2.3 3.98-2.1-.7a7.65 7.65 0 0 1-1.45.84l-.55 2.15H9.7l-.55-2.15a7.65 7.65 0 0 1-1.45-.84l-2.1.7-2.3-3.98 1.55-1.6a7.6 7.6 0 0 1 0-1.68L3.3 8.87l2.3-3.98 2.1.7a7.65 7.65 0 0 1 1.45-.84L9.7 2.6Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.05" stroke="currentColor" stroke-width="1.55"/></svg>
          </button>
       </div>
     </div>
