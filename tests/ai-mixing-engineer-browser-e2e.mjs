@@ -141,6 +141,20 @@ try{
   assert.match(masterMetrics,/OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP/,'mastering target and true-peak ceiling must be visible');
   assert.match(masterReport,/TRUE PEAK · .*Dentro del techo preventivo|TRUE PEAK · .*Supera el techo preventivo/,'mastering diagnostic must evaluate true peak against the conservative ceiling');
   assert.match(masterReport,/el medidor no puede garantizar ausencia de saturación audible/,'mastering diagnostic must retain the listening limitation');
+
+  assert.equal(await page.locator('#aiMasteringStep').inputValue(),'prep','mastering chain should start at premaster preparation');
+  await page.locator('#aiMasteringStep').selectOption('eq');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('PASO 2 · EQ CORRECTIVA'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/0.5–1.5 dB/,'EQ stage should provide restrained corrective starting values');
+  await page.locator('#aiMasteringResult').selectOption('worse');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('Deshaz únicamente ese cambio'),null,{timeout:3000});
+  await page.locator('#aiMasteringResult').selectOption('pending');
+  await page.locator('#aiMasteringStep').selectOption('limiter');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('limitador con True Peak'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/−1.0 dBTP/,'limiter stage must specify conservative true-peak ceiling');
+  await page.locator('#aiMasteringStep').selectOption('verify');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('24-bit'),null,{timeout:3000});
+  assert.match(await page.locator('#aiMetricsSnapshot').textContent(),/CADENA · VERIFY · RESULTADO PENDING/,'mastering stage and result should be reflected in metrics');
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
