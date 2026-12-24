@@ -287,4 +287,4 @@ assert.ok(masteringCase(null,null)[0].includes('esperando datos'),'missing full-
 assert.ok(masteringCase(-8,-1.2).some(x=>x.includes('no puede garantizar ausencia de saturación audible')),'mastering guidance must not claim distortion can be automatically ruled out');
 assert.deepEqual(Array.from(masteringGuidance({context:'mix',programRmsDbfs:-8,truePeakDbtp:-1,maxSamplePeakDb:-2})),[],'mastering guidance must only run for premaster context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks)');
