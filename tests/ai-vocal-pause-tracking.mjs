@@ -182,7 +182,7 @@ const guidanceSnapshot = (profiles, segments=Object.values(profiles).reduce((a,b
   context:'vocal', vocalBroadbandCandidates:{segments,profiles}
 });
 const highGuidance = reviewGuidance(guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}));
-assert.ok(highGuidance.some(x=>x.includes('confirma abajo')), 'high-frequency profile must request listening confirmation before suggesting processing');
+assert.ok(highGuidance.some(x=>x.includes('Confirma abajo')), 'high-frequency profile must request listening confirmation before suggesting processing');
 const confirmedGuidance = reviewGuidance({...guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}),vocalSibilanceCheck:'confirmed'});
 assert.ok(confirmedGuidance.some(x=>x.includes('5–9 kHz')&&x.includes('1–3 dB')), 'confirmed sibilance should provide cautious de-esser starting ranges');
 const rejectedGuidance = reviewGuidance({...guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}),vocalSibilanceCheck:'not-sibilance'});
