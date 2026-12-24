@@ -1805,7 +1805,7 @@
     var limits=window.activeMeterLimits;
     var signalActive=leftRms>1e-7||rightRms>1e-7;
     var modeLabel=byId('gbModeLabel');
-    var stageMatch=modeLabel&&modeLabel.textContent.match(/\\[(MASTER|MIX)\\]/);
+    var stageMatch=modeLabel&&modeLabel.textContent.match(/\[(MASTER|MIX)\]/);
     var stage=stageMatch?stageMatch[1]:'MASTER';
     var text=stage+': OK',alertColor='#ff2a55',alertText='';
     if(!signalActive){
