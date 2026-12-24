@@ -757,6 +757,20 @@
   .orb-purp { background: #C061FF; box-shadow: 0 0 8px #C061FF; }
   .led-pill.is-off .led-orb { opacity: 0.25; box-shadow: none; }
 
+  .vector-test-btn {
+    min-width: 78px;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 9px;
+    letter-spacing: .6px;
+    white-space: nowrap;
+  }
+  .vector-test-btn.active {
+    border-color: #A855F7;
+    color: #E9D5FF;
+    box-shadow: 0 0 9px rgba(168, 85, 247, .42), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+
   .vst3-logo {
     border: 1px solid #525563;
     border-radius: 4px;
@@ -1197,6 +1211,7 @@
         <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-red"></span>MONO</button>
         <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-purp"></span>SIDES</button>
         <button class="led-pill" onclick="this.classList.toggle('is-off')"><span class="led-orb orb-red"></span>DIM</button>
+        <button class="led-pill vector-test-btn" id="vectorTestButton" type="button" aria-label="Ciclar señales de prueba del vectorscopio">TEST: OFF</button>
         <div class="vst3-logo"><span class="vst3-top">VST</span><span class="vst3-bot">3</span></div>
       </div>
     </div>
@@ -1450,6 +1465,10 @@
   var audioFileInput = document.getElementById('audioFileInput');
   var audioFileChoose = document.getElementById('audioFileChoose');
   var audioFilePlayer = document.getElementById('audioFilePlayer');
+  var vectorTestButton = document.getElementById('vectorTestButton');
+  var vectorTestModeIndex = 0, vectorTestNodes = [], vectorTestGains = [];
+  var vectorTestMerger = null, vectorTestSplitter = null, vectorTestOutputGain = null;
+  var vectorTestSnapshot = null, vectorTestOwnContext = false, vectorTestHadLoop = false;
   var fileObjectUrl = null, fileActive = false;
   var testNodes = [], testActive = false, testGains = [], testDelays = [], testClipHold = 0;
   var spectrumCanvas = document.getElementById('spectrumCanvas');
@@ -2300,6 +2319,7 @@
     }
   }
   function stopMic() {
+    if(vectorTestModeIndex!==0)stopVectorHeaderTest();
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
     tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=1.5;tonalReleaseElapsed=0;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
@@ -2360,7 +2380,113 @@
     processAudio();
     frameId=requestAnimationFrame(loop);
   }
+  function disconnectVectorTestGraph() {
+    vectorTestNodes.forEach(function(node){
+      try{if(node.stop)node.stop();}catch(e){}
+      try{node.disconnect();}catch(e){}
+    });
+    vectorTestGains.forEach(function(gain){try{gain.disconnect();}catch(e){}});
+    if(vectorTestMerger){try{vectorTestMerger.disconnect();}catch(e){}}
+    if(vectorTestSplitter){try{vectorTestSplitter.disconnect();}catch(e){}}
+    if(vectorTestOutputGain){try{vectorTestOutputGain.disconnect();}catch(e){}}
+    vectorTestNodes=[];vectorTestGains=[];vectorTestMerger=null;vectorTestSplitter=null;vectorTestOutputGain=null;
+  }
+  function stopVectorHeaderTest() {
+    if(!vectorTestSnapshot&&vectorTestModeIndex===0)return;
+    disconnectVectorTestGraph();
+    if(vectorTestSnapshot){
+      leftAnalyser=vectorTestSnapshot.leftAnalyser;rightAnalyser=vectorTestSnapshot.rightAnalyser;
+      tonalLeftAnalyser=vectorTestSnapshot.tonalLeftAnalyser;tonalRightAnalyser=vectorTestSnapshot.tonalRightAnalyser;
+      leftTime=vectorTestSnapshot.leftTime;rightTime=vectorTestSnapshot.rightTime;
+      leftFreq=vectorTestSnapshot.leftFreq;rightFreq=vectorTestSnapshot.rightFreq;
+      tonalLeftFreq=vectorTestSnapshot.tonalLeftFreq;tonalRightFreq=vectorTestSnapshot.tonalRightFreq;
+      stereoAvailable=vectorTestSnapshot.stereoAvailable;sampleRate=vectorTestSnapshot.sampleRate;
+      if(micStatus)micStatus.textContent=vectorTestSnapshot.micStatus;
+    }
+    if(!vectorTestHadLoop&&frameId){cancelAnimationFrame(frameId);frameId=0;}
+    if(vectorTestOwnContext&&audioContext&&audioContext.state!=='closed'){
+      var ownedContext=audioContext;audioContext=null;
+      ownedContext.close().catch(function(){});
+    }
+    vectorTestSnapshot=null;vectorTestOwnContext=false;vectorTestHadLoop=false;vectorTestModeIndex=0;
+    if(vectorTestButton){vectorTestButton.textContent='TEST: OFF';vectorTestButton.classList.remove('active');}
+    vectorCorrelationSmooth=null;vectorLowCorrelationSmooth=null;vectorRmsSmooth=0;vectorRingSeveritySmooth=0;
+  }
+  async function startVectorHeaderTest(modeIndex) {
+    if(vectorTestSnapshot)disconnectVectorTestGraph();
+    else {
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!audioContext||audioContext.state==='closed'){audioContext=new AC({sampleRate:48000});vectorTestOwnContext=true;}
+      else vectorTestOwnContext=false;
+      vectorTestSnapshot={
+        leftAnalyser:leftAnalyser,rightAnalyser:rightAnalyser,tonalLeftAnalyser:tonalLeftAnalyser,tonalRightAnalyser:tonalRightAnalyser,
+        leftTime:leftTime,rightTime:rightTime,leftFreq:leftFreq,rightFreq:rightFreq,tonalLeftFreq:tonalLeftFreq,tonalRightFreq:tonalRightFreq,
+        stereoAvailable:stereoAvailable,sampleRate:sampleRate,micStatus:micStatus?micStatus.textContent:'ENTRADA APAGADA'
+      };
+      vectorTestHadLoop=!!frameId;
+    }
+    var ctx=audioContext;
+    await ctx.resume();
+    sampleRate=ctx.sampleRate;
+    var modeNames=['OFF','MONO','STEREO','L','R','WIDE','SIDE','DESFASE'];
+    var mode=modeNames[modeIndex];
+    var configs={
+      MONO:[[0.22,0.11],[0.22,0.11]],
+      STEREO:[[0.22,0.101],[0.22,-0.101]],
+      L:[[0.22,0.11],[0,0]],
+      R:[[0,0],[0.22,0.11]],
+      WIDE:[[0.22,0.1834],[0.22,-0.1834]],
+      SIDE:[[0.22,0],[-0.22,0]],
+      DESFASE:[[0.22,0.11],[-0.22,-0.11]]
+    };
+    vectorTestMerger=ctx.createChannelMerger(2);
+    vectorTestSplitter=ctx.createChannelSplitter(2);
+    vectorTestMerger.connect(vectorTestSplitter);
+    var testLeft=ctx.createAnalyser(),testRight=ctx.createAnalyser();
+    testLeft.fftSize=16384;testLeft.minDecibels=-120;testLeft.maxDecibels=0;testLeft.smoothingTimeConstant=0;
+    testRight.fftSize=16384;testRight.minDecibels=-120;testRight.maxDecibels=0;testRight.smoothingTimeConstant=0;
+    vectorTestSplitter.connect(testLeft,0);vectorTestSplitter.connect(testRight,1);
+    var testTonalLeft=ctx.createAnalyser(),testTonalRight=ctx.createAnalyser();
+    testTonalLeft.fftSize=32768;testTonalLeft.smoothingTimeConstant=0.15;
+    testTonalRight.fftSize=32768;testTonalRight.smoothingTimeConstant=0.15;
+    vectorTestSplitter.connect(testTonalLeft,0);vectorTestSplitter.connect(testTonalRight,1);
+    leftAnalyser=testLeft;rightAnalyser=testRight;tonalLeftAnalyser=testTonalLeft;tonalRightAnalyser=testTonalRight;
+    leftTime=new Float32Array(testLeft.fftSize);rightTime=new Float32Array(testRight.fftSize);
+    leftFreq=new Float32Array(testLeft.frequencyBinCount);rightFreq=new Float32Array(testRight.frequencyBinCount);
+    tonalLeftFreq=new Float32Array(testTonalLeft.frequencyBinCount);tonalRightFreq=new Float32Array(testTonalRight.frequencyBinCount);
+    stereoAvailable=true;
+    vectorTestOutputGain=ctx.createGain();vectorTestOutputGain.gain.value=0.08;
+    vectorTestMerger.connect(vectorTestOutputGain);vectorTestOutputGain.connect(ctx.destination);
+    var startAt=ctx.currentTime+0.03,channelConfig=configs[mode];
+    [0,1].forEach(function(channel){
+      [110,220].forEach(function(freq,toneIndex){
+        var amplitude=channelConfig[channel][toneIndex];
+        if(!amplitude)return;
+        var oscillator=ctx.createOscillator(),gain=ctx.createGain();
+        oscillator.type='sine';oscillator.frequency.value=freq;gain.gain.value=amplitude;
+        oscillator.connect(gain);gain.connect(vectorTestMerger,0,channel);
+        oscillator.start(startAt);vectorTestNodes.push(oscillator);vectorTestGains.push(gain);
+      });
+    });
+    vectorCorrelationSmooth=null;vectorLowCorrelationSmooth=null;vectorRmsSmooth=0;vectorRingSeveritySmooth=0;
+    resetMeters(true);
+    if(vectorTestButton){vectorTestButton.textContent='TEST: '+mode;vectorTestButton.classList.add('active');}
+    if(micStatus)micStatus.textContent='VECTORSCOPE · TEST '+mode;
+    if(!frameId)loop();
+  }
+  if(vectorTestButton){
+    vectorTestButton.addEventListener('click',function(){
+      var next=(vectorTestModeIndex+1)%8;
+      if(next===0){stopVectorHeaderTest();return;}
+      vectorTestModeIndex=next;
+      startVectorHeaderTest(next).catch(function(){
+        stopVectorHeaderTest();
+        if(micStatus)micStatus.textContent='ERROR EN TEST DE VECTORSCOPE';
+      });
+    });
+  }
   async function startMic() {
+    if(vectorTestModeIndex!==0)stopVectorHeaderTest();
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setText('micStatus','USA HTTPS PARA EL MIC');return;}
     micButton.disabled=true;setText('micStatus','SOLICITANDO PERMISO…');
