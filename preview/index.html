@@ -1636,7 +1636,7 @@
     var channelMode=analyzerChannelSelect?analyzerChannelSelect.value:'lrmax';
     var centers=[];
     if(bandCount===31)centers=tonalSpectrumCenters.slice();
-    else for(var ci=-34;ci<=28;ci++){var cf=1000*Math.pow(2,ci/6);if(cf>=20&&cf<=20000)centers.push(cf);}
+    else for(var ci=-36;ci<=26;ci++){centers.push(1000*Math.pow(2,ci/6));}
     var channels=[];
     if(channelMode==='left'){if(leftFreq)channels.push(leftFreq);}
     else if(channelMode==='right'){if(rightFreq)channels.push(rightFreq);}
@@ -1649,7 +1649,7 @@
     var binHz=sampleRate/(leftAnalyser?leftAnalyser.fftSize:16384),nyquist=sampleRate/2;
     var values=new Float32Array(bandCount);
     for(var bi=0;bi<bandCount;bi++){
-      var center=centers[bi],low=center/Math.pow(2,1/12),high=center*Math.pow(2,1/12);
+      var center=centers[bi],bandHalfStep=bandCount===31?1/6:1/12,low=center/Math.pow(2,bandHalfStep),high=center*Math.pow(2,bandHalfStep);
       var combinedPower=0,combinedCount=0,combinedPeak=-120,lrMaxDb=-120;
       for(var ch=0;ch<channels.length;ch++){
         var arr=channels[ch],first=clamp(Math.ceil(low/binHz),1,arr.length-1),last=clamp(Math.floor(Math.min(high,nyquist)/binHz),first,arr.length-1);
