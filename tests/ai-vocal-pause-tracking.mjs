@@ -216,6 +216,14 @@ const mixedGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,
 assert.ok(mixedGuidance.some(x=>x.includes('bypass')), 'mixed profile should prompt effects/bypass comparison');
 const noneGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0));
 assert.ok(noneGuidance[0].includes('No se justifica recomendar'), 'no candidates must not trigger processing recommendations');
+const cleanupCase = (concern) => reviewGuidance({...guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0),vocalCleanupConcern:concern,vocalCalibration:{noiseFloorDb:-60,thresholdDb:-50,lowSegments:2}});
+assert.ok(cleanupCase('breaths').some(x=>x.includes('clip gain/automatización')&&x.includes('2–6 dB')), 'breaths should be treated with localized clip gain, not a gate');
+assert.ok(cleanupCase('room-noise').some(x=>x.includes('3–6 dB')&&x.includes('1.5:1–2:1')&&x.includes('por debajo de las palabras suaves')), 'constant room noise should provide restrained reduction and expander starting points');
+assert.ok(cleanupCase('mouth-noise').some(x=>x.includes('reparación puntual')&&x.includes('No apliques una puerta global')), 'mouth clicks should be edited locally');
+assert.ok(cleanupCase('natural').some(x=>x.includes('No limpies por rutina')), 'natural breaths and ambience must be preserved');
+assert.ok(cleanupCase('uncertain').some(x=>x.includes('Aún no está clara la causa')), 'uncertain cleanup must request listening instead of processing');
+assert.ok(cleanupCase('pending').some(x=>x.includes('no distingue respiración, ruido de sala ni silencio')), 'pending cleanup must explain limitations of level measurements');
+
 assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 25 vocal review guidance, advanced de-esser, EQ and compressor coaching checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 31 vocal review guidance, advanced de-esser, EQ, compressor and cleanup coaching checks)');
