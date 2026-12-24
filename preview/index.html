@@ -1611,7 +1611,7 @@
       fLow=Math.max(20,Math.min(nyquist,fLow));fHigh=Math.max(fLow,Math.min(nyquist,fHigh));
       var first=clamp(Math.ceil(fLow/binHz-0.5),1,Math.max(1,spectrumBinCount-1)),last=clamp(Math.floor(fHigh/binHz+0.5),1,Math.max(1,spectrumBinCount-1));
       if(last<first){var nearest=clamp(Math.round(((fLow+fHigh)*0.5)/binHz),1,Math.max(1,spectrumBinCount-1));first=nearest;last=nearest;}
-      var powerSum=0,powerCount=0,val=-120,maxVal=-120,maxBinIndex=-1,averageVal=-120,isTonePeak=false;
+      var powerSum=0,powerCount=0,val=-120,maxVal=-120,maxRawVal=-120,maxBinIndex=-1,averageVal=-120,isTonePeak=false;
       if(hasSignal&&spectrumBinPowerReady){
         for(var bi=first;bi<=last;bi++){
           var binPower=spectrumBinPower[bi];
@@ -1632,7 +1632,7 @@
                 }
               }
             }
-            if(peakEstimate>maxVal){maxVal=peakEstimate;maxBinIndex=bi;}
+            if(binVal>maxRawVal){maxRawVal=binVal;maxBinIndex=bi;}if(peakEstimate>maxVal)maxVal=peakEstimate;
           }
         }
         if(powerCount>0){
@@ -1650,7 +1650,7 @@
             localPeakValues[lj+1]=localValue;
           }
           var localMedian=localPeakCount?(localPeakCount%2?localPeakValues[(localPeakCount-1)/2]:(localPeakValues[localPeakCount/2-1]+localPeakValues[localPeakCount/2])*0.5):maxVal;
-          isTonePeak=maxVal-localMedian>=SPECTRUM_TONE_PROMINENCE_DB;
+          isTonePeak=maxRawVal-localMedian>=SPECTRUM_TONE_PROMINENCE_DB;
         }
         // Los tonos estrechos se calibran como amplitud sinusoidal; el ruido conserva su promedio de potencia por bin.
         val=isTonePeak?maxVal+SPECTRUM_TONE_CORRECTION_DB:averageVal;
