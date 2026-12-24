@@ -2172,7 +2172,6 @@
   function drawMiniWave(){
     if(!miniWaveCtx)return;
     var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,zeroDbOffset=Math.min(mid-top,bot-mid);
-    var overHeadroomPx=Math.min(top-2,(h-2)-bot),maxLinearPlus5Db=Math.pow(10,5/20);
     var stepsPerFrame=2,historyLength=gw*2;
     if(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.length!==historyLength){
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
@@ -2226,9 +2225,7 @@
       for(var segmentX=0;segmentX<=historyLength;segmentX++){
         var segmentAmp=segmentX<historyLength?miniWaveHistory[segmentX]:0;
         if(segmentAmp>0.002){
-          var ampPx=segmentAmp<=1.0
-            ?segmentAmp*zeroDbOffset
-            :zeroDbOffset+Math.min(1,(segmentAmp-1.0)/(maxLinearPlus5Db-1.0))*overHeadroomPx;
+          var ampPx=Math.min(1.0,segmentAmp)*zeroDbOffset;
           segmentPoints.push({x:segmentX/2,topY:mid-ampPx,bottomY:mid+ampPx});
           if(segmentStart<0)segmentStart=segmentX;
         }else if(segmentStart>=0){
@@ -2244,19 +2241,6 @@
     ctx.strokeStyle='#ffffff';
     ctx.shadowColor='rgba(255,255,255,0.22)';
     drawWaveShape(true);
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0,0,gw,top);
-    ctx.rect(0,bot,gw,h-bot);
-    ctx.clip();
-    ctx.lineWidth=1.25;
-    ctx.lineJoin='round';
-    ctx.shadowBlur=2;
-    ctx.fillStyle='rgba(255,42,85,0.30)';
-    ctx.strokeStyle='#ff2a55';
-    ctx.shadowColor='rgba(255,42,85,0.65)';
-    drawWaveShape(false);
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
