@@ -166,4 +166,29 @@ assert.equal(profileEvent(0.6, 0.45, {centroidHz:2200}), 'mixed', 'conflicting d
 assert.equal(profileEvent(0.1, 0.8, {centroidHz:6000}), 'unspecified', 'tonal or low-flatness signal must not be profiled as broadband');
 assert.equal(profileEvent(0.6, null, {centroidHz:6000}), 'unspecified', 'missing high-band data must remain unspecified');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks)');
+
+const guidanceMarker = 'function buildAiVocalReviewGuidance(';
+const guidanceStart = html.indexOf(guidanceMarker);
+assert.notEqual(guidanceStart, -1, 'vocal review guidance helper must exist');
+const guidanceBrace = html.indexOf('{', guidanceStart);
+let guidanceDepth = 0, guidanceEnd = -1;
+for (let i = guidanceBrace; i < html.length; i++) {
+  if (html[i] === '{') guidanceDepth++;
+  if (html[i] === '}' && --guidanceDepth === 0) { guidanceEnd = i + 1; break; }
+}
+assert.ok(guidanceEnd > guidanceBrace, 'vocal review guidance helper must be complete');
+const reviewGuidance = vm.runInNewContext('(' + html.slice(guidanceStart, guidanceEnd) + ')');
+const guidanceSnapshot = (profiles, segments=Object.values(profiles).reduce((a,b)=>a+b,0)) => ({
+  context:'vocal', vocalBroadbandCandidates:{segments,profiles}
+});
+const highGuidance = reviewGuidance(guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}));
+assert.ok(highGuidance.some(x=>x.includes('de-esser suave')), 'high-frequency profile should request listening confirmation before optional de-essing');
+const midGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:1,mixed:0,unspecified:0}));
+assert.ok(midGuidance.some(x=>x.includes('plosivas')), 'mid/low profile should prompt listening for plosives and room noise');
+const mixedGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,mixed:1,unspecified:0}));
+assert.ok(mixedGuidance.some(x=>x.includes('bypass')), 'mixed profile should prompt effects/bypass comparison');
+const noneGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0));
+assert.ok(noneGuidance[0].includes('No se justifica recomendar'), 'no candidates must not trigger processing recommendations');
+assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
+
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 5 vocal review guidance checks)');
