@@ -1941,7 +1941,7 @@
       ctx.strokeStyle='rgba(192, 38, 211, 0.26)';ctx.lineWidth=2.4;ctx.stroke();
       ctx.strokeStyle='rgba(0, 255, 136, 0.82)';ctx.lineWidth=1.05;ctx.stroke();
     }else if(vectorVisualMode===2){
-      if(!vectorHaloFilters)vectorHaloFilters={l1:0,r1:0,l2:0,r2:0};
+      vectorHaloFilters={l1:0,r1:0,l2:0,r2:0};
       var a1=1-Math.exp(-2*Math.PI*160/sampleRate),a2=1-Math.exp(-2*Math.PI*2500/sampleRate);
       var bands=[[],[],[]],hs= Math.max(1,Math.floor(n/2200));
       for(var z=0;z<n;z++){
