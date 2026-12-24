@@ -119,4 +119,33 @@ assert.equal(textureTonal.segments,0,'tonal vocal signal must not count as broad
 const textureSeparated=feedTexture(textureState(),[...Array.from({length:8},()=>({level:-30,threshold:-40,flatness:0.6})),{level:-20,threshold:-40,flatness:0.1},...Array.from({length:8},()=>({level:-30,threshold:-40,flatness:0.6}))]);
 assert.equal(textureSeparated.segments,2,'separated broadband events must count independently');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks)');
+
+const eventMarker = 'function measureAiVocalEventFeatures(';
+const eventStart = html.indexOf(eventMarker);
+assert.notEqual(eventStart, -1, 'vocal event feature helper must exist');
+const eventBrace = html.indexOf('{', eventStart);
+let eventDepth = 0, eventEnd = -1;
+for (let i = eventBrace; i < html.length; i++) {
+  if (html[i] === '{') eventDepth++;
+  if (html[i] === '}' && --eventDepth === 0) { eventEnd = i + 1; break; }
+}
+assert.ok(eventEnd > eventBrace, 'vocal event feature helper must be complete');
+const eventFeatures = vm.runInNewContext('(' + html.slice(eventStart, eventEnd) + ')');
+const fftBins = new Float32Array(1024).fill(-120);
+fftBins[21] = -20; // alrededor de 492 Hz
+const highFftBins = new Float32Array(1024).fill(-120);
+for (let i = 180; i < 240; i++) highFftBins[i] = -35;
+const timeSamples = new Float32Array(2048);
+for (let i = 0; i < timeSamples.length; i++) timeSamples[i] = Math.sin(2 * Math.PI * 500 * i / 48000);
+const noiseSamples = new Float32Array(2048);
+let noiseSeed = 123456789;
+for (let i = 0; i < noiseSamples.length; i++) { noiseSeed = (1664525 * noiseSeed + 1013904223) >>> 0; noiseSamples[i] = (noiseSeed / 0xffffffff) * 2 - 1; }
+const lowToneFeatures = eventFeatures(fftBins, timeSamples, analyser, 48000);
+const highNoiseFeatures = eventFeatures(highFftBins, noiseSamples, analyser, 48000);
+assert.ok(lowToneFeatures.centroidHz > 400 && lowToneFeatures.centroidHz < 600, '500 Hz tone should have a low spectral centroid');
+assert.ok(highNoiseFeatures.centroidHz > 4000, 'high-band noise should have a high spectral centroid');
+assert.ok(highNoiseFeatures.rolloff85Hz > lowToneFeatures.rolloff85Hz, 'high-band noise should have a higher 85% rolloff than a low tone');
+assert.ok(highNoiseFeatures.zeroCrossingRate > lowToneFeatures.zeroCrossingRate * 5, 'noise should have a much higher zero-crossing rate than a 500 Hz tone');
+assert.equal(eventFeatures(null, timeSamples, analyser, 48000), null, 'missing spectrum must return unavailable');
+
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks)');
