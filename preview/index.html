@@ -1460,7 +1460,7 @@
   var analyzerSmoothValues = null, analyzerPeakValues = null, analyzerPeakHoldUntil = null;
   var analyzerBandValues=new Float32Array(63),analyzerSpectrumCenters63=new Float32Array(63);
   for(var spectrumCenterIndex=0;spectrumCenterIndex<63;spectrumCenterIndex++)analyzerSpectrumCenters63[spectrumCenterIndex]=1000*Math.pow(2,(spectrumCenterIndex-36)/6);
-  var wavePeakHistory=new Float32Array(280),waveRmsHistory=new Float32Array(280),waveHistoryCount=0;
+  var wavePeakHistory=new Float32Array(295),waveRmsHistory=new Float32Array(295),waveClipHistory=new Uint8Array(295),waveHistoryCount=0;
   var monitorMode='stereo',monitorDim=false,monitorInputMono=false,monitorSplitter=null,monitorMerger=null,monitorMasterGain=null,monitorGains=null;
   var vectorCanvas = document.getElementById('vectorscopeCanvas');
   var miniWaveCanvas = document.getElementById('miniWaveCanvas');
@@ -1941,16 +1941,23 @@
     ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=ringColor;ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
   }
   function drawMiniWave(){
-    if(!miniWaveCtx)return;var ctx=miniWaveCtx,w=295,h=92,mid=h/2,gw=w-32,top=14,bot=h-14,halfH=mid-top,scale=halfH*0.76;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle='#08090C';ctx.fillRect(0,0,w,h);ctx.save();ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(gw,top);ctx.moveTo(0,bot);ctx.lineTo(gw,bot);ctx.moveTo(0,mid-halfH*.5);ctx.lineTo(gw,mid-halfH*.5);ctx.moveTo(0,mid+halfH*.5);ctx.lineTo(gw,mid+halfH*.5);ctx.moveTo(0,mid);ctx.lineTo(gw,mid);ctx.stroke();ctx.restore();
-    ctx.fillStyle='rgba(255,255,255,.42)';ctx.font='7px sans-serif';ctx.textAlign='left';ctx.fillText('0 dB',gw+5,top+3);ctx.fillText('-6',gw+5,mid-halfH*.5+3);ctx.fillText('0',gw+5,mid+3);ctx.fillText('-6',gw+5,mid+halfH*.5+3);ctx.fillText('0 dB',gw+5,bot+3);
-    if(!waveHistoryCount){ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText('SIN SEÑAL',gw/2,mid+3);ctx.textAlign='left';return;}
-    var count=waveHistoryCount,step=gw/Math.max(1,count),columnWidth=1.5;
-    ctx.fillStyle='#c026d3';ctx.shadowColor='rgba(192,38,211,.55)';ctx.shadowBlur=2;
-    for(var p=0;p<count;p++){var x=p*step+(step-columnWidth)*0.5,peakAmp=Math.pow(clamp(wavePeakHistory[p],0,1),0.85),peakHeight=peakAmp*scale;ctx.fillRect(x,mid-peakHeight,columnWidth,peakHeight*2);}
-    ctx.fillStyle='#00ff88';ctx.shadowColor='rgba(0,255,136,.58)';ctx.shadowBlur=1.5;
-    for(var q=0;q<count;q++){var rx=q*step+(step-columnWidth)*0.5,rmsAmp=Math.pow(clamp(waveRmsHistory[q],0,1),0.85),rmsHeight=rmsAmp*scale;ctx.fillRect(rx,mid-rmsHeight,columnWidth,rmsHeight*2);}
-    ctx.shadowBlur=0;
+    if(!miniWaveCtx)return;
+    var ctx=miniWaveCtx,w=295,h=92,mid=h/2,usableHalfH=(h/2)-6,top=6,bot=h-6;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#08090C';ctx.fillRect(0,0,w,h);
+    ctx.save();ctx.strokeStyle='rgba(0, 255, 136, 0.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,top+0.5);ctx.lineTo(w,top+0.5);ctx.moveTo(0,bot-0.5);ctx.lineTo(w,bot-0.5);ctx.stroke();ctx.restore();
+    if(!waveHistoryCount){ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText('SIN SEÑAL',w/2,mid+3);return;}
+    var count=waveHistoryCount,startX=w-count;
+    ctx.save();ctx.beginPath();
+    for(var p=0;p<count;p++){var peakHeight=Math.min(wavePeakHistory[p],1)*usableHalfH,x=startX+p;if(p===0)ctx.moveTo(x,mid-peakHeight);else ctx.lineTo(x,mid-peakHeight);}
+    for(var pr=count-1;pr>=0;pr--){var lowerHeight=Math.min(wavePeakHistory[pr],1)*usableHalfH;ctx.lineTo(startX+pr,mid+lowerHeight);}
+    ctx.closePath();ctx.fillStyle='rgba(192, 38, 211, 0.85)';ctx.fill();ctx.strokeStyle='rgba(192, 38, 211, 0.85)';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+    ctx.save();ctx.beginPath();
+    for(var q=0;q<count;q++){var rmsHeight=Math.min(waveRmsHistory[q],1)*usableHalfH,xr=startX+q;if(q===0)ctx.moveTo(xr,mid-rmsHeight);else ctx.lineTo(xr,mid-rmsHeight);}
+    for(var qr=count-1;qr>=0;qr--){var rmsLower=Math.min(waveRmsHistory[qr],1)*usableHalfH;ctx.lineTo(startX+qr,mid+rmsLower);}
+    ctx.closePath();ctx.fillStyle='rgba(0, 255, 136, 0.90)';ctx.fill();ctx.restore();
+    ctx.save();ctx.strokeStyle='#ff2a55';ctx.lineWidth=1;
+    for(var c=0;c<count;c++){if(waveClipHistory[c]){var clipX=startX+c+0.5;ctx.beginPath();ctx.moveTo(clipX,1);ctx.lineTo(clipX,6);ctx.moveTo(clipX,h-6);ctx.lineTo(clipX,h-1);ctx.stroke();}}
+    ctx.restore();
   }
   function drawTonalCurve() {
     var canvas=byId('tonalCurveCanvas');
@@ -2264,9 +2271,20 @@
     else phaseTarget=calcCorrelation(leftTime,rightTime);
     correlation=smoothCorrelation(phaseTarget,l.rms<1e-6);
     plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
-    var wavePeakNow=Math.max(l.peak,r.peak),waveRmsNow=stereoAvailable?Math.sqrt((l.rms*l.rms+r.rms*r.rms)*0.5):l.rms;
-    if(waveHistoryCount<280){wavePeakHistory[waveHistoryCount]=wavePeakNow;waveRmsHistory[waveHistoryCount]=waveRmsNow;waveHistoryCount++;}
-    else{wavePeakHistory.copyWithin(0,1);waveRmsHistory.copyWithin(0,1);wavePeakHistory[279]=wavePeakNow;waveRmsHistory[279]=waveRmsNow;}
+    var truePeakLinear=truePeakDb>-120?Math.pow(10,truePeakDb/20):0;
+    wavePeakHistory.copyWithin(0,2);waveRmsHistory.copyWithin(0,2);waveClipHistory.copyWithin(0,2);
+    var waveHalfLength=Math.floor(leftTime.length/2),waveChannelCount=stereoAvailable&&rightTime?2:1;
+    for(var waveHalf=0;waveHalf<2;waveHalf++){
+      var waveStart=waveHalf*waveHalfLength,waveEnd=waveHalf===1?leftTime.length:waveHalfLength,wavePeak=0,wavePower=0,waveSamples=Math.max(1,waveEnd-waveStart)*waveChannelCount;
+      for(var waveSample=waveStart;waveSample<waveEnd;waveSample++){
+        var waveL=leftTime[waveSample],waveR=waveChannelCount===2?rightTime[waveSample]:waveL;
+        wavePeak=Math.max(wavePeak,Math.abs(waveL),Math.abs(waveR));wavePower+=waveL*waveL+waveR*waveR;
+      }
+      var waveColumn=293+waveHalf,waveRms=Math.sqrt(wavePower/waveSamples);
+      wavePeakHistory[waveColumn]=wavePeak;waveRmsHistory[waveColumn]=waveRms;
+      waveClipHistory[waveColumn]=(wavePeak>=0.99||truePeakLinear>=0.99)?1:0;
+    }
+    waveHistoryCount=Math.min(295,waveHistoryCount+2);
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters(preserveSpectrum) {
@@ -2274,7 +2292,7 @@
     leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;leftRms=0;rightRms=0;rmsSlowPower=0;rmsSlowInitialized=false;
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
-    integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];wavePeakHistory.fill(0);waveRmsHistory.fill(0);waveHistoryCount=0;meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);if(analyzerSmoothValues)analyzerSmoothValues.fill(-120);if(analyzerPeakValues)analyzerPeakValues.fill(-120);if(analyzerPeakHoldUntil)analyzerPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
+    integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];wavePeakHistory.fill(0);waveRmsHistory.fill(0);waveClipHistory.fill(0);waveHistoryCount=0;meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);if(analyzerSmoothValues)analyzerSmoothValues.fill(-120);if(analyzerPeakValues)analyzerPeakValues.fill(-120);if(analyzerPeakHoldUntil)analyzerPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
     if(energyRing)energyRing.fill(0);energyWrite=0;energyCount=0;energySum=0;energySinceHop=0;maxEnergySinceHop=0;
     if(shortEnergyRing)shortEnergyRing.fill(0);shortEnergyWrite=0;shortEnergyCount=0;shortEnergySum=0;
     setText('lufsReadout','--.-');setText('miniLufsVal','--.-');setText('lraReadout','WAIT 60s');setText('maxMomentaryReadout','--.- LUFS');setText('maxShortTermReadout','--.- LUFS');setText('plrReadout','--.- dB');setText('miniPlrVal','--.-');setDynamicPlrColor(null);
