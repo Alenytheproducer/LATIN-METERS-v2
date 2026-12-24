@@ -50,6 +50,11 @@ try{
   assert.match(referenceComparison,/AIR 8–20 kHz/,'tonal comparison must report AIR band');
   assert.match(referenceComparison,/no son objetivos de EQ/,'tonal guidance must not prescribe EQ from spectrum alone');
 
+  const tonalEqGuidance=await page.locator('#aiTonalEqGuidance').textContent();
+  assert.match(tonalEqGuidance,/SIN AJUSTE TONAL SUGERIDO/,'identical reference and premaster should not suggest unnecessary EQ');
+  assert.match(tonalEqGuidance,/Fruity Parametric EQ 2/,'tonal EQ guidance should be rendered in the panel');
+
+
 
   await page.locator('#aiSignalContext').selectOption('vocal');
   await page.locator('#aiAudioPlay').click();
