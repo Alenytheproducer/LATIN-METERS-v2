@@ -489,31 +489,36 @@
   }
 
 
-  /* GAME BOY GUIDE · estilos aislados */
-  .gb-panel{min-width:0;padding:8px}
-  .gb-shell{flex:1;min-height:0;width:100%;padding:10px 9px 8px;border:1px solid #080a0f;border-radius:12px 12px 16px 16px;background:linear-gradient(145deg,#1b1f27,#151922 52%,#12151b);box-shadow:inset 1px 1px 0 #ffffff12,inset -3px -4px 8px #0009,0 4px 10px #0009;display:flex;flex-direction:column;gap:7px;overflow:hidden}
-  .gb-brand-row{display:flex;justify-content:center;align-items:center;min-height:15px;color:#e6e8ed;font:900 9px/1 Arial,sans-serif;letter-spacing:2px;text-shadow:0 1px 2px #000}
-  .gb-screen{flex:1 1 auto;min-height:0;padding:9px 9px 7px;border:5px solid #090c11;border-radius:7px;background:linear-gradient(145deg,#9bbc0f,#8bac0f);color:#0f380f;box-shadow:inset 0 0 0 1px #d5e87999,inset 0 3px 12px #26380066,0 1px 0 #ffffff20;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;flex-direction:column;overflow:hidden}
+  /* GAME BOY GUIDE · maquetación aislada */
+  .gb-panel{min-width:0;min-height:0;padding:7px;box-sizing:border-box}
+  .gb-shell{box-sizing:border-box;flex:1 1 auto;min-height:0;width:100%;max-width:100%;padding:8px 10px 7px;border:1px solid #080a0f;border-radius:12px 12px 16px 16px;background:linear-gradient(145deg,#1b1f27,#151922 52%,#12151b);box-shadow:inset 1px 1px 0 #ffffff12,inset -3px -4px 8px #0009,0 4px 10px #0009;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  .gb-power-row{height:12px;flex:0 0 12px;display:flex;align-items:center;gap:5px;padding-left:2px;color:#737b8b;font:700 7px/1 Arial,sans-serif;letter-spacing:.7px}
+  .gb-led{width:6px;height:6px;border-radius:50%;background:#54ff73;box-shadow:0 0 4px #54ff73,0 0 8px #54ff73aa}
+  .gb-screen-frame{box-sizing:border-box;flex:1 1 52%;min-height:100px;width:100%;padding:5px;border:1px solid #05070a;border-radius:7px;background:#090b0f;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff18;display:flex;overflow:hidden}
+  .gb-screen{box-sizing:border-box;flex:1;min-width:0;min-height:0;width:100%;padding:9px 8px;background:linear-gradient(145deg,#9bbc0f,#8bac0f);color:#0f380f;border-radius:3px;box-shadow:inset 0 0 0 1px #d5e87999,inset 0 3px 12px #26380066;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;overflow:hidden}
   .gb-screen.gb-night{background:linear-gradient(145deg,#101722,#070b12);color:#a8f3c2;box-shadow:inset 0 0 0 1px #315a49,inset 0 3px 14px #000}
   .gb-screen.gb-off{background:#05070a;color:#26302a;box-shadow:inset 0 0 0 1px #161b20,inset 0 3px 14px #000}
-  .gb-screen-head{display:flex;justify-content:space-between;gap:5px;font-size:7px;font-weight:900;letter-spacing:.5px}
-  .gb-screen-title{margin:7px 0 4px;font-size:12px;line-height:1.1;font-weight:1000;letter-spacing:.2px}
-  .gb-screen-copy{font-size:8px;line-height:1.3;font-weight:750;white-space:pre-line}
-  .gb-screen-rule{flex:0 0 1px;background:currentColor;opacity:.35;margin:6px 0 5px}
-  .gb-screen-metric{font-size:8px;line-height:1.35;font-weight:1000;white-space:pre-line}
-  .gb-screen-foot{margin-top:auto;padding-top:5px;font-size:6px;line-height:1.25;font-weight:800;opacity:.82;white-space:pre-line}
-  .gb-controls-row{display:flex;flex-direction:column;gap:3px}
-  .gb-genre-label{color:#d7dbe3;font-size:7px;font-weight:900;letter-spacing:1px}
-  .gb-genre-select{width:100%;min-width:0;padding:5px 6px;border:1px solid #070a10;border-radius:4px;background:#242a35;color:#f3f4f6;font-size:8px;font-weight:900;outline:none}
-  .gb-bottom-row{display:flex;align-items:center;justify-content:space-between;gap:5px}
-  .gb-dpad{display:grid;grid-template-columns:repeat(3,19px);grid-template-rows:repeat(2,16px);gap:1px}
-  .gb-key{border:1px solid #090b10;border-radius:4px;padding:3px 5px;background:linear-gradient(180deg,#454b56,#222832);color:#f4f2f6;font-size:7px;font-weight:900;line-height:1;box-shadow:0 2px 0 #080a0e;cursor:pointer}
-  .gb-key:active{transform:translateY(1px);box-shadow:0 1px 0 #080a0e}
-  .gb-dpad .gb-key{padding:1px;font-size:9px}
-  .gb-dpad-up{grid-column:2;grid-row:1}.gb-dpad-left{grid-column:1;grid-row:2}.gb-dpad-down{grid-column:2;grid-row:2}.gb-dpad-right{grid-column:3;grid-row:2}
-  .gb-action-keys{display:flex;gap:5px;align-items:center}.gb-ab{display:flex;gap:4px;transform:rotate(-18deg)}
-  .gb-round-key{width:22px;height:22px;border-radius:50%;padding:0;background:linear-gradient(180deg,#d46cff,#8524c4);border:1px solid #54127f;color:#fff;box-shadow:0 2px 0 #3d0b60,0 0 8px #b84dff66}
-  .gb-system-keys{display:flex;gap:4px}.gb-system-key{border-radius:8px;padding:4px 5px;font-size:5px;letter-spacing:.3px}
+  .gb-screen-head,.gb-screen-line{display:block;flex:0 0 auto;min-width:0;width:100%;font-size:9px;line-height:1.25;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left}
+  .gb-screen-head{font-size:10px;letter-spacing:-.35px}
+  .gb-screen-separator{height:1px;min-height:1px;flex:0 0 1px;width:100%;background:currentColor;opacity:.4;margin:1px 0}
+  .gb-brand-row{flex:0 0 10px;min-height:10px;display:flex;align-items:center;justify-content:flex-start;padding-left:2px;color:#5c6475;font:900 8px/1 Arial,sans-serif;letter-spacing:2px}
+  .gb-controls{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:2px 8px 0;gap:8px;min-width:0}
+  .gb-dpad{box-sizing:border-box;width:54px;height:54px;flex:0 0 54px;display:grid;grid-template-columns:18px 18px 18px;grid-template-rows:18px 18px 18px;gap:0;filter:drop-shadow(0 2px 1px #0009)}
+  .gb-key{box-sizing:border-box;border:1px solid #1c2029;background:linear-gradient(145deg,#343b49,#202630);color:#f1f3f7;font-size:12px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .gb-dpad-up{grid-column:2;grid-row:1;border-radius:3px 3px 0 0;border-bottom:0}
+  .gb-dpad-left{grid-column:1;grid-row:2;border-radius:3px 0 0 3px;border-right:0}
+  .gb-dpad-center{grid-column:2;grid-row:2;background:linear-gradient(145deg,#343b49,#202630)}
+  .gb-dpad-right{grid-column:3;grid-row:2;border-radius:0 3px 3px 0;border-left:0}
+  .gb-dpad-down{grid-column:2;grid-row:3;border-radius:0 0 3px 3px;border-top:0}
+  .gb-actions{display:flex;align-items:center;gap:10px;min-width:0}
+  .gb-action{width:22px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#858c9a;font:800 7px/1 Arial,sans-serif}
+  .gb-round-key{box-sizing:border-box;width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:1px solid #54127f;padding:0;background:linear-gradient(180deg,#d46cff,#8524c4);color:#fff;font-size:9px;font-weight:1000;box-shadow:0 2px 0 #3d0b60,0 0 8px #b84dff66}
+  .gb-system-row{flex:0 0 auto;display:flex;justify-content:center;gap:14px;margin-top:4px}
+  .gb-system-action{display:flex;flex-direction:column;align-items:center;gap:4px;color:#858c9a;font:800 7px/1 Arial,sans-serif}
+  .gb-system-key{min-width:48px;height:12px;padding:0 8px;border:1px solid #090c12;border-radius:8px;background:linear-gradient(180deg,#343b49,#171c25);box-shadow:0 1px 0 #05070a;color:#c7ccd5;font-size:6px;line-height:1}
+  .gb-speaker{position:absolute;right:13px;bottom:9px;width:22px;height:22px;display:grid;grid-template-columns:repeat(4,3px);grid-template-rows:repeat(4,3px);gap:3px;opacity:.58;pointer-events:none}
+  .gb-speaker-dot{width:3px;height:3px;border-radius:50%;background:#090d14;box-shadow:inset 0 1px 0 #596171}
+  .gb-panel{position:relative}
 
 
   .tonal-panel {
@@ -1178,19 +1183,37 @@
               </div>
             </div>
             <div class="tonal-panel gb-panel">
-              <div class="spec-title">GAME BOY GUIDE</div><div class="gb-shell">
-                <div class="gb-screen" id="gbScreen">
-                  <div class="gb-screen-head"><span id="gbModeLabel">MIX / MASTER</span><span id="gbPage">01 / 02</span></div>
-                  <div class="gb-screen-title" id="gbTitle">REGGAETON</div><div class="gb-screen-copy" id="gbCopy">NIVELES OBJETIVO</div><div class="gb-screen-rule"></div>
-                  <div class="gb-screen-metric" id="gbMetric">MEZCLA · −20 a −16 dBFS RMS</div><div class="gb-screen-foot" id="gbFoot">MASTER · −9 a −7 dB RMS</div>
+              <div class="spec-title">GAME BOY GUIDE</div>
+              <div class="gb-shell">
+                <div class="gb-power-row"><span>OFF</span><span class="gb-led" aria-hidden="true"></span><span>ON</span></div>
+                <div class="gb-screen-frame"><div class="gb-screen" id="gbScreen">
+                  <div class="gb-screen-head" id="gbModeLabel">REGGAETON [MIX / MASTER]</div>
+                  <div class="gb-screen-separator"></div>
+                  <div class="gb-screen-line" id="gbMixLine">MEZCLA: -20 a -16 dBFS RMS</div>
+                  <div class="gb-screen-line" id="gbPeakLine">PICOS MIX: -6 a -3 dBTP</div>
+                  <div class="gb-screen-separator"></div>
+                  <div class="gb-screen-line" id="gbMasterLine">MASTER: -9 a -7 dB RMS</div>
+                  <div class="gb-screen-line" id="gbStreamLine">STREAM PEAK: <= -1.0 dBTP</div>
+                </div></div>
+                <div class="gb-brand-row">LATIN METERS</div>
+                <div class="gb-controls">
+                  <div class="gb-dpad" aria-label="Cruceta de navegación">
+                    <button type="button" class="gb-key gb-dpad-up" id="gbUp" aria-label="Página anterior">▲</button>
+                    <button type="button" class="gb-key gb-dpad-left" id="gbLeft" aria-label="Género anterior">◀</button>
+                    <span class="gb-key gb-dpad-center" aria-hidden="true"></span>
+                    <button type="button" class="gb-key gb-dpad-right" id="gbRight" aria-label="Género siguiente">▶</button>
+                    <button type="button" class="gb-key gb-dpad-down" id="gbDown" aria-label="Página siguiente">▼</button>
+                  </div>
+                  <div class="gb-actions">
+                    <div class="gb-action"><button type="button" class="gb-key gb-round-key" id="gbB" aria-label="Cambiar unidad">B</button><span>B</span></div>
+                    <div class="gb-action"><button type="button" class="gb-key gb-round-key" id="gbA" aria-label="Cambiar vista">A</button><span>A</span></div>
+                  </div>
                 </div>
-                <div class="gb-controls-row"><label class="gb-genre-label" for="gbGenre">GENRE SELECT</label>
-                  <select id="gbGenre" class="gb-genre-select" aria-label="Seleccionar género musical"><option value="REGGAETON">REGGAETON</option><option value="TRAP">TRAP</option><option value="DEMBOW">DEMBOW</option><option value="POP LATINO">POP LATINO</option><option value="HOUSE">HOUSE</option></select>
+                <div class="gb-system-row">
+                  <div class="gb-system-action"><button type="button" class="gb-key gb-system-key" id="gbSelect">SELECT</button><span>SELECT</span></div>
+                  <div class="gb-system-action"><button type="button" class="gb-key gb-system-key" id="gbStart">START</button><span>START</span></div>
                 </div>
-                <div class="gb-bottom-row">
-                  <div class="gb-dpad" aria-label="Navegación"><button type="button" class="gb-key gb-dpad-up" id="gbUp">▲</button><button type="button" class="gb-key gb-dpad-left" id="gbLeft">◀</button><button type="button" class="gb-key gb-dpad-down" id="gbDown">▼</button><button type="button" class="gb-key gb-dpad-right" id="gbRight">▶</button></div>
-                  <div class="gb-action-keys"><div class="gb-ab"><button type="button" class="gb-key gb-round-key" id="gbB">B</button><button type="button" class="gb-key gb-round-key" id="gbA">A</button></div><div class="gb-system-keys"><button type="button" class="gb-key gb-system-key" id="gbSelect">SELECT</button><button type="button" class="gb-key gb-system-key" id="gbStart">START</button></div></div>
-                </div><div class="gb-brand-row">LATIN METERS</div>
+                <div class="gb-speaker" aria-hidden="true"><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span><span class="gb-speaker-dot"></span></div>
               </div>
             </div>
           </div>
@@ -2370,24 +2393,43 @@
 'use strict';
 const root=document.querySelector('.gb-panel');if(!root)return;const $=id=>root.querySelector('#'+id);
 const data={
-'REGGAETON':{mr:'−20 a −16 dBFS RMS',ml:'−14 a −12 LUFS',mp:'−6 a −3 dBTP',ar:'−9 a −7 dB RMS',al:'−8.5 a −7.0 LUFS',sp:'≤ −1.0 dBTP',t:['Kick y bajo: define quién ocupa el subgrave y controla el solapamiento.','Voz: conserva presencia e inteligibilidad sin competir con el lead synth.','Percusión: deja espacio al dembow y revisa transientes en el bus.']},
-'TRAP':{mr:'−21 a −17 dBFS RMS',ml:'−15 a −13 LUFS',mp:'−6 a −3 dBTP',ar:'−10 a −8 dB RMS',al:'−9.5 a −7.5 LUFS',sp:'≤ −1.0 dBTP',t:['808 y kick: afina el balance de fundamental y armónicos.','Voz: controla resonancias y sibilancia sin quitar carácter.','Hi-hats y caja: evita aspereza acumulada y conserva el golpe.']},
-'DEMBOW':{mr:'−19 a −15 dBFS RMS',ml:'−13 a −11 LUFS',mp:'−5 a −3 dBTP',ar:'−8 a −6 dB RMS',al:'−7.5 a −6.0 LUFS',sp:'≤ −0.8 dBTP',t:['Bombo y bajo: mantén el patrón firme y el grave definido.','Voz y coros: separa planos con nivel, EQ y profundidad.','Percusión: conserva movimiento y evita que el limitador aplaste el ritmo.']},
-'POP LATINO':{mr:'−22 a −18 dBFS RMS',ml:'−16 a −14 LUFS',mp:'−6 a −4 dBTP',ar:'−11 a −9 dB RMS',al:'−10.5 a −8.5 LUFS',sp:'≤ −1.0 dBTP',t:['Voz principal: prioriza estabilidad, claridad y automatización.','Bajo y percusión: equilibra el groove sin cubrir melodías.','Capas y efectos: crea profundidad y deja respirar los coros.']},
-'HOUSE':{mr:'−20 a −16 dBFS RMS',ml:'−15 a −13 LUFS',mp:'−6 a −3 dBTP',ar:'−9 a −7 dB RMS',al:'−8.5 a −7.0 LUFS',sp:'≤ −1.0 dBTP',t:['Kick y bajo: controla fase, envolvente y energía del low-end.','Synths: reparte frecuencias y panorama para evitar enmascaramiento.','Bus de mezcla: vigila bombeo y conserva transientes del groove.']}
+'REGGAETON':{mr:'-20 a -16 dBFS RMS',ml:'-14 a -12 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: define el subgrave y evita solapamientos.','Voz: conserva presencia e inteligibilidad.','Percusión: deja espacio al dembow y cuida transientes.']},
+'TRAP':{mr:'-21 a -17 dBFS RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-10 a -8 dB RMS',al:'-9.5 a -7.5 LUFS',sp:'<= -1.0 dBTP',t:['808 y kick: equilibra fundamental y armónicos.','Voz: controla resonancias y sibilancia.','Hi-hats y caja: evita aspereza y conserva el golpe.']},
+'DEMBOW':{mr:'-19 a -15 dBFS RMS',ml:'-13 a -11 LUFS',mp:'-5 a -3 dBTP',ar:'-8 a -6 dB RMS',al:'-7.5 a -6.0 LUFS',sp:'<= -0.8 dBTP',t:['Bombo y bajo: mantén el grave firme y definido.','Voz y coros: separa planos con nivel y profundidad.','Percusión: conserva movimiento y transientes.']},
+'POP LATINO':{mr:'-22 a -18 dBFS RMS',ml:'-16 a -14 LUFS',mp:'-6 a -4 dBTP',ar:'-11 a -9 dB RMS',al:'-10.5 a -8.5 LUFS',sp:'<= -1.0 dBTP',t:['Voz: prioriza estabilidad, claridad y automatización.','Bajo y percusión: equilibra el groove.','Capas y efectos: crea profundidad y espacio.']},
+'HOUSE':{mr:'-20 a -16 dBFS RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: controla fase y energía del grave.','Synths: reparte frecuencias y panorama.','Bus: vigila bombeo y conserva transientes.']}
 };
-const sel=$('gbGenre'),screen=$('gbScreen');let page=0,view=0,unit='RMS',live=false,light=0;
+const genres=Object.keys(data);let genre=0,page=0,view=0,unit='RMS',live=false,light=0;
 const names=['MIX / MASTER','MIX','MASTER'];
 function read(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').replace(/[−–]/g,'-').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;}
 function status(v,r){if(v===null||!Number.isFinite(v))return 'SIN LECTURA';const n=r.match(/-?\d+(?:\.\d+)?/g).map(Number),lo=Math.min(n[0],n[1]),hi=Math.max(n[0],n[1]);return v<lo?'BAJO TARGET':v<=hi?'RANGO IDEAL':'MUY ALTO';}
-function render(){const g=data[sel.value];$('gbModeLabel').textContent=names[view]+(live?' · LIVE':'');$('gbPage').textContent=(page+1)+' / 02';$('gbTitle').textContent=sel.value;
-if(page===0){$('gbCopy').textContent='NIVELES OBJETIVO · '+(view===0?'MEZCLA Y MASTER':view===1?'MEZCLA':'MASTER');const mix='MIX  '+(unit==='RMS'?g.mr:g.ml)+'\nPICO MIX  '+g.mp,master='MASTER  '+(unit==='RMS'?g.ar:g.al)+'\nSTREAM PEAK  '+g.sp;$('gbMetric').textContent=view===2?master:view===1?mix:mix+'\n'+master;$('gbFoot').textContent='LUFS MIX  '+g.ml+'\nLUFS MASTER  '+g.al;}
-else{$('gbCopy').textContent='BALANCE TONAL · 3 TIPS';$('gbMetric').textContent='1. '+g.t[0]+'\n2. '+g.t[1]+'\n3. '+g.t[2];$('gbFoot').textContent='REFERENCIAS ORIENTATIVAS · ESCUCHA Y COMPARA';}
-if(live){const v=read(unit==='RMS'?'rmsReadout':'lufsReadout'),sm=status(v,unit==='RMS'?g.mr:g.ml),sa=status(v,unit==='RMS'?g.ar:g.al);$('gbFoot').textContent+='\nLIVE '+unit+': '+(view===0?'MIX '+sm+' / MASTER '+sa:view===1?sm:sa);}
-screen.classList.toggle('gb-night',light===1);screen.classList.toggle('gb-off',light===2);screen.style.opacity=light===2?'0.72':'1';}
-function genre(d){sel.selectedIndex=(sel.selectedIndex+d+5)%5;page=0;render();}
-$('gbLeft').addEventListener('click',()=>genre(-1));$('gbRight').addEventListener('click',()=>genre(1));$('gbUp').addEventListener('click',()=>{page=(page+1)%2;render();});$('gbDown').addEventListener('click',()=>{page=(page+1)%2;render();});
-$('gbA').addEventListener('click',()=>{view=(view+1)%3;render();});$('gbB').addEventListener('click',()=>{unit=unit==='RMS'?'LUFS':'RMS';render();});$('gbSelect').addEventListener('click',()=>{live=!live;render();});$('gbStart').addEventListener('click',()=>{light=(light+1)%3;render();});sel.addEventListener('change',()=>{page=0;render();});const meterObserver=new MutationObserver(()=>{if(live)render();});['rmsReadout','lufsReadout'].forEach(id=>{const node=document.getElementById(id);if(node)meterObserver.observe(node,{childList:true,characterData:true,subtree:true});});render();
+function render(){
+const key=genres[genre],g=data[key],unitMix=unit==='RMS'?g.mr:g.ml,unitMaster=unit==='RMS'?g.ar:g.al;
+$('gbModeLabel').textContent=key+' ['+names[view]+']';
+if(page===0){
+$('gbMixLine').textContent='MEZCLA: '+unitMix;
+$('gbPeakLine').textContent='PICOS MIX: '+g.mp;
+$('gbMasterLine').textContent='MASTER: '+unitMaster;
+$('gbStreamLine').textContent='STREAM PEAK: '+g.sp;
+}else{
+$('gbMixLine').textContent='TIP 1: '+g.t[0];
+$('gbPeakLine').textContent='TIP 2: '+g.t[1];
+$('gbMasterLine').textContent='TIP 3: '+g.t[2];
+$('gbStreamLine').textContent='BALANCE TONAL · '+key;
+}
+if(view===1){$('gbMasterLine').style.display='none';$('gbStreamLine').style.display='none';}
+else if(view===2){$('gbMixLine').style.display='none';$('gbPeakLine').style.display='none';}
+else{$('gbMixLine').style.display='block';$('gbPeakLine').style.display='block';$('gbMasterLine').style.display='block';$('gbStreamLine').style.display='block';}
+if(live){const val=read(unit==='RMS'?'rmsReadout':'lufsReadout');const st=status(val,view===2?unitMaster:unitMix);$('gbStreamLine').style.display='block';$('gbStreamLine').textContent='LIVE: '+st;}
+$('gbScreen').classList.toggle('gb-night',light===1);$('gbScreen').classList.toggle('gb-off',light===2);$('gbScreen').style.opacity=light===2?'0.72':'1';
+}
+function changeGenre(d){genre=(genre+d+genres.length)%genres.length;page=0;render();}
+$('gbLeft').addEventListener('click',()=>changeGenre(-1));$('gbRight').addEventListener('click',()=>changeGenre(1));
+$('gbUp').addEventListener('click',()=>{page=(page+1)%2;render();});$('gbDown').addEventListener('click',()=>{page=(page+1)%2;render();});
+$('gbA').addEventListener('click',()=>{view=(view+1)%3;render();});$('gbB').addEventListener('click',()=>{unit=unit==='RMS'?'LUFS':'RMS';render();});
+$('gbSelect').addEventListener('click',()=>{live=!live;render();});$('gbStart').addEventListener('click',()=>{light=(light+1)%3;render();});
+const observer=new MutationObserver(()=>{if(live)render();});['rmsReadout','lufsReadout'].forEach(id=>{const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});});
+render();
 })();
 </script>
 </body>
