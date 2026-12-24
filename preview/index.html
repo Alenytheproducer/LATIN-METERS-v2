@@ -2180,6 +2180,18 @@
       var overRatio=Math.min(overDb/5.0,1.0);
       return mid+sign*(usableHalfH+overRatio*overMargin);
     }
+    var hasSignal=!(leftRms<1e-6&&rightRms<1e-6);
+    if(typeof drawMiniWave.waveFadeProgress!=='number')drawMiniWave.waveFadeProgress=0;
+    if(hasSignal){
+      drawMiniWave.waveFadeProgress=0;
+      drawMiniWave.lastWaveMax=Array.prototype.slice.call(waveMaxHistory,0,267);
+      drawMiniWave.lastWaveMin=Array.prototype.slice.call(waveMinHistory,0,267);
+    }else if(drawMiniWave.lastWaveMax&&drawMiniWave.lastWaveMin){
+      drawMiniWave.waveFadeProgress=Math.min(1,drawMiniWave.waveFadeProgress+0.035);
+    }
+    var waveMax=hasSignal?waveMaxHistory:drawMiniWave.lastWaveMax;
+    var waveMin=hasSignal?waveMinHistory:drawMiniWave.lastWaveMin;
+    var showWave=!!(waveMax&&waveMin)&&(hasSignal||drawMiniWave.waveFadeProgress<1);
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
@@ -2198,8 +2210,7 @@
     ctx.textAlign='left';
     ctx.fillText('0 dB',gw+5,top+2.5);
     ctx.fillText('0 dB',gw+5,bot+2.5);
-    var hasSignal=!(leftRms<1e-6&&rightRms<1e-6);
-    if(hasSignal){
+    if(showWave){
       var waveGrad=ctx.createLinearGradient(0,0,0,h);
       waveGrad.addColorStop(0.00,'#ff2a55');
       waveGrad.addColorStop(0.165,'#ff2a55');
@@ -2215,7 +2226,7 @@
       ctx.fillStyle='rgba(200, 107, 255, 0.22)';
       ctx.beginPath();
       for(var fillTopX=0;fillTopX<267;fillTopX++){
-        var fillTopY=mapWaveY(waveMaxHistory[fillTopX]);
+        var fillTopY=mapWaveY(waveMax[fillTopX]);
         if(fillTopX===0)ctx.moveTo(fillTopX,fillTopY);else ctx.lineTo(fillTopX,fillTopY);
       }
       ctx.lineTo(gw-1,mid);
@@ -2224,7 +2235,7 @@
       ctx.fill();
       ctx.beginPath();
       for(var fillBottomX=0;fillBottomX<267;fillBottomX++){
-        var fillBottomY=mapWaveY(waveMinHistory[fillBottomX]);
+        var fillBottomY=mapWaveY(waveMin[fillBottomX]);
         if(fillBottomX===0)ctx.moveTo(fillBottomX,fillBottomY);else ctx.lineTo(fillBottomX,fillBottomY);
       }
       ctx.lineTo(gw-1,mid);
@@ -2238,26 +2249,29 @@
       ctx.shadowBlur=2.5;
       ctx.beginPath();
       for(var x=0;x<267;x++){
-        var yTop=mapWaveY(waveMaxHistory[x]);
+        var yTop=mapWaveY(waveMax[x]);
         if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
       }
       ctx.stroke();
       ctx.beginPath();
       for(var lowerX=0;lowerX<267;lowerX++){
-        var yBot=mapWaveY(waveMinHistory[lowerX]);
+        var yBot=mapWaveY(waveMin[lowerX]);
         if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
       }
       ctx.stroke();
       ctx.restore();
+      if(!hasSignal){
+        var fadeBoundary=gw*(1-drawMiniWave.waveFadeProgress);
+        ctx.save();
+        ctx.globalCompositeOperation='destination-out';
+        var fadeMask=ctx.createLinearGradient(fadeBoundary,0,Math.min(gw,fadeBoundary+22),0);
+        fadeMask.addColorStop(0,'rgba(0,0,0,0)');
+        fadeMask.addColorStop(1,'rgba(0,0,0,1)');
+        ctx.fillStyle=fadeMask;
+        ctx.fillRect(0,0,gw,h);
+        ctx.restore();
+      }
     }
-    ctx.save();
-    ctx.strokeStyle='rgba(255, 255, 255, 0.14)';
-    ctx.lineWidth=0.8;
-    ctx.beginPath();
-    ctx.moveTo(0,mid);
-    ctx.lineTo(gw,mid);
-    ctx.stroke();
-    ctx.restore();
   }
   function drawTonalCurve() {
     var canvas=byId('tonalCurveCanvas');
