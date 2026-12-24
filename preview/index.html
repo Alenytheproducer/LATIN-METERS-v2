@@ -2171,7 +2171,7 @@
   }
   function drawMiniWave(){
     if(!miniWaveCtx)return;
-    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=24,bot=68,usableHalfH=mid-top;
+    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,usableHalfH=mid-top;
     var stepsPerFrame=2,historyLength=180;
     if(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.length!==historyLength){
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
@@ -2188,30 +2188,28 @@
     ctx.fillRect(0,0,w,h);
     var count=historyLength;
     var xScale=gw/(historyLength-1);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0,top,gw,bot-top);
-    ctx.clip();
-    ctx.beginPath();
-    for(var p=0;p<count;p++){
-      var safePeak=Math.min(miniWaveHistory[p],1);
-      var peakHeight=safePeak*usableHalfH;
-      var x=p*xScale;
-      if(p===0)ctx.moveTo(x,mid-peakHeight);
-      else ctx.lineTo(x,mid-peakHeight);
+    function traceMiniWave(){
+      ctx.beginPath();
+      for(var p=0;p<count;p++){
+        var peakHeight=Math.min(miniWaveHistory[p],1.8)*usableHalfH;
+        var x=p*xScale;
+        if(p===0)ctx.moveTo(x,mid-peakHeight);
+        else ctx.lineTo(x,mid-peakHeight);
+      }
+      for(var lower=count-1;lower>=0;lower--){
+        var lowerHeight=Math.min(miniWaveHistory[lower],1.8)*usableHalfH;
+        ctx.lineTo(lower*xScale,mid+lowerHeight);
+      }
+      ctx.closePath();
     }
-    ctx.strokeStyle='#c026d3';
+    ctx.save();
+    traceMiniWave();
+    ctx.fillStyle='rgba(200,107,255,0.22)';
+    ctx.strokeStyle='#ffffff';
     ctx.lineWidth=0.85;
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    ctx.stroke();
-    ctx.beginPath();
-    for(var lower=0;lower<count;lower++){
-      var safeLower=Math.min(miniWaveHistory[lower],1)*usableHalfH;
-      var lowerX=lower*xScale;
-      if(lower===0)ctx.moveTo(lowerX,mid+safeLower);
-      else ctx.lineTo(lowerX,mid+safeLower);
-    }
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
     ctx.save();
@@ -2219,39 +2217,13 @@
     ctx.rect(0,0,gw,top);
     ctx.rect(0,bot,gw,h-bot);
     ctx.clip();
+    traceMiniWave();
+    ctx.fillStyle='#ff2a55';
     ctx.strokeStyle='#ff2a55';
-    ctx.lineWidth=1;
+    ctx.lineWidth=0.85;
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    ctx.beginPath();
-    var upperActive=false;
-    for(var rp=0;rp<count;rp++){
-      var upperValue=miniWaveHistory[rp];
-      var redUpper=Math.min(upperValue,1.8)*usableHalfH;
-      var redX=rp*xScale;
-      if(upperValue>1){
-        if(upperActive)ctx.lineTo(redX,mid-redUpper);
-        else ctx.moveTo(redX,mid-redUpper);
-        upperActive=true;
-      }else{
-        upperActive=false;
-      }
-    }
-    ctx.stroke();
-    ctx.beginPath();
-    var lowerActive=false;
-    for(var rr=0;rr<count;rr++){
-      var lowerValue=miniWaveHistory[rr];
-      var redLower=Math.min(lowerValue,1.8)*usableHalfH;
-      var redLowerX=rr*xScale;
-      if(lowerValue>1){
-        if(lowerActive)ctx.lineTo(redLowerX,mid+redLower);
-        else ctx.moveTo(redLowerX,mid+redLower);
-        lowerActive=true;
-      }else{
-        lowerActive=false;
-      }
-    }
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
     ctx.save();
