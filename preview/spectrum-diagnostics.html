@@ -191,8 +191,8 @@ async function run(){
     var whiteAnalyser=makeAnalyser(ctx),whiteSource=ctx.createBufferSource();whiteSource.buffer=whiteBuffer;whiteSource.loop=true;whiteSource.connect(whiteAnalyser.node);whiteSource.start();
     await wait(500);whiteAnalyser.node.getFloatFrequencyData(whiteAnalyser.data);
     var measured=bandMeanPower(whiteAnalyser.data,sr,100,18000),expected=variance*winSq/(N*N);
-    var whiteErr=10*Math.log10(measured/expected),whiteOk=Math.abs(whiteErr)<=1.5&&whiteModes.all<=5&&whiteModes.wide<=5;
-    var whiteModes=pixelNoiseModeShare(whiteAnalyser.data,sr);
+    var whiteErr=10*Math.log10(measured/expected),whiteModes=pixelNoiseModeShare(whiteAnalyser.data,sr);
+    var whiteOk=Math.abs(whiteErr)<=1.5&&whiteModes.all<=5&&whiteModes.wide<=5;
     row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; MAX en '+fmt(whiteModes.all,1)+'% total y '+fmt(whiteModes.wide,1)+'% de grupos >4 bins ('+whiteModes.wideTotal+'); límite de falsos picos: 5%.');
     whiteSource.stop();whiteSource.disconnect();whiteAnalyser.node.disconnect();whiteAnalyser.mute.disconnect();
     statusNode.textContent='Comprobando estabilidad estadística del ruido…';
