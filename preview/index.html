@@ -1191,6 +1191,16 @@
                 </div>
                 <div class="ai-audio-actions"><button id="aiVocalCalibrate" type="button" disabled>CALIBRAR PAUSA · 1,5 S</button></div>
                 <div id="aiVocalCalibrationStatus" class="ai-engineer-intro" aria-live="polite">VOZ: CALIBRACIÓN DE FONDO PENDIENTE</div>
+                <label class="ai-engineer-intro" for="aiVocalCleanupConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ QUIERES LIMPIAR?</label>
+                <select id="aiVocalCleanupConcern" class="loud-select" aria-label="Problema de respiraciones o ruido vocal">
+                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
+                  <option value="breaths">RESPIRACIONES DEMASIADO ALTAS</option>
+                  <option value="room-noise">RUIDO CONSTANTE ENTRE FRASES</option>
+                  <option value="mouth-noise">CLICKS / RUIDOS DE BOCA AISLADOS</option>
+                  <option value="natural">RESPIRACIONES Y FONDO NATURALES · NO LIMPIAR</option>
+                  <option value="uncertain">NO ESTOY SEGURO</option>
+                </select>
+                <div class="ai-engineer-intro">EL PISO DE FONDO CALIBRADO Y LOS TRAMOS BAJOS SON SOLO REFERENCIAS DE NIVEL. NO IDENTIFICAN RESPIRACIONES NI RUIDO. CONFIRMA ESCUCHANDO ANTES DE EDITAR.</div>
                 <label class="ai-engineer-intro" for="aiVocalSibilanceCheck">COMPROBACIÓN AUDITIVA · ¿ES UNA SIBILANCIA MOLESTA?</label>
                 <select id="aiVocalSibilanceCheck" class="loud-select" aria-label="Confirmación auditiva de sibilancia">
                   <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
@@ -1355,6 +1365,8 @@
   var aiAudioFileName = byId('aiAudioFileName'), aiAudioStatus = byId('aiAudioStatus');
   var aiSignalContextSelect = byId('aiSignalContext');
   var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
+  var aiVocalCleanupConcernSelect=byId('aiVocalCleanupConcern');
+  var aiVocalCleanupConcern=aiVocalCleanupConcernSelect?aiVocalCleanupConcernSelect.value:'pending';
   var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
   var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
   var aiVocalDeesserModeSelect=byId('aiVocalDeesserMode');
@@ -2165,6 +2177,7 @@
     return {
       durationSeconds:seconds,
       context:aiSignalContext,
+      vocalCleanupConcern:aiVocalCleanupConcern,
       vocalSibilanceCheck:aiVocalSibilanceCheck,
       vocalDeesserMode:aiVocalDeesserMode,
       vocalSibilanceZone:aiVocalSibilanceZone,
@@ -2224,6 +2237,16 @@
     } else if(!events||!events.profiles) {
       guidance.push('GUÍA VOCAL: calibra el fondo y analiza una toma aislada; los perfiles de eventos todavía no están disponibles.');
     }
+    var cleanup=snapshot.vocalCleanupConcern;
+    var cleanupGuidance={
+      breaths:'RESPIRACIONES · No uses una puerta para borrar cada inhalación. Baja solo las respiraciones que distraigan con clip gain/automatización, como punto de partida 2–6 dB; conserva las inhalaciones que formen parte de la interpretación y usa fades cortos para evitar cortes.',
+      'room-noise':'RUIDO CONSTANTE · Si confirmaste un ruido estable entre frases, prueba primero una reducción de ruido moderada de 3–6 dB como máximo inicial, escuchando artefactos. Alternativa: expansor suave 1.5:1–2:1, Range 3–6 dB, Attack 5–10 ms, Hold 80–150 ms y Release 150–300 ms. Ajusta threshold por debajo de las palabras suaves y por encima del fondo medido; no uses el piso calibrado como umbral automático.',
+      'mouth-noise':'CLICKS / RUIDOS DE BOCA · Edita solo los eventos audibles con clip gain, cortes con fades o una herramienta de reparación puntual. No apliques una puerta global ni reducción fuerte a toda la voz.',
+      natural:'LIMPIEZA VOCAL · Indicaste que respiraciones y fondo son naturales. No limpies por rutina; conserva el carácter y la continuidad de la interpretación.',
+      uncertain:'LIMPIEZA VOCAL · Aún no está clara la causa. Escucha los espacios entre frases en contexto y en solo; compara con el original antes de elegir edición, expansor o reducción de ruido.'
+    };
+    if(cleanupGuidance[cleanup])guidance.push(cleanupGuidance[cleanup]+' Haz un cambio localizado, compara con bypass/original a volumen igualado y comprueba que no se corten finales de palabras, respiraciones útiles ni colas.');
+    else guidance.push('RESPIRACIONES Y RUIDO · Escucha los espacios entre frases y selecciona solo el problema que realmente oyes. La medición de nivel bajo no distingue respiración, ruido de sala ni silencio.');
     var comp=snapshot.vocalCompConcern;
     var compGuidance={
       uneven:'COMPRESOR VOCAL · PUNTO DE PARTIDA: ratio 2:1–3:1, ataque 10–30 ms y release 50–120 ms. Si tu plugin permite knee, empieza suave. Baja el threshold hasta observar aproximadamente 2–4 dB de gain reduction solo en frases que sobresalen; no persigas una cifra fija. Ajusta el threshold según la interpretación y evita aplastar consonantes/transitorios.',
@@ -2358,6 +2381,11 @@
       renderAiMetricsSnapshot();
       renderAiDiagnostics();
     });
+  });
+  if(aiVocalCleanupConcernSelect)aiVocalCleanupConcernSelect.addEventListener('change',function(){
+    aiVocalCleanupConcern=aiVocalCleanupConcernSelect.value;
+    renderAiMetricsSnapshot();
+    renderAiDiagnostics();
   });
   if(aiVocalCompConcernSelect)aiVocalCompConcernSelect.addEventListener('change',function(){
     aiVocalCompConcern=aiVocalCompConcernSelect.value;
