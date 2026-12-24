@@ -3311,7 +3311,7 @@
       else steps=[];
       if(index>=steps.length)index=Math.max(0,steps.length-1);
       var step=steps[index];
-      validated=false;hasRecommendation=false;next.disabled=true;result.value='pending';
+      validated=false;hasRecommendation=false;next.disabled=true;result.value='pending';confirm.textContent='MOSTRAR RECOMENDACIÓN';
       if(!step){
         progress.textContent='ESPERANDO CONTEXTO';
         title.textContent='ELIGE TU ETAPA DE TRABAJO';
@@ -3352,15 +3352,20 @@
         hasRecommendation=true;return;
       }
       var text=getGuide(step);
+      if(step.key==='cleanup'){
+        var cleanupMatches={breaths:'RESPIRACIONES ·', 'room-noise':'RUIDO CONSTANTE', 'mouth-noise':'CLICKS / RUIDOS DE BOCA', natural:'LIMPIEZA VOCAL', uncertain:'LIMPIEZA VOCAL'};
+        var snapForCleanup=snapshotForCoach(),cleanupItems=snapForCleanup?buildAiVocalReviewGuidance(snapForCleanup):[];
+        text=cleanupItems.find(function(item){return item.indexOf(cleanupMatches[choice.value]||'')===0;})||text;
+      }
       guide.textContent=text;
       hasRecommendation=true;
       if(selected&&['natural','none','already-controlled','balanced','not-sibilance'].indexOf(choice.value)>=0){
         guide.textContent=text+' No añadas procesamiento por rutina; conserva el sonido si se mantiene natural.';
       }
     }
-    choice.addEventListener('change',function(){validated=false;hasRecommendation=false;next.disabled=true;result.value='pending';guide.textContent='Selección recibida. Pulsa «MOSTRAR RECOMENDACIÓN» para ver una sola instrucción concreta.';});
+    choice.addEventListener('change',function(){validated=false;hasRecommendation=false;next.disabled=true;result.value='pending';confirm.textContent='MOSTRAR RECOMENDACIÓN';guide.textContent='Selección recibida. Pulsa «MOSTRAR RECOMENDACIÓN» para ver una sola instrucción concreta.';});
     confirm.addEventListener('click',function(){
-      if(!hasRecommendation){showRecommendation();if(!hasRecommendation)return;}
+      if(!hasRecommendation){showRecommendation();if(!hasRecommendation)return;confirm.textContent='COMPROBAR RESULTADO';status.textContent='Haz solo el ajuste descrito. Después selecciona el resultado y compruébalo aquí.';return;}
       var value=result.value;
       if(value==='better'){
         validated=true;next.disabled=false;status.textContent='MEJORA CONFIRMADA. Escucha otra sección; si se mantiene, puedes avanzar.';
