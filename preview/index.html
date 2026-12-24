@@ -994,6 +994,11 @@
   .meter-over { color:#FF3B30 !important; text-shadow:0 0 9px rgba(255,59,48,.75) !important; }
   #testClipStatus { color:#FF3B30; font-size:10px; font-weight:900; letter-spacing:1px; display:none; }
   #testClipStatus.active { display:inline-block; text-shadow:0 0 8px rgba(255,59,48,.8); }
+  .file-audio-controls { display:flex; align-items:center; gap:7px; }
+  .file-audio-controls input[type=file] { display:none; }
+  .file-audio-controls audio { width:190px; height:32px; }
+  .file-audio-label { color:#9ca3af; font-size:9px; white-space:nowrap; }
+  @media(max-width:650px) { .file-audio-controls { justify-content:center; } .file-audio-controls audio { width: min(190px, 48vw); } }
   @media(max-width:650px) { .mic-control-outside { width:calc(100% - 20px); bottom:8px; justify-content:center; gap:6px; padding:7px; flex-wrap:wrap; } .mic-control-outside button { padding:7px 9px; font-size:10px; } .test-controls { gap:4px; } .test-controls select { max-width:82px; } .test-controls input[type=range] { width:48px; } #micStatus { min-width:0; font-size:9px; } }
 
 
@@ -1243,6 +1248,12 @@
 
 <div class="mic-control-outside" aria-label="Entradas de audio">
   <button id="micToggleBtn" type="button">ACTIVAR MICRÓFONO</button>
+  <div class="file-audio-controls" aria-label="Reproductor de audio para medición">
+    <label class="file-audio-label" for="audioFileInput">MP3 / WAV</label>
+    <input id="audioFileInput" type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/*">
+    <button id="audioFileChoose" type="button">CARGAR AUDIO</button>
+    <audio id="audioFilePlayer" controls preload="metadata"></audio>
+  </div>
   <div class="test-controls">
     <select id="testWave" aria-label="Tipo de señal"><option value="sine">SINE</option><option value="square">SQUARE</option><option value="triangle">TRIANGLE</option><option value="sawtooth">SAW</option><option value="white">WHITE NOISE</option><option value="pink">PINK NOISE</option></select>
     <select id="testMode" aria-label="Modo de canales"><option value="c">C · CENTER</option><option value="l">L · LEFT</option><option value="r">R · RIGHT</option><option value="s">S · SIDE</option><option value="stereo">STEREO WIDE</option><option value="invert">INVERT R</option><option value="phase90">PHASE 90°</option></select>
@@ -1261,6 +1272,10 @@
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
   var testButton = document.getElementById('testSignalBtn');
+  var audioFileInput = document.getElementById('audioFileInput');
+  var audioFileChoose = document.getElementById('audioFileChoose');
+  var audioFilePlayer = document.getElementById('audioFilePlayer');
+  var fileObjectUrl = null, fileActive = false;
   var testNodes = [], testActive = false, testGains = [], testDelays = [], testClipHold = 0;
   var spectrumCanvas = document.getElementById('spectrumCanvas');
   var vectorCanvas = document.getElementById('vectorscopeCanvas');
@@ -2077,6 +2092,11 @@
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
     if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;});
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
+    if(audioFilePlayer){audioFilePlayer.pause();audioFilePlayer.onended=null;}
+    if(source){try{source.disconnect();}catch(e){}}
+    if(fileObjectUrl){URL.revokeObjectURL(fileObjectUrl);fileObjectUrl=null;}
+    if(audioFilePlayer){audioFilePlayer.removeAttribute('src');audioFilePlayer.load();}
+    fileActive=false;
     if(audioContext&&audioContext.state!=='closed')audioContext.close().catch(function(){});
     testNodes.forEach(function(node){try{if(node.stop)node.stop();}catch(e){}try{node.disconnect();}catch(e){}});testNodes=[];testGains=[];testDelays=[];testActive=false;testClipHold=0;
     if(loudnessProcessor){loudnessProcessor.onaudioprocess=null;try{loudnessProcessor.disconnect();}catch(e){}}
@@ -2091,6 +2111,7 @@
     paintMiniBar(byId('miniBarL'),meterSmoothL);paintMiniBar(byId('miniBarR'),meterSmoothR);
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
+    if(audioFileChoose){audioFileChoose.classList.remove('active');audioFileChoose.textContent='CARGAR AUDIO';}
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
     if(testButton){testButton.classList.remove('active');testButton.textContent='SEÑAL INTERNA';testButton.disabled=false;}
     drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
@@ -2164,6 +2185,62 @@
       stopMic();
       setText('micStatus',err&&err.name==='NotAllowedError'?'PERMISO DENEGADO':'MICRÓFONO NO DISPONIBLE');
     }finally{if(micButton)micButton.disabled=false;}
+  }
+  async function startFileAudio(file){
+    if(!file)return;
+    stopMic();
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);
+    spectrumReleaseFrameId=0;spectrumReleaseActive=false;
+    try{
+      fileObjectUrl=URL.createObjectURL(file);
+      audioFilePlayer.src=fileObjectUrl;
+      audioFilePlayer.load();
+      var AC=window.AudioContext||window.webkitAudioContext;
+      audioContext=new AC({sampleRate:48000});
+      await audioContext.resume();
+      sampleRate=audioContext.sampleRate;
+      source=audioContext.createMediaElementSource(audioFilePlayer);
+      stereoAvailable=Number(source.channelCount)>=2;
+      leftAnalyser=audioContext.createAnalyser();
+      leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
+      leftTime=new Float32Array(leftAnalyser.fftSize);
+      leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
+      splitter=audioContext.createChannelSplitter(2);
+      source.connect(splitter);
+      if(stereoAvailable){
+        rightAnalyser=audioContext.createAnalyser();
+        rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
+        rightTime=new Float32Array(rightAnalyser.fftSize);
+        rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
+        splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);
+      }else{
+        splitter.connect(leftAnalyser,0);
+      }
+      tonalLeftAnalyser=audioContext.createAnalyser();
+      tonalLeftAnalyser.fftSize=32768;tonalLeftAnalyser.smoothingTimeConstant=0.15;
+      tonalLeftFreq=new Float32Array(tonalLeftAnalyser.frequencyBinCount);
+      if(stereoAvailable){
+        tonalRightAnalyser=audioContext.createAnalyser();
+        tonalRightAnalyser.fftSize=32768;tonalRightAnalyser.smoothingTimeConstant=0.15;
+        tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
+        splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
+      }else splitter.connect(tonalLeftAnalyser,0);
+      // Keep normal playback audible while the parallel analyser branches inspect the same signal.
+      source.connect(audioContext.destination);
+      kFilters=makeKFilters(sampleRate);
+      resetMeters();
+      setupLoudnessProcessor();
+      fileActive=true;
+      if(audioFileChoose){audioFileChoose.classList.add('active');audioFileChoose.textContent='CAMBIAR AUDIO';}
+      setText('micStatus',(stereoAvailable?'ARCHIVO ESTÉREO · ':'ARCHIVO MONO · ')+file.name);
+      if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';}
+      if(testButton){testButton.classList.remove('active');testButton.textContent='SEÑAL INTERNA';}
+      await audioFilePlayer.play();
+      loop();
+    }catch(err){
+      stopMic();
+      setText('micStatus','NO SE PUDO ABRIR EL AUDIO');
+    }
   }
   function testFrequencyFromSlider(value){return 20*Math.pow(1000,Number(value)/1000);}
   function formatTestFrequency(value){return value>=1000?(value/1000).toFixed(value>=10000?0:1)+'k':Math.round(value)+'';}
@@ -2264,7 +2341,14 @@
   if(modeNorm)modeNorm.addEventListener('click',function(){setRackMode(false);});
   if(miniStay)miniStay.addEventListener('click',function(){setRackMode(true);});
   if(miniToNorm)miniToNorm.addEventListener('click',function(){setRackMode(false);});
-  if(micButton)micButton.addEventListener('click',function(){if(stream||testActive)stopMic();else startMic();});
+  if(micButton)micButton.addEventListener('click',function(){if(stream||testActive||fileActive)stopMic();else startMic();});
+  if(audioFileChoose&&audioFileInput)audioFileChoose.addEventListener('click',function(){audioFileInput.click();});
+  if(audioFileInput)audioFileInput.addEventListener('change',function(){
+    var file=audioFileInput.files&&audioFileInput.files[0];
+    if(file)startFileAudio(file);
+    audioFileInput.value='';
+  });
+  if(audioFilePlayer)audioFilePlayer.addEventListener('ended',function(){if(fileActive)stopMic();});
   if(testButton)testButton.addEventListener('click',function(){if(testActive)stopMic();else startInternalTest();});
   var normalLufsMode=byId("lufsModeNormal"),miniLufsMode=byId("lufsModeMini");
   if(normalLufsMode)normalLufsMode.addEventListener("change",function(){setLufsMode(normalLufsMode.value);});
