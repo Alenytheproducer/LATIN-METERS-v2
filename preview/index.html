@@ -2171,7 +2171,7 @@
   }
   function drawMiniWave(){
     if(!miniWaveCtx)return;
-    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,usableHalfH=30,overMargin=16;
+    var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,zeroDbOffset=Math.min(mid-top,bot-mid);
     function mapWaveY(val){
       var absVal=Math.abs(val);
       var sign=val>=0?-1:1;
@@ -2197,33 +2197,40 @@
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
+    var activePeakLimitDb=window.activeMeterLimits&&isFinite(window.activeMeterLimits.peakMax)?Math.min(0,window.activeMeterLimits.peakMax):0;
+    var clipThresholdLinear=Math.pow(10,activePeakLimitDb/20);
     ctx.save();
-    ctx.fillStyle='rgba(200, 107, 255, 0.22)';
-    ctx.strokeStyle='#ffffff';
     ctx.lineWidth=1.25;
     ctx.lineJoin='round';
-    ctx.shadowColor='rgba(255,255,255,0.22)';
     ctx.shadowBlur=2;
-    var segmentStart=-1;
+    var segmentStart=-1,segmentPeak=0;
     for(var segmentX=0;segmentX<=gw;segmentX++){
       var segmentAmp=segmentX<gw?miniWaveHistory[segmentX]:0;
       if(segmentAmp>0.002){
         if(segmentStart<0){
           segmentStart=segmentX;
+          segmentPeak=segmentAmp;
           ctx.beginPath();
           ctx.moveTo(segmentX,mid);
-          ctx.lineTo(segmentX,mid-segmentAmp);
+          ctx.lineTo(segmentX,mid-Math.min(zeroDbOffset*1.08,segmentAmp*zeroDbOffset));
         }else{
-          ctx.lineTo(segmentX,mid-segmentAmp);
+          segmentPeak=Math.max(segmentPeak,segmentAmp);
+          ctx.lineTo(segmentX,mid-Math.min(zeroDbOffset*1.08,segmentAmp*zeroDbOffset));
         }
       }else if(segmentStart>=0){
         for(var reverseX=segmentX-1;reverseX>=segmentStart;reverseX--){
-          ctx.lineTo(reverseX,mid+miniWaveHistory[reverseX]);
+          var reverseAmp=miniWaveHistory[reverseX];
+          ctx.lineTo(reverseX,mid+Math.min(zeroDbOffset*1.08,reverseAmp*zeroDbOffset));
         }
         ctx.closePath();
+        var segmentClipping=segmentPeak>clipThresholdLinear;
+        ctx.fillStyle=segmentClipping?'rgba(255,42,85,0.30)':'rgba(200,107,255,0.22)';
+        ctx.strokeStyle=segmentClipping?'#ff2a55':'#ffffff';
+        ctx.shadowColor=segmentClipping?'rgba(255,42,85,0.55)':'rgba(255,255,255,0.22)';
         ctx.fill();
         ctx.stroke();
         segmentStart=-1;
+        segmentPeak=0;
       }
     }
     ctx.restore();
