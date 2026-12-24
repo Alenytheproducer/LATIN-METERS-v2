@@ -89,16 +89,28 @@ function pixelDecision(data,hz,sampleRate){
   var first=Math.max(1,Math.min(data.length-1,Math.ceil(fLow/binHz-0.5)));
   var last=Math.max(1,Math.min(data.length-1,Math.floor(fHigh/binHz+0.5)));
   if(last<first){var nearest=Math.max(1,Math.min(data.length-1,Math.round(((fLow+fHigh)*0.5)/binHz)));first=nearest;last=nearest;}
-  var sum=0,count=0,max=-120;
+  var sum=0,count=0,max=-120,maxIndex=-1;
   for(var bi=first;bi<=last;bi++){
-    var v=data[bi];if(Number.isFinite(v)){sum+=Math.pow(10,v/10);count++;if(v>max)max=v;}
+    var v=data[bi];
+    if(Number.isFinite(v)){
+      sum+=Math.pow(10,v/10);count++;
+      if(v>max){max=v;maxIndex=bi;}
+    }
   }
   if(!count)return null;
-  var avg=10*Math.log10(sum/count),harmonic=0;
-  for(var k=1;k<=count;k++)harmonic+=1/k;
-  var threshold=10*Math.log10(harmonic);
-  var useMax=count<=4||(max-avg)>threshold;
-  return {mode:useMax?'MAX':'AVG',count:count,avg:avg,max:max,delta:max-avg};
+  var avg=10*Math.log10(sum/count),peak=max;
+  if(maxIndex>0&&maxIndex<data.length-1){
+    var ym=data[maxIndex-1],y0=data[maxIndex],yp=data[maxIndex+1],den=ym-2*y0+yp,delta=0;
+    if(Number.isFinite(ym)&&Number.isFinite(y0)&&Number.isFinite(yp)&&den < -1e-12)delta=Math.max(-0.5,Math.min(0.5,0.5*(ym-yp)/den));
+    var interpolated=y0-0.25*(ym-yp)*delta;
+    if(Number.isFinite(interpolated))peak=Math.min(y0+1.1,Math.max(y0,interpolated));
+  }
+  var neighbors=[];
+  for(var ni=Math.max(1,maxIndex-4);ni<=Math.min(data.length-1,maxIndex+4);ni++)if(ni!==maxIndex&&Number.isFinite(data[ni]))neighbors.push(data[ni]);
+  neighbors.sort(function(a,b){return a-b;});
+  var median=neighbors.length?(neighbors.length%2?neighbors[(neighbors.length-1)/2]:(neighbors[neighbors.length/2-1]+neighbors[neighbors.length/2])*0.5):max;
+  var prominence=max-median,correction=-20*Math.log10(0.42*0.5),isTone=prominence>=12;
+  return {mode:isTone?'MAX':'AVG',count:count,avg:avg,max:max,peakDb:peak+correction,prominence:prominence,delta:max-avg};
 }
 function seededNoise(length,variance,pink){
   var out=new Float32Array(length),seed=arguments.length>3?arguments[3]:0x13579bdf;
@@ -121,16 +133,15 @@ function bandMeanPower(data,sampleRate,low,high){
   return count?sum/count:0;
 }
 function pixelNoiseModeShare(data,sampleRate){
-  var maxCount=0,total=0,wideMax=0,wideTotal=0,forced=0;
+  var maxCount=0,total=0,wideMax=0,wideTotal=0;
   for(var x=0;x<=298;x++){
     var hz=20*Math.pow(1000,x/298),p=pixelDecision(data,hz,sampleRate);
     if(p){
       total++;if(p.mode==='MAX')maxCount++;
-      if(p.count<=4)forced++;
-      else{wideTotal++;if(p.mode==='MAX')wideMax++;}
+      if(p.count>4){wideTotal++;if(p.mode==='MAX')wideMax++;}
     }
   }
-  return {all:total?100*maxCount/total:0,wide:wideTotal?100*wideMax/wideTotal:0,wideTotal:wideTotal,forced:forced};
+  return {all:total?100*maxCount/total:0,wide:wideTotal?100*wideMax/wideTotal:0,wideTotal:wideTotal};
 }
 function makeSineBuffer(ctx,sampleRate,freq,amplitude){
   var buffer=ctx.createBuffer(1,N*4,sampleRate),samples=buffer.getChannelData(0);
@@ -168,10 +179,10 @@ async function run(){
     var tonePass=0,toneDetails=[];
     for(var t=0;t<toneCases.length;t++){
       var tc=toneCases[t],r=await runTone(ctx,sr,tc.k,tc.o);
-      var ok=Math.abs(r.errDb)<=0.25&&Math.abs(r.errBins)<=BIN_LIMIT;
+      var ok=Math.abs(r.errDb)<=0.25&&Math.abs(r.errBins)<=BIN_LIMIT&&r.pixel&&r.pixel.mode==='MAX'&&Math.abs(r.pixel.peakDb-TARGET_DB)<=0.35;
       if(ok)tonePass++;
       toneDetails.push(fmt(r.freq,2)+' Hz: '+fmt(r.errDb,3)+' dB / '+fmt(r.errBins,4)+' bins');
-      row('Senoide '+(t+1),ok,toneDetails[t]+'; píxel='+r.pixel.mode+' ('+r.pixel.count+' bins).');
+      row('Senoide '+(t+1),ok,toneDetails[t]+'; píxel='+r.pixel.mode+' ('+r.pixel.count+' bins), error píxel='+fmt(r.pixel.peakDb-TARGET_DB,2)+' dB, prominencia='+fmt(r.pixel.prominence,1)+' dB.');
     }
     row('Resumen de calibración tonal',tonePass===toneCases.length,tonePass+'/'+toneCases.length+' tonos ('+toneBins.length+' frecuencias × '+toneOffsets.length+' offsets) dentro de ±0,25 dB y ±'+BIN_LIMIT+' bins.');
     statusNode.textContent='Midiendo ruido blanco…';
@@ -180,9 +191,9 @@ async function run(){
     var whiteAnalyser=makeAnalyser(ctx),whiteSource=ctx.createBufferSource();whiteSource.buffer=whiteBuffer;whiteSource.loop=true;whiteSource.connect(whiteAnalyser.node);whiteSource.start();
     await wait(500);whiteAnalyser.node.getFloatFrequencyData(whiteAnalyser.data);
     var measured=bandMeanPower(whiteAnalyser.data,sr,100,18000),expected=variance*winSq/(N*N);
-    var whiteErr=10*Math.log10(measured/expected),whiteOk=Math.abs(whiteErr)<=1.5;
+    var whiteErr=10*Math.log10(measured/expected),whiteOk=Math.abs(whiteErr)<=1.5&&whiteModes.all<=5&&whiteModes.wide<=5;
     var whiteModes=pixelNoiseModeShare(whiteAnalyser.data,sr);
-    row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; MAX en '+fmt(whiteModes.all,1)+'% total y '+fmt(whiteModes.wide,1)+'% de grupos >4 bins ('+whiteModes.wideTotal+'); '+whiteModes.forced+' grupos de ≤4 bins van a MAX por regla.');
+    row('Ruido blanco',whiteOk,'Error frente a potencia teórica por bin: '+fmt(whiteErr,2)+' dB; MAX en '+fmt(whiteModes.all,1)+'% total y '+fmt(whiteModes.wide,1)+'% de grupos >4 bins ('+whiteModes.wideTotal+'); límite de falsos picos: 5%.');
     whiteSource.stop();whiteSource.disconnect();whiteAnalyser.node.disconnect();whiteAnalyser.mute.disconnect();
     statusNode.textContent='Comprobando estabilidad estadística del ruido…';
     var seedShares=[];
@@ -195,7 +206,7 @@ async function run(){
       seedSource.stop();seedSource.disconnect();seedAnalyser.node.disconnect();seedAnalyser.mute.disconnect();
     }
     var seedMin=Math.min.apply(null,seedShares),seedMax=Math.max.apply(null,seedShares),seedMean=seedShares.reduce(function(a,b){return a+b;},0)/seedShares.length;
-    row('Estabilidad ruido blanco (5 semillas)',seedMax-seedMin<20,'MAX en grupos >4 bins: media '+fmt(seedMean,1)+'%; rango '+fmt(seedMin,1)+'–'+fmt(seedMax,1)+'% entre cinco señales deterministas.');
+    row('Estabilidad ruido blanco (5 semillas)',seedMax-seedMin<5&&seedMax<5,'MAX en grupos >4 bins: media '+fmt(seedMean,1)+'%; rango '+fmt(seedMin,1)+'–'+fmt(seedMax,1)+'% entre cinco señales deterministas.');
 
     statusNode.textContent='Midiendo continuidad temporal del espectro…';
     var temporalData=seededNoise(sr*2,variance,false,0x5a17c0de),temporalBuffer=ctx.createBuffer(1,temporalData.length,sr);
@@ -213,7 +224,7 @@ async function run(){
       for(var px=0;px<299;px++){
         var pxHz=20*Math.pow(1000,px/298),decision=pixelDecision(temporalAnalyser.data,pxHz,sr);
         if(!decision)continue;
-        var selected=decision.mode==='MAX'?decision.max:decision.avg;
+        var selected=decision.mode==='MAX'?decision.peakDb:decision.avg;
         if(previousModes[px]!==undefined){
           temporalComparisons++;if(previousModes[px]!==decision.mode)temporalSwitches++;
           rawSteps.push(Math.abs(selected-previousRaw[px]));
@@ -222,16 +233,16 @@ async function run(){
         temporalSmooth[px]=oldSmooth+alpha*(selected-oldSmooth);
         var oldAvg=avgSmooth[px],avgAlpha=decision.avg>oldAvg?attack:release;
         avgSmooth[px]=oldAvg+avgAlpha*(decision.avg-oldAvg);
-        var oldMax=maxSmooth[px],maxAlpha=decision.max>oldMax?attack:release;
-        maxSmooth[px]=oldMax+maxAlpha*(decision.max-oldMax);
-        if(maxSmooth[px]>holdPeak[px]+0.25){holdPeak[px]=maxSmooth[px];holdUntil[px]=frameNow+1500;}
+        var oldMax=maxSmooth[px],maxAlpha=selected>oldMax?attack:release;
+        maxSmooth[px]=oldMax+maxAlpha*(selected-oldMax);
+        if(decision.mode==='MAX'&&maxSmooth[px]>holdPeak[px]+0.25){holdPeak[px]=maxSmooth[px];holdUntil[px]=frameNow+1500;}
         else if(frameNow>holdUntil[px])holdPeak[px]=Math.max(maxSmooth[px],holdPeak[px]-13.2*frameDt);
-        if(maxSmooth[px]>avgSmooth[px]+3&&maxSmooth[px]>hold3[px]+0.25){hold3[px]=maxSmooth[px];holdUntil3[px]=frameNow+1500;}else if(frameNow>holdUntil3[px])hold3[px]=Math.max(avgSmooth[px],hold3[px]-13.2*frameDt);
-        if(maxSmooth[px]>avgSmooth[px]+6&&maxSmooth[px]>hold6[px]+0.25){hold6[px]=maxSmooth[px];holdUntil6[px]=frameNow+1500;}else if(frameNow>holdUntil6[px])hold6[px]=Math.max(avgSmooth[px],hold6[px]-13.2*frameDt);
-        if(maxSmooth[px]>avgSmooth[px]+9&&maxSmooth[px]>hold9[px]+0.25){hold9[px]=maxSmooth[px];holdUntil9[px]=frameNow+1500;}else if(frameNow>holdUntil9[px])hold9[px]=Math.max(avgSmooth[px],hold9[px]-13.2*frameDt);
-        if(maxSmooth[px]>avgSmooth[px]+12&&maxSmooth[px]>hold12[px]+0.25){hold12[px]=maxSmooth[px];holdUntil12[px]=frameNow+1500;}else if(frameNow>holdUntil12[px])hold12[px]=Math.max(avgSmooth[px],hold12[px]-13.2*frameDt);
-        if(maxSmooth[px]>avgSmooth[px]+15&&maxSmooth[px]>hold15[px]+0.25){hold15[px]=maxSmooth[px];holdUntil15[px]=frameNow+1500;}else if(frameNow>holdUntil15[px])hold15[px]=Math.max(avgSmooth[px],hold15[px]-13.2*frameDt);
-        if(maxSmooth[px]>avgSmooth[px]+18&&maxSmooth[px]>hold18[px]+0.25){hold18[px]=maxSmooth[px];holdUntil18[px]=frameNow+1500;}else if(frameNow>holdUntil18[px])hold18[px]=Math.max(avgSmooth[px],hold18[px]-13.2*frameDt);
+        if(decision.mode==='MAX'&&maxSmooth[px]>avgSmooth[px]+3&&maxSmooth[px]>hold3[px]+0.25){hold3[px]=maxSmooth[px];holdUntil3[px]=frameNow+1500;}else if(frameNow>holdUntil3[px])hold3[px]=Math.max(avgSmooth[px],hold3[px]-13.2*frameDt);
+        if(decision.mode==='MAX'&&maxSmooth[px]>avgSmooth[px]+6&&maxSmooth[px]>hold6[px]+0.25){hold6[px]=maxSmooth[px];holdUntil6[px]=frameNow+1500;}else if(frameNow>holdUntil6[px])hold6[px]=Math.max(avgSmooth[px],hold6[px]-13.2*frameDt);
+        if(decision.mode==='MAX'&&maxSmooth[px]>avgSmooth[px]+9&&maxSmooth[px]>hold9[px]+0.25){hold9[px]=maxSmooth[px];holdUntil9[px]=frameNow+1500;}else if(frameNow>holdUntil9[px])hold9[px]=Math.max(avgSmooth[px],hold9[px]-13.2*frameDt);
+        if(decision.mode==='MAX'&&maxSmooth[px]>avgSmooth[px]+12&&maxSmooth[px]>hold12[px]+0.25){hold12[px]=maxSmooth[px];holdUntil12[px]=frameNow+1500;}else if(frameNow>holdUntil12[px])hold12[px]=Math.max(avgSmooth[px],hold12[px]-13.2*frameDt);
+        if(decision.mode==='MAX'&&maxSmooth[px]>avgSmooth[px]+15&&maxSmooth[px]>hold15[px]+0.25){hold15[px]=maxSmooth[px];holdUntil15[px]=frameNow+1500;}else if(frameNow>holdUntil15[px])hold15[px]=Math.max(avgSmooth[px],hold15[px]-13.2*frameDt);
+        if(decision.mode==='MAX'&&maxSmooth[px]>avgSmooth[px]+18&&maxSmooth[px]>hold18[px]+0.25){hold18[px]=maxSmooth[px];holdUntil18[px]=frameNow+1500;}else if(frameNow>holdUntil18[px])hold18[px]=Math.max(avgSmooth[px],hold18[px]-13.2*frameDt);
         if(frame>=120){holdOffsets.push(holdPeak[px]-avgSmooth[px]);hold3Offsets.push(hold3[px]-avgSmooth[px]);hold6Offsets.push(hold6[px]-avgSmooth[px]);hold9Offsets.push(hold9[px]-avgSmooth[px]);hold12Offsets.push(hold12[px]-avgSmooth[px]);hold15Offsets.push(hold15[px]-avgSmooth[px]);hold18Offsets.push(hold18[px]-avgSmooth[px]);}
         if(previousModes[px]!==undefined){
           smoothSteps.push(Math.abs(temporalSmooth[px]-oldSmooth));
@@ -268,11 +279,12 @@ async function run(){
         burstAnalyser.node.getFloatFrequencyData(burstAnalyser.data);
         var bd=pixelDecision(burstAnalyser.data,1000,sr);
         if(bd){
-          var ba=1-Math.exp(-burstDt/(bd.avg>burstAvg?0.035:0.18)),bm=1-Math.exp(-burstDt/(bd.max>burstMax?0.035:0.18));
-          burstAvg+=ba*(bd.avg-burstAvg);burstMax+=bm*(bd.max-burstMax);
+          var burstPeakTarget=bd.mode==='MAX'?bd.peakDb:bd.avg;
+          var ba=1-Math.exp(-burstDt/(bd.avg>burstAvg?0.035:0.18)),bm=1-Math.exp(-burstDt/(burstPeakTarget>burstMax?0.035:0.18));
+          burstAvg+=ba*(bd.avg-burstAvg);burstMax+=bm*(burstPeakTarget-burstMax);
           if(bf>=65&&bf<80)burstBaseline=Math.max(burstBaseline,burstAvg);
           for(var bt=0;bt<burstThresholds.length;bt++){
-            if(burstMax>burstAvg+burstThresholds[bt]&&burstMax>burstHolds[bt]+0.25){burstHolds[bt]=burstMax;burstUntil[bt]=burstNow+1500;}
+            if(bd.mode==='MAX'&&burstMax>burstAvg+burstThresholds[bt]&&burstMax>burstHolds[bt]+0.25){burstHolds[bt]=burstMax;burstUntil[bt]=burstNow+1500;}
             else if(burstNow>burstUntil[bt])burstHolds[bt]=Math.max(burstAvg,burstHolds[bt]-13.2*burstDt);
             if(bf>=95&&bf<170)burstPeak[bt]=Math.max(burstPeak[bt],burstHolds[bt]);
           }
@@ -292,8 +304,8 @@ async function run(){
     await wait(500);pinkAnalyser.node.getFloatFrequencyData(pinkAnalyser.data);
     var lowPower=bandMeanPower(pinkAnalyser.data,sr,80,300),highPower=bandMeanPower(pinkAnalyser.data,sr,3000,10000);
     var slope=10*Math.log10(lowPower/highPower),pinkOk=slope>5;
-    var pinkModes=pixelNoiseModeShare(pinkAnalyser.data,sr);
-    row('Ruido rosa',pinkOk,'Banda 80–300 Hz frente a 3–10 kHz: '+fmt(slope,2)+' dB; MAX en '+fmt(pinkModes.all,1)+'% total y '+fmt(pinkModes.wide,1)+'% de grupos >4 bins ('+pinkModes.wideTotal+'); '+pinkModes.forced+' grupos de ≤4 bins van a MAX por regla.');
+    var pinkModes=pixelNoiseModeShare(pinkAnalyser.data,sr);pinkOk=pinkOk&&pinkModes.all<=5&&pinkModes.wide<=5;
+    row('Ruido rosa',pinkOk,'Banda 80–300 Hz frente a 3–10 kHz: '+fmt(slope,2)+' dB; MAX en '+fmt(pinkModes.all,1)+'% total y '+fmt(pinkModes.wide,1)+'% de grupos >4 bins ('+pinkModes.wideTotal+'); límite de falsos picos: 5%.');
     pinkSource.stop();pinkSource.disconnect();pinkAnalyser.node.disconnect();pinkAnalyser.mute.disconnect();
     statusNode.textContent='Midiendo tono mezclado con ruido…';
     var mixToneHz=1000,mixToneAmplitude=Math.pow(10,TARGET_DB/20),mixNoiseVariance=1e-6;
@@ -305,7 +317,7 @@ async function run(){
     var mixPeak=getPeak(mixAnalyser.data,mixToneHz,sr),mixToneError=mixPeak.db-TARGET_DB;
     var mixNoiseMeasured=bandMeanPower(mixAnalyser.data,sr,3000,18000),mixNoiseExpected=mixNoiseVariance*winSq/(N*N);
     var mixNoiseError=10*Math.log10(mixNoiseMeasured/mixNoiseExpected),mixPixel=pixelDecision(mixAnalyser.data,mixToneHz,sr);
-    var mixOk=Math.abs(mixToneError)<=0.35&&Math.abs(mixNoiseError)<=2.5&&mixPixel&&mixPixel.mode==='MAX';
+    var mixOk=Math.abs(mixToneError)<=0.35&&Math.abs(mixNoiseError)<=2.5&&mixPixel&&mixPixel.mode==='MAX'&&Math.abs(mixPixel.peakDb-TARGET_DB)<=0.35;
     row('Tono + ruido blanco',mixOk,'Tono 1 kHz: '+fmt(mixToneError,2)+' dB de error; ruido de 3–18 kHz: '+fmt(mixNoiseError,2)+' dB; píxel tonal='+ (mixPixel?mixPixel.mode:'N/A') +'.');
     mixSource.stop();mixSource.disconnect();mixAnalyser.node.disconnect();mixAnalyser.mute.disconnect();
 
