@@ -185,6 +185,15 @@ const highGuidance = reviewGuidance(guidanceSnapshot({highFrequency:2,midLow:0,m
 assert.ok(highGuidance.some(x=>x.includes('Confirma abajo')), 'high-frequency profile must request listening confirmation before suggesting processing');
 const confirmedGuidance = reviewGuidance({...guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}),vocalSibilanceCheck:'confirmed'});
 assert.ok(confirmedGuidance.some(x=>x.includes('5–9 kHz')&&x.includes('1–3 dB')), 'confirmed sibilance should provide cautious de-esser starting ranges');
+const eqCase = (concern) => reviewGuidance({...guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0),vocalEqConcern:concern});
+assert.ok(eqCase('muddy').some(x=>x.includes('200–500 Hz')&&x.includes('-1 a -3 dB')), 'muddy EQ guidance should provide a cautious cut range');
+assert.ok(eqCase('boxy').some(x=>x.includes('300–700 Hz')&&x.includes('Q 0.8–1.4')), 'boxy EQ guidance should provide a cautious Q range');
+assert.ok(eqCase('nasal').some(x=>x.includes('700 Hz–1.5 kHz')), 'nasal EQ guidance should provide a bounded frequency range');
+assert.ok(eqCase('harsh').some(x=>x.includes('2–5 kHz')), 'harsh EQ guidance should provide a presence-region cut range');
+assert.ok(eqCase('thin').some(x=>x.includes('+1 a +2 dB')), 'thin vocal guidance should offer a restrained broad boost');
+assert.ok(eqCase('rumble').some(x=>x.includes('70–100 Hz')&&x.includes('12 dB/octava')), 'rumble guidance should provide a cautious high-pass starting point');
+assert.ok(eqCase('none').some(x=>x.includes('No hagas cortes ni realces')), 'no tonal concern must not recommend corrective EQ');
+assert.ok(eqCase('pending').some(x=>x.includes('selecciona un problema tonal')), 'pending EQ decision must request listening confirmation');
 const rejectedGuidance = reviewGuidance({...guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}),vocalSibilanceCheck:'not-sibilance'});
 assert.ok(rejectedGuidance.some(x=>x.includes('No uses de-esser')), 'unconfirmed sibilance must not recommend de-essing');
 const midGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:1,mixed:0,unspecified:0}));
@@ -195,4 +204,4 @@ const noneGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,m
 assert.ok(noneGuidance[0].includes('No se justifica recomendar'), 'no candidates must not trigger processing recommendations');
 assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 7 vocal review guidance and de-esser coaching checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 15 vocal review guidance, de-esser and EQ coaching checks)');
