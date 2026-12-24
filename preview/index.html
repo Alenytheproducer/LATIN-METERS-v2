@@ -1279,13 +1279,13 @@
               <div class="phase-section">
                 <div class="phase-labels">
                   <span>-1</span>
-                  <span>0</span>
+                  <span>PHASE CORRELATION</span>
                   <span>+1</span>
                 </div>
                 <div class="phase-rail">
                   <div class="phase-glow-bar" id="phaseBarFill"></div>
                 </div>
-                <div class="spec-footer">PHASE</div>
+
               </div>
             </div>
             <div class="tonal-panel gb-panel">
@@ -1839,36 +1839,112 @@
     ctx.textAlign='left';
     if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bandCount;si++){if(analyzerSmoothValues[si]>-119.5||analyzerPeakValues[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
   }
+  var vectorCorrelationSmooth=null;
   function drawGrid(ctx,w,h,r,cx,cy,showLabels) {
-    ctx.clearRect(0,0,w,h);
-    ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);
-    var d=r*0.707;ctx.moveTo(cx-d,cy-d);ctx.lineTo(cx+d,cy+d);ctx.moveTo(cx+d,cy-d);ctx.lineTo(cx-d,cy+d);ctx.stroke();
-    [0.35,0.68,1].forEach(function(v){ctx.beginPath();ctx.arc(cx,cy,r*v,0,Math.PI*2);ctx.strokeStyle=v===1?'#B84DFF':'rgba(184,77,255,0.16)';ctx.lineWidth=v===1?1.5:1;ctx.stroke();});
-    if(showLabels){ctx.fillStyle='#9CA3AF';ctx.font='700 9px sans-serif';ctx.textAlign='center';ctx.fillText('M',cx,cy-r-5);ctx.fillText('S',cx,cy+r+11);ctx.fillText('L',cx-r*0.72,cy-r*0.72);ctx.fillText('R',cx+r*0.72,cy-r*0.72);}
-    ctx.textAlign='left';
+    ctx.save();
+    ctx.globalCompositeOperation='source-over';
+    ctx.strokeStyle='rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);
+    ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);
+    var d=r*0.70710678;
+    ctx.moveTo(cx-d,cy-d);ctx.lineTo(cx+d,cy+d);
+    ctx.moveTo(cx+d,cy-d);ctx.lineTo(cx-d,cy+d);
+    ctx.stroke();
+    [0.33,0.66,1].forEach(function(v){
+      ctx.beginPath();ctx.arc(cx,cy,r*v,0,Math.PI*2);
+      ctx.strokeStyle='rgba(148, 163, 184, 0.14)';ctx.lineWidth=1;ctx.stroke();
+    });
+    if(showLabels){
+      ctx.fillStyle='#94a3b8';ctx.font='10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('M',cx,cy-r-9);
+      ctx.fillText('L',cx-r*0.78,cy-r*0.78);
+      ctx.fillText('R',cx+r*0.78,cy-r*0.78);
+      ctx.fillText('S',cx-r-9,cy);
+      ctx.fillText('S',cx+r+9,cy);
+    }
+    ctx.restore();
   }
   function drawVector(ctx,w,h,mini) {
     if(!ctx)return;
-    var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.39);
+    var canvas=ctx.canvas;
+    var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.365);
+    if(!canvas.__vectorInitialized){
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);
+      ctx.fillStyle='#0b0e14';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.restore();canvas.__vectorInitialized=true;
+    }
+    // Phosphor persistence: fade previous samples instead of clearing the scope.
+    ctx.save();
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='rgba(11, 14, 20, 0.22)';
+    ctx.fillRect(0,0,w,h);
+    ctx.restore();
     drawGrid(ctx,w,h,r,cx,cy,!mini);
-    if(!leftTime)return;
+    if(!leftTime){
+      if(!mini){
+        var emptyBar=byId('phaseBarFill');
+        if(emptyBar){emptyBar.style.left='50%';emptyBar.style.transform='translateX(-50%)';emptyBar.style.background='#64748b';emptyBar.style.boxShadow='none';}
+      }
+      return;
+    }
     var hasRight=stereoAvailable&&rightTime;
     var n=hasRight?Math.min(leftTime.length,rightTime.length):leftTime.length;
-    // Retain enough temporal samples to avoid the severe aliasing caused by
-    // plotting only ~500 points from a 16k-sample audio window.
-    var stride=Math.max(1,Math.floor(n/(mini?2048:4096)));
-    // Clip only the trace to the scope circle; audio samples and metering stay untouched.
+    var sumLR=0,sumLL=0,sumRR=0;
+    for(var j=0;j<n;j++){
+      var lv=leftTime[j],rv=hasRight?rightTime[j]:lv;
+      sumLR+=lv*rv;sumLL+=lv*lv;sumRR+=rv*rv;
+    }
+    var corr=hasRight?sumLR/(Math.sqrt(sumLL*sumRR)+1e-9):1;
+    corr=clamp(corr,-1,1);
+    vectorCorrelationSmooth=vectorCorrelationSmooth===null?corr:vectorCorrelationSmooth+(corr-vectorCorrelationSmooth)*0.18;
+    if(!mini){
+      var phaseBar=byId('phaseBarFill');
+      if(phaseBar){
+        var pos=(vectorCorrelationSmooth+1)*50;
+        var color=vectorCorrelationSmooth<0?'#f43f5e':(vectorCorrelationSmooth<0.2?'#f59e0b':'#00ff88');
+        phaseBar.style.left=pos+'%';
+        phaseBar.style.transform='translateX(-50%)';
+        phaseBar.style.background=color;
+        phaseBar.style.boxShadow='0 0 8px '+color+',0 0 13px '+color+'88';
+      }
+    }
+    var stride=Math.max(1,Math.floor(n/(mini?1400:4096)));
     ctx.save();
     ctx.beginPath();ctx.arc(cx,cy,Math.max(1,r-1),0,Math.PI*2);ctx.clip();
-    ctx.beginPath();var started=false;
+    ctx.globalCompositeOperation='lighter';
+    ctx.lineWidth=1.05;ctx.lineCap='round';ctx.lineJoin='round';
+    var paths={
+      mono:[],mid:[],side:[],negative:[]
+    };
+    var previous=null;
     for(var i=0;i<n;i+=stride){
-      var mid=hasRight?(leftTime[i]+rightTime[i])*0.5:leftTime[i];
-      var side=hasRight?(rightTime[i]-leftTime[i])*0.5:0;
-      var x=cx+side*r,y=cy-mid*r;
-      if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+      var L=leftTime[i],R=hasRight?rightTime[i]:L;
+      var mid=(L+R)*0.7071;
+      var side=(L-R)*0.7071;
+      var nx=cx+(Math.tanh(side*2.2)/Math.tanh(2.2))*r;
+      var ny=cy-(Math.tanh(mid*2.2)/Math.tanh(2.2))*r;
+      var widthRatio=Math.abs(side)/(Math.abs(mid)+Math.abs(side)+1e-6);
+      var key=(L*R<0&&(Math.abs(L)+Math.abs(R)>0.015))?'negative':(widthRatio<0.25?'mono':(widthRatio<0.55?'mid':'side'));
+      if(previous){
+        var p=paths[key];
+        p.push([previous.x,previous.y,nx,ny]);
+      }
+      previous={x:nx,y:ny};
     }
-    ctx.strokeStyle='#34EE77';ctx.lineWidth=mini?1:1.5;ctx.shadowColor='#2EE66B';ctx.shadowBlur=mini?3:7;ctx.stroke();ctx.restore();
+    var colors={mono:'rgba(0, 255, 136, 0.55)',mid:'rgba(0, 229, 255, 0.55)',side:'rgba(192, 38, 211, 0.65)',negative:'rgba(244, 63, 94, 0.65)'};
+    Object.keys(paths).forEach(function(key){
+      var segments=paths[key];if(!segments.length)return;
+      ctx.beginPath();
+      for(var q=0;q<segments.length;q++){
+        var seg=segments[q];ctx.moveTo(seg[0],seg[1]);ctx.lineTo(seg[2],seg[3]);
+      }
+      ctx.strokeStyle=colors[key];ctx.shadowColor=colors[key];ctx.shadowBlur=mini?2.5:4;
+      ctx.stroke();
+    });
+    ctx.restore();
   }
   function drawMiniWave() {
     if(!miniWaveCtx)return;
