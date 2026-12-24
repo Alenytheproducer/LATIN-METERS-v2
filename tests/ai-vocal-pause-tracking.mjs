@@ -310,4 +310,25 @@ assert.ok(chainCase('compression','better')[0].includes('Escucha otra sección c
 assert.deepEqual(Array.from(chainCase('limiter','pending','mix')),[],'mastering chain must only run in premaster context');
 assert.ok(html.includes('id="aiMasteringStep"')&&html.includes('id="aiMasteringResult"'),'mastering chain controls must exist');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks)');
+
+const listenMarker='function buildAiMasteringListeningGuidance(';
+const listenStart=html.indexOf(listenMarker);
+assert.notEqual(listenStart,-1,'manual mastering listening gate helper must exist');
+const listenBrace=html.indexOf('{',listenStart);
+let listenDepth=0,listenEnd=-1;
+for(let i=listenBrace;i<html.length;i++){if(html[i]==='{')listenDepth++;if(html[i]==='}'&&--listenDepth===0){listenEnd=i+1;break;}}
+assert.ok(listenEnd>listenBrace,'manual mastering listening helper must be complete');
+const listenGuidance=vm.runInNewContext('('+html.slice(listenStart,listenEnd)+')');
+const listenCase=(status,context='premaster')=>listenGuidance({context,masteringListenCheck:status});
+assert.ok(listenCase('pending')[0].includes('REVISIÓN AUDITIVA PENDIENTE'),'pending listening check must block approval');
+assert.ok(listenCase('clean')[0].includes('comprobación manual')&&listenCase('clean')[0].includes('archivo de distribución codificado'),'clean check must remain a manual, non-certifying result');
+assert.ok(listenCase('distortion')[0].includes('No apruebes')&&listenCase('distortion')[0].includes('saturación y clipper'),'distortion must block approval and guide troubleshooting');
+assert.ok(listenCase('pumping')[0].includes('bombeo')&&listenCase('pumping')[0].includes('Reduce la reducción de ganancia'),'pumping must guide limiter/compressor reduction');
+assert.ok(listenCase('punch-loss')[0].includes('pérdida de pegada')&&listenCase('punch-loss')[0].includes('no fuerces el objetivo RMS'),'punch loss must prevent loudness chasing');
+assert.ok(listenCase('harsh')[0].includes('agudos duros')&&listenCase('harsh')[0].includes('bypass uno por uno'),'harshness must prompt isolated processor checks');
+assert.ok(listenCase('bass')[0].includes('graves sucios')&&listenCase('bass')[0].includes('no intentes arreglarlo con más limitación global'),'bass distortion must not be treated with more global limiting');
+assert.deepEqual(Array.from(listenCase('clean','mix')),[],'manual mastering check must only run in premaster context');
+assert.ok(html.includes('id="aiMasteringListenCheck"'),'manual listening selector must exist');
+assert.ok(html.includes('ESCUCHA · '+''),'metrics output must include listening state label');
+
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks)');
