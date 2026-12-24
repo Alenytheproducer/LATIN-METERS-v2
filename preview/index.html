@@ -1744,6 +1744,24 @@
       if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
     });
   }
+  function applyGenreLimitAlerts(lufsVal,samplePeakDb,rmsVal,plrVal){
+    var limits=window.activeMeterLimits;
+    if(!limits)return;
+    var signalActive=leftRms>1e-7||rightRms>1e-7;
+    function paint(ids,alert,healthy){
+      var color=alert?'#ff2a55':healthy;
+      var glow=alert?'rgba(255,42,85,0.58)':(healthy==='#34EE77'?'rgba(52,238,119,0.35)':'rgba(200,107,255,0.35)');
+      ids.forEach(function(id){
+        var el=byId(id);
+        if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
+      });
+    }
+    paint(['lufsReadout','miniLufsVal'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#C86BFF');
+    paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax,'#C86BFF');
+    paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax,'#C86BFF');
+    paint(['rmsReadout','miniRmsVal'],isFinite(rmsVal)&&rmsVal>limits.rmsMax,'#C86BFF');
+    paint(['plrReadout','miniPlrVal'],signalActive&&plrVal!==null&&isFinite(plrVal)&&plrVal<limits.plrMin,'#34EE77');
+  }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function paintStrip(col,lvl) {
     if(!col)return;
@@ -2187,6 +2205,7 @@
     setText('miniRmsVal',formatDb(rmsDisplayDb));
     setText('miniPlrVal',formatDb(plrDb));
     setDynamicPlrColor(plrDb);
+    applyGenreLimitAlerts(selectedLufs(),peakMax,rmsDisplayDb,plrDb);
     var phaseValue=vectorCorrelationSmooth===null?(correlation===null?0:correlation):vectorCorrelationSmooth;
     var phaseColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var phaseGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
@@ -2658,44 +2677,59 @@
 (() => {
 'use strict';
 const root=document.querySelector('.gb-panel');if(!root)return;const $=id=>root.querySelector('#'+id);
-const data={
-'REGGAETON':{mr:'-20 a -16 dB RMS',ml:'-14 a -12 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: define el subgrave y evita solapamientos.','Voz: conserva presencia e inteligibilidad.','Percusión: deja espacio al dembow y cuida transientes.']},
-'TRAP':{mr:'-21 a -17 dB RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-10 a -8 dB RMS',al:'-9.5 a -7.5 LUFS',sp:'<= -1.0 dBTP',t:['808 y kick: equilibra fundamental y armónicos.','Voz: controla resonancias y sibilancia.','Hi-hats y caja: evita aspereza y conserva el golpe.']},
-'DEMBOW':{mr:'-19 a -15 dB RMS',ml:'-13 a -11 LUFS',mp:'-5 a -3 dBTP',ar:'-8 a -6 dB RMS',al:'-7.5 a -6.0 LUFS',sp:'<= -0.8 dBTP',t:['Bombo y bajo: mantén el grave firme y definido.','Voz y coros: separa planos con nivel y profundidad.','Percusión: conserva movimiento y transientes.']},
-'POP LATINO':{mr:'-22 a -18 dB RMS',ml:'-16 a -14 LUFS',mp:'-6 a -4 dBTP',ar:'-11 a -9 dB RMS',al:'-10.5 a -8.5 LUFS',sp:'<= -1.0 dBTP',t:['Voz: prioriza estabilidad, claridad y automatización.','Bajo y percusión: equilibra el groove.','Capas y efectos: crea profundidad y espacio.']},
-'HOUSE':{mr:'-20 a -16 dB RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: controla fase y energía del grave.','Synths: reparte frecuencias y panorama.','Bus: vigila bombeo y conserva transientes.']}
+const targets={
+  'REGGAETON':{
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.0,peakMax:-0.1,tpMax:-0.2,plrMin:6.5,plrMax:8.5},
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.5,tpMax:-3.0,plrMin:10.0,plrMax:13.0}
+  },
+  'TRAP':{
+    MASTER:{lufsMin:-9.0,lufsMax:-7.5,rmsMin:-9.5,rmsMax:-7.5,peakMax:-0.1,tpMax:-0.3,plrMin:7.0,plrMax:9.0},
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.5,tpMax:-3.0,plrMin:10.0,plrMax:13.0}
+  },
+  'DEMBOW':{
+    MASTER:{lufsMin:-8.0,lufsMax:-6.5,rmsMin:-8.5,rmsMax:-6.5,peakMax:0.0,tpMax:0.0,plrMin:6.0,plrMax:8.0},
+    MIX:{lufsMin:-15.5,lufsMax:-12.5,rmsMin:-17.5,rmsMax:-13.5,peakMax:-3.5,tpMax:-3.0,plrMin:9.5,plrMax:12.5}
+  },
+  'POP LATINO':{
+    MASTER:{lufsMin:-9.5,lufsMax:-8.0,rmsMin:-10.0,rmsMax:-8.0,peakMax:-0.2,tpMax:-0.5,plrMin:7.5,plrMax:9.5},
+    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.0,tpMax:-3.5,plrMin:11.0,plrMax:14.0}
+  },
+  'HOUSE':{
+    MASTER:{lufsMin:-7.5,lufsMax:-6.0,rmsMin:-8.0,rmsMax:-6.5,peakMax:0.0,tpMax:-0.2,plrMin:6.0,plrMax:7.5},
+    MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.5,tpMax:-3.0,plrMin:9.5,plrMax:12.5}
+  }
 };
-const genres=Object.keys(data);let genre=0,page=0,view=0,unit='RMS',live=false,light=0;
-const names=['MIX/MASTER','MIX','MASTER'];
-function read(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').replace(/[−–]/g,'-').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;}
-function status(v,r){if(v===null||!Number.isFinite(v))return 'SIN LECTURA';const n=r.match(/-?\d+(?:\.\d+)?/g).map(Number),lo=Math.min(n[0],n[1]),hi=Math.max(n[0],n[1]);return v<lo?'BAJO TARGET':v<=hi?'RANGO IDEAL':'MUY ALTO';}
-function render(){
-const key=genres[genre],g=data[key],unitMix=unit==='RMS'?g.mr:g.ml,unitMaster=unit==='RMS'?g.ar:g.al;
-$('gbModeLabel').textContent=key+' ['+names[view]+']';
-if(page===0){
-$('gbMixLine').textContent='MEZCLA: '+unitMix;
-$('gbPeakLine').textContent='PICOS MIX: '+g.mp;
-$('gbMasterLine').textContent='MASTER: '+unitMaster;
-$('gbStreamLine').textContent='PEAK FINAL: '+g.sp;
-}else{
-$('gbMixLine').textContent='TIP 1: '+g.t[0];
-$('gbPeakLine').textContent='TIP 2: '+g.t[1];
-$('gbMasterLine').textContent='TIP 3: '+g.t[2];
-$('gbStreamLine').textContent='BALANCE TONAL · '+key;
+window.latinMetersTargets=targets;
+const genres=Object.keys(targets);
+let genre=0,stage='MASTER',live=false,light=0;
+function fmt(v){return Number(v).toFixed(1);}
+function applySelection(){
+  const key=genres[genre],limits=targets[key][stage];
+  window.activeMeterLimits=limits;
+  $('gbModeLabel').textContent=key+' ['+stage+']';
+  $('gbMixLine').textContent='LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax);
+  $('gbPeakLine').textContent='RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax);
+  $('gbMasterLine').textContent='PEAK: <= '+fmt(limits.peakMax)+' dBFS | TP: '+fmt(limits.tpMax)+' dBTP';
+  $('gbStreamLine').textContent='PLR: '+fmt(limits.plrMin)+' a '+fmt(limits.plrMax)+' dB'+(live?' · LIVE':'');
+  $('gbMixLine').style.display='block';
+  $('gbPeakLine').style.display='block';
+  $('gbMasterLine').style.display='block';
+  $('gbStreamLine').style.display='block';
+  $('gbScreen').classList.toggle('gb-night',light===1);
+  $('gbScreen').classList.toggle('gb-off',light===2);
+  $('gbScreen').style.opacity=light===2?'0.72':'1';
 }
-if(view===1){$('gbMasterLine').style.display='none';$('gbStreamLine').style.display='none';}
-else if(view===2){$('gbMixLine').style.display='none';$('gbPeakLine').style.display='none';}
-else{$('gbMixLine').style.display='block';$('gbPeakLine').style.display='block';$('gbMasterLine').style.display='block';$('gbStreamLine').style.display='block';}
-if(live){const val=read(unit==='RMS'?'rmsReadout':'lufsReadout');const st=status(val,view===2?unitMaster:unitMix);$('gbStreamLine').style.display='block';$('gbStreamLine').textContent='LIVE: '+st;}
-$('gbScreen').classList.toggle('gb-night',light===1);$('gbScreen').classList.toggle('gb-off',light===2);$('gbScreen').style.opacity=light===2?'0.72':'1';
-}
-function changeGenre(d){genre=(genre+d+genres.length)%genres.length;page=0;render();}
-$('gbLeft').addEventListener('click',()=>changeGenre(-1));$('gbRight').addEventListener('click',()=>changeGenre(1));
-$('gbUp').addEventListener('click',()=>{page=(page+1)%2;render();});$('gbDown').addEventListener('click',()=>{page=(page+1)%2;render();});
-$('gbA').addEventListener('click',()=>{view=(view+1)%3;render();});$('gbB').addEventListener('click',()=>{unit=unit==='RMS'?'LUFS':'RMS';render();});
-$('gbSelect').addEventListener('click',()=>{live=!live;render();});$('gbStart').addEventListener('click',()=>{light=(light+1)%3;render();});
-const observer=new MutationObserver(()=>{if(live)render();});['rmsReadout','lufsReadout'].forEach(id=>{const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});});
-render();
+function changeGenre(delta){genre=(genre+delta+genres.length)%genres.length;applySelection();}
+function setStage(value){if(value!=='MASTER'&&value!=='MIX')return;stage=value;applySelection();}
+$('gbLeft').addEventListener('click',()=>changeGenre(-1));
+$('gbRight').addEventListener('click',()=>changeGenre(1));
+$('gbUp').addEventListener('click',()=>setStage('MASTER'));
+$('gbDown').addEventListener('click',()=>setStage('MIX'));
+$('gbA').addEventListener('click',()=>setStage('MASTER'));
+$('gbB').addEventListener('click',()=>setStage('MIX'));
+$('gbSelect').addEventListener('click',()=>{live=!live;applySelection();});
+$('gbStart').addEventListener('click',()=>{light=(light+1)%3;applySelection();});
+applySelection();
 })();
 </script>
 </body>
