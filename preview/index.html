@@ -1193,6 +1193,42 @@
   .gb-lcd-screen .gb-screen-head { font-size: 6px; letter-spacing: -0.4px; }
   .gb-lcd-screen .gb-screen-line { font-size: 5.5px; letter-spacing: -0.45px; text-align: left; }
 
+
+
+  /* CONFIGURACIÓN GLOBAL · UI SCALE */
+  #settingsPopover {
+    position: fixed;
+    z-index: 20000;
+    display: none;
+    width: 224px;
+    padding: 13px;
+    border: 1px solid #A855F7;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(29,25,38,.98), rgba(13,14,19,.99));
+    color: #E5E7EB;
+    box-shadow: 0 0 14px rgba(168,85,247,.28), 0 12px 34px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.06);
+    font-family: Inter, sans-serif;
+  }
+  #settingsPopover.open { display: block; }
+  #settingsPopover .ui-scale-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:11px; }
+  #settingsPopover .ui-scale-title { color:#E8C5FF; font-size:11px; font-weight:800; letter-spacing:1.5px; text-shadow:0 0 8px rgba(200,107,255,.35); }
+  #settingsPopover .ui-scale-subtitle { color:#9CA3AF; font-size:9px; font-weight:600; }
+  #settingsPopover .ui-scale-presets { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:12px; }
+  #settingsPopover .ui-scale-preset {
+    min-width:0; padding:7px 2px; border:1px solid #45404F; border-radius:5px;
+    background:linear-gradient(180deg,#292631,#17171E); color:#C9C5D2;
+    font:800 10px Inter,sans-serif; cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 4px rgba(0,0,0,.35);
+    transition:color .15s,border-color .15s,background .15s,box-shadow .15s;
+  }
+  #settingsPopover .ui-scale-preset:hover,
+  #settingsPopover .ui-scale-preset.active { color:#F0D8FF; border-color:#A855F7; background:linear-gradient(180deg,#382548,#21162D); box-shadow:0 0 8px rgba(168,85,247,.3),inset 0 1px 0 rgba(255,255,255,.08); }
+  #settingsPopover .ui-scale-slider-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+  #settingsPopover .ui-scale-slider-row label { color:#A8A3B1; font-size:9px; font-weight:700; letter-spacing:.7px; }
+  #settingsPopover #uiScaleValue { color:#E8C5FF; font:700 12px 'Chakra Petch',sans-serif; text-shadow:0 0 7px rgba(200,107,255,.3); }
+  #settingsPopover #uiScaleSlider { display:block; width:100%; height:14px; margin:0; accent-color:#A855F7; cursor:pointer; }
+  #settingsPopover .ui-scale-range { display:flex; justify-content:space-between; color:#777381; font-size:8px; margin-top:1px; }
+  #settingsPopover button:focus-visible,#settingsPopover input:focus-visible { outline:2px solid #C86BFF; outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -1474,6 +1510,19 @@
     <button id="testSignalBtn" type="button">SEÑAL INTERNA</button>
   </div>
   <span id="micStatus">ENTRADA APAGADA</span>
+</div>
+
+<div id="settingsPopover" role="dialog" aria-label="Configuración de tamaño de interfaz" aria-hidden="true">
+  <div class="ui-scale-heading"><span class="ui-scale-title">UI SCALE</span><span class="ui-scale-subtitle">Tamaño de interfaz</span></div>
+  <div class="ui-scale-presets">
+    <button class="ui-scale-preset" type="button" data-scale="0.75">75%</button>
+    <button class="ui-scale-preset" type="button" data-scale="0.85">85%</button>
+    <button class="ui-scale-preset" type="button" data-scale="0.90">90%</button>
+    <button class="ui-scale-preset" type="button" data-scale="1">100%</button>
+  </div>
+  <div class="ui-scale-slider-row"><label for="uiScaleSlider">ESCALA PERSONALIZADA</label><output id="uiScaleValue" for="uiScaleSlider">100%</output></div>
+  <input id="uiScaleSlider" type="range" min="70" max="110" step="1" value="100" aria-label="Escala de interfaz">
+  <div class="ui-scale-range"><span>70%</span><span>110%</span></div>
 </div>
 
 <script>
@@ -2810,6 +2859,63 @@ $('gbB').addEventListener('click',()=>setStage('MIX'));
 $('gbSelect').addEventListener('click',()=>{live=!live;applySelection();});
 $('gbStart').addEventListener('click',()=>{light=(light+1)%3;applySelection();});
 applySelection();
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var root=document.querySelector('.rack-unit');
+  var popover=document.getElementById('settingsPopover');
+  var slider=document.getElementById('uiScaleSlider');
+  var valueLabel=document.getElementById('uiScaleValue');
+  var triggers=[document.getElementById('settingsBtn'),document.getElementById('miniSettingsBtn')];
+  if(!root||!popover||!slider||!valueLabel)return;
+  var storageKey='latinMetersUiScale';
+  var currentScale=1;
+  try{
+    var saved=localStorage.getItem(storageKey);
+    var parsed=saved===null?1:Number(saved);
+    if(Number.isFinite(parsed))currentScale=Math.min(1.10,Math.max(.70,parsed));
+  }catch(e){}
+  function applyScale(scale,save){
+    currentScale=Math.min(1.10,Math.max(.70,Number(scale)||1));
+    currentScale=Math.round(currentScale*100)/100;
+    root.style.zoom=String(currentScale);
+    slider.value=String(Math.round(currentScale*100));
+    valueLabel.textContent=Math.round(currentScale*100)+'%';
+    popover.querySelectorAll('[data-scale]').forEach(function(button){
+      var active=Math.abs(Number(button.getAttribute('data-scale'))-currentScale)<.001;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',active?'true':'false');
+    });
+    if(save){try{localStorage.setItem(storageKey,String(currentScale));}catch(e){}}
+  }
+  function positionPopover(trigger){
+    var rect=trigger.getBoundingClientRect(),gap=8,pad=8;
+    var width=popover.offsetWidth||224,height=popover.offsetHeight||150;
+    var left=Math.max(pad,Math.min(window.innerWidth-width-pad,rect.right-width));
+    var top=rect.bottom+gap;
+    if(top+height>window.innerHeight-pad)top=rect.top-height-gap;
+    top=Math.max(pad,Math.min(window.innerHeight-height-pad,top));
+    popover.style.left=left+'px';popover.style.top=top+'px';
+  }
+  function closePopover(){popover.classList.remove('open');popover.setAttribute('aria-hidden','true');}
+  function togglePopover(trigger){
+    var wasOpen=popover.classList.contains('open');
+    if(wasOpen){closePopover();return;}
+    popover.classList.add('open');popover.setAttribute('aria-hidden','false');
+    positionPopover(trigger);
+  }
+  triggers.forEach(function(trigger){if(trigger)trigger.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();togglePopover(trigger);});});
+  popover.addEventListener('click',function(event){event.stopPropagation();});
+  document.addEventListener('click',function(event){if(popover.classList.contains('open')&&!popover.contains(event.target)&&triggers.indexOf(event.target)<0&&!triggers.some(function(trigger){return trigger&&trigger.contains(event.target);}))closePopover();});
+  document.addEventListener('keydown',function(event){if(event.key==='Escape')closePopover();});
+  window.addEventListener('resize',function(){if(popover.classList.contains('open')){var activeTrigger=triggers.find(function(trigger){return trigger&&trigger===document.activeElement;})||triggers.find(function(trigger){return trigger&&trigger.getBoundingClientRect().width>0;});if(activeTrigger)positionPopover(activeTrigger);}});
+  window.addEventListener('scroll',function(){if(popover.classList.contains('open'))closePopover();},true);
+  popover.querySelectorAll('[data-scale]').forEach(function(button){button.addEventListener('click',function(){applyScale(button.getAttribute('data-scale'),true);});});
+  slider.addEventListener('input',function(){applyScale(Number(slider.value)/100,true);});
+  applyScale(currentScale,false);
 })();
 </script>
 </body>
