@@ -1210,6 +1210,15 @@
                   <option value="none">NO ESCUCHO UN PROBLEMA TONAL</option>
                 </select>
                 <div class="ai-engineer-intro">SELECCIONA SOLO DESPUÉS DE ESCUCHAR LA VOZ EN CONTEXTO. LOS RANGOS SON PUNTOS DE PARTIDA; NO SON UN ANÁLISIS AUTOMÁTICO DEL TIMBRE.</div>
+                <label class="ai-engineer-intro" for="aiVocalCompConcern">COMPROBACIÓN AUDITIVA · ¿NECESITA CONTROL DE DINÁMICA?</label>
+                <select id="aiVocalCompConcern" class="loud-select" aria-label="Necesidad de compresión vocal confirmada">
+                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
+                  <option value="uneven">SÍ · FRASES / PALABRAS MUY DESIGUALES</option>
+                  <option value="peaks">SÍ · PICOS AISLADOS DEMASIADO ALTOS</option>
+                  <option value="already-controlled">NO · LA DINÁMICA YA ESTÁ CONTROLADA</option>
+                  <option value="uncertain">NO ESTOY SEGURO</option>
+                </select>
+                <div class="ai-engineer-intro">LA COMPRESIÓN NO ES OBLIGATORIA. ESCUCHA LA INTERPRETACIÓN COMPLETA Y CONSERVA SUS MATICES.</div>
               </div>
               <div class="ai-engineer-workflow">
                 <div class="ai-workflow-step ai-step-current">
@@ -1336,6 +1345,8 @@
   var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
   var aiVocalEqConcernSelect=byId('aiVocalEqConcern');
   var aiVocalEqConcern=aiVocalEqConcernSelect?aiVocalEqConcernSelect.value:'pending';
+  var aiVocalCompConcernSelect=byId('aiVocalCompConcern');
+  var aiVocalCompConcern=aiVocalCompConcernSelect?aiVocalCompConcernSelect.value:'pending';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
@@ -2138,6 +2149,7 @@
       context:aiSignalContext,
       vocalSibilanceCheck:aiVocalSibilanceCheck,
       vocalEqConcern:aiVocalEqConcern,
+      vocalCompConcern:aiVocalCompConcern,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
       maxSamplePeakDb:maxSamplePeakDb,
@@ -2186,6 +2198,15 @@
     } else if(!events||!events.profiles) {
       guidance.push('GUÍA VOCAL: calibra el fondo y analiza una toma aislada; los perfiles de eventos todavía no están disponibles.');
     }
+    var comp=snapshot.vocalCompConcern;
+    var compGuidance={
+      uneven:'COMPRESOR VOCAL · PUNTO DE PARTIDA: ratio 2:1–3:1, ataque 10–30 ms y release 50–120 ms. Si tu plugin permite knee, empieza suave. Baja el threshold hasta observar aproximadamente 2–4 dB de gain reduction solo en frases que sobresalen; no persigas una cifra fija. Ajusta el threshold según la interpretación y evita aplastar consonantes/transitorios.',
+      peaks:'COMPRESOR VOCAL · PICOS AISLADOS: empieza con ratio 2:1–3:1, ataque 15–30 ms y release 50–100 ms. Ajusta threshold para que los picos problemáticos produzcan alrededor de 2–3 dB de reducción. Si solo uno o dos picos se disparan, considera primero clip gain/automatización en vez de comprimir toda la toma.',
+      'already-controlled':'COMPRESIÓN: indicaste que la dinámica ya está controlada. No añadas otro compresor por rutina; conserva la interpretación y pasa a comprobar la voz con el beat.',
+      uncertain:'COMPRESIÓN: todavía no está claro si hace falta. Escucha frases suaves y fuertes, revisa el clip gain y no insertes compresión hasta identificar una diferencia que realmente distraiga.'
+    };
+    if(compGuidance[comp])guidance.push(compGuidance[comp]+' Después, ajusta makeup gain para igualar el volumen de bypass, compara la interpretación completa y confirma si mejora. Cambia un parámetro a la vez.');
+    else guidance.push('COMPRESOR VOCAL: escucha frases suaves y fuertes. Confirma si hay variaciones que distraen o picos aislados; no se recomienda comprimir solo porque haya variación natural.');
     var eq=snapshot.vocalEqConcern;
     var eqGuidance={
       muddy:'EQ PARAMÉTRICA · EMBARRO: prueba un recorte amplio de -1 a -3 dB entre 200–500 Hz, Q aproximado 0.7–1.2. Barre dentro del rango y conserva el cuerpo; detente si la voz pierde peso.',
@@ -2304,6 +2325,11 @@
     target.textContent=rows.join('\n');
     target.style.whiteSpace='pre-line';
   }
+  if(aiVocalCompConcernSelect)aiVocalCompConcernSelect.addEventListener('change',function(){
+    aiVocalCompConcern=aiVocalCompConcernSelect.value;
+    renderAiMetricsSnapshot();
+    renderAiDiagnostics();
+  });
   if(aiVocalEqConcernSelect)aiVocalEqConcernSelect.addEventListener('change',function(){
     aiVocalEqConcern=aiVocalEqConcernSelect.value;
     renderAiMetricsSnapshot();
