@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
 <title>LATIN METERS v2.0 | CHASIS</title>
 <style>
   @import url('https://googleapis.com');
@@ -1146,6 +1147,20 @@
     border: 0;
     box-shadow: none;
   }
+
+
+  /* GAME BOY GUIDE · tipografía pixel LCD */
+  .gb-lcd-screen,
+  .gb-lcd-screen .gb-screen-head,
+  .gb-lcd-screen .gb-screen-line {
+    font-family: 'Silkscreen', monospace;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    letter-spacing: -0.3px;
+    text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28);
+  }
+  .gb-lcd-screen .gb-screen-head { font-size: 6.8px; }
+  .gb-lcd-screen .gb-screen-line { font-size: 6.4px; }
 
 </style>
 </head>
