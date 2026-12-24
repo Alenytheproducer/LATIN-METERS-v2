@@ -58,6 +58,29 @@ try{
 
 
   await page.locator('#aiSignalContext').selectOption('vocal');
+  assert.equal(await page.locator('#aiCoachTitle').textContent(),'LIMPIEZA DE VOZ','the coach should show only the current vocal task');
+  assert.match(await page.locator('#aiCoachProgress').textContent(),/PASO 1 DE 7/,'the coach should show discreet progress without listing future tasks');
+  assert.equal(await page.locator('#aiVocalCleanupConcern').isVisible(),false,'legacy vocal controls must be hidden behind the sequential coach');
+  await page.locator('#aiCoachChoice').selectOption('breaths');
+  await page.locator('#aiCoachConfirm').click();
+  assert.match(await page.locator('#aiCoachGuide').textContent(),/2–6 dB/,'the current step should show one concrete cleanup recommendation');
+  assert.equal(await page.locator('#aiVocalCleanupConcern').inputValue(),'breaths','the coach should sync its choice to the existing cleanup logic');
+  await page.locator('#aiCoachResult').selectOption('better');
+  await page.locator('#aiCoachConfirm').click();
+  assert.equal(await page.locator('#aiCoachNext').isDisabled(),false,'next step should unlock only after a better result is confirmed');
+  await page.locator('#aiCoachNext').click();
+  assert.equal(await page.locator('#aiCoachTitle').textContent(),'PLOSIVAS Y GRAVES','the next task should appear only after confirmation');
+  await page.locator('#aiCoachChoice').selectOption('plosives');
+  await page.locator('#aiCoachConfirm').click();
+  await page.locator('#aiCoachResult').selectOption('worse');
+  await page.locator('#aiCoachConfirm').click();
+  assert.equal(await page.locator('#aiCoachNext').isDisabled(),true,'a worse result must block progression');
+  assert.match(await page.locator('#aiCoachStatus').textContent(),/Deshaz únicamente el último cambio/,'a worse result must instruct undoing only the last change');
+  await page.locator('#aiCoachResult').selectOption('help');
+  await page.locator('#aiCoachConfirm').click();
+  assert.equal(await page.locator('#aiCoachNext').isDisabled(),true,'asking for help must not advance the session');
+  await page.locator('#aiVocalCleanupConcern').evaluate(el=>{el.value='pending';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.locator('#aiVocalPlosiveConcern').evaluate(el=>{el.value='pending';el.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#aiAudioPlay').click();
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('ANALIZANDO'),null,{timeout:10000});
   // El tono termina a 1,5 s; calibrar dentro del fondo determinista de aproximadamente -60 dBFS.
@@ -83,29 +106,29 @@ try{
   await page.locator('#aiSignalContext').selectOption('mix');
   assert.equal(await page.locator('#aiVocalBeatConcern').inputValue(),'pending','voice-beat concern must default to pending');
   assert.equal(await page.locator('#aiVocalBeatResult').inputValue(),'pending','voice-beat check must require one adjustment first');
-  await page.locator('#aiVocalBeatConcern').selectOption('buried');
+  await page.locator('#aiVocalBeatConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'buried');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('+1 dB'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/no cambies EQ ni compresión todavía/,'buried voice should receive a single fader-first action');
-  await page.locator('#aiVocalBeatResult').selectOption('worse');
+  await page.locator('#aiVocalBeatResult').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'worse');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('Deshaz únicamente ese cambio'),null,{timeout:3000});
-  await page.locator('#aiVocalBeatResult').selectOption('better');
+  await page.locator('#aiVocalBeatResult').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'better');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('escucha otra sección'),null,{timeout:3000});
   await page.locator('#aiSignalContext').selectOption('vocal');
-  await page.locator('#aiVocalPlosiveConcern').selectOption('plosives');
+  await page.locator('#aiVocalPlosiveConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'plosives');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('2–6 dB'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/No uses un pasa-altos global/,'plosive coach should recommend localized edits');
-  await page.locator('#aiVocalPlosiveConcern').selectOption('low-rumble');
+  await page.locator('#aiVocalPlosiveConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'low-rumble');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('80–150 Hz'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/2–4 dB/,'rumble coach should offer restrained dynamic EQ starting point');
-  await page.locator('#aiVocalPlosiveConcern').selectOption('none');
+  await page.locator('#aiVocalPlosiveConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'none');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No edites ni filtres por rutina'),null,{timeout:3000});
-  await page.locator('#aiVocalCleanupConcern').selectOption('breaths');
+  await page.locator('#aiVocalCleanupConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'breaths');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('2–6 dB'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/clip gain\/automatización/,'breath coach should recommend localized gain edits');
-  await page.locator('#aiVocalCleanupConcern').selectOption('room-noise');
+  await page.locator('#aiVocalCleanupConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'room-noise');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('1.5:1–2:1'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/por debajo de las palabras suaves/,'noise coach should protect quiet words');
-  await page.locator('#aiVocalCleanupConcern').selectOption('natural');
+  await page.locator('#aiVocalCleanupConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'natural');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No limpies por rutina'),null,{timeout:3000});
 
   assert.equal(await page.locator('#aiVocalEqConcern').count(),1,'manual vocal EQ concern control must be present');
@@ -113,36 +136,36 @@ try{
   assert.equal(await page.locator('#aiVocalDeesserMode').count(),1,'advanced de-esser mode control must be present');
   assert.equal(await page.locator('#aiVocalSibilanceZone').count(),1,'advanced sibilance zone control must be present');
   assert.equal(await page.locator('#aiVocalSibilanceCheck').inputValue(),'pending','sibilance decision must default to pending');
-  await page.locator('#aiVocalSibilanceCheck').selectOption('confirmed');
-  await page.locator('#aiVocalDeesserMode').selectOption('split');
-  await page.locator('#aiVocalSibilanceZone').selectOption('low');
+  await page.locator('#aiVocalSibilanceCheck').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'confirmed');
+  await page.locator('#aiVocalDeesserMode').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'split');
+  await page.locator('#aiVocalSibilanceZone').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'low');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('Split Band'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/5–7 kHz/,'de-esser coach should use selected frequency zone');
-  await page.locator('#aiVocalDeesserMode').selectOption('wide');
-  await page.locator('#aiVocalSibilanceZone').selectOption('high');
+  await page.locator('#aiVocalDeesserMode').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'wide');
+  await page.locator('#aiVocalSibilanceZone').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'high');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('Wide Band'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/7–9 kHz/,'de-esser coach should update to upper frequency zone');
 
   assert.equal(await page.locator('#aiVocalCompConcern').inputValue(),'pending','compressor concern must default to pending');
-  await page.locator('#aiVocalCompConcern').selectOption('uneven');
+  await page.locator('#aiVocalCompConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'uneven');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('10–30 ms'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/2–4 dB/,'compressor coach should show restrained gain reduction');
-  await page.locator('#aiVocalCompConcern').selectOption('already-controlled');
+  await page.locator('#aiVocalCompConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'already-controlled');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No añadas otro compresor'),null,{timeout:3000});
   assert.equal(await page.locator('#aiVocalEqConcern').inputValue(),'pending','EQ concern must default to pending');
-  await page.locator('#aiVocalEqConcern').selectOption('muddy');
+  await page.locator('#aiVocalEqConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'muddy');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('200–500 Hz'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/-1 a -3 dB/,'muddy EQ guidance should show conservative starting cut');
-  await page.locator('#aiVocalEqConcern').selectOption('none');
+  await page.locator('#aiVocalEqConcern').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'none');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No hagas cortes ni realces'),null,{timeout:3000});
 
   const initialDiagnostic=await page.locator('#aiDiagnosticReport').textContent();
   if(/PERFIL AGUDO [1-9]/.test(metrics)){
-    await page.locator('#aiVocalSibilanceCheck').selectOption('confirmed');
+    await page.locator('#aiVocalSibilanceCheck').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'confirmed');
     await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('7–9 kHz'),null,{timeout:3000});
     const deEsserGuidance=await page.locator('#aiDiagnosticReport').textContent();
     assert.match(deEsserGuidance,/1–3 dB/,'confirmed sibilance should expose cautious starting reduction');
-    await page.locator('#aiVocalSibilanceCheck').selectOption('not-sibilance');
+    await page.locator('#aiVocalSibilanceCheck').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'not-sibilance');
     await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No uses de-esser'),null,{timeout:3000});
   }else{
     assert.match(initialDiagnostic,/confirma abajo|sibilancias molestas/i,'without confirmed profile, guidance must remain a listening check');
@@ -166,24 +189,24 @@ try{
   assert.match(masterReport,/el medidor no puede garantizar ausencia de saturación audible/,'mastering diagnostic must retain the listening limitation');
 
   assert.equal(await page.locator('#aiMasteringStep').inputValue(),'prep','mastering chain should start at premaster preparation');
-  await page.locator('#aiMasteringStep').selectOption('eq');
+  await page.locator('#aiMasteringStep').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'eq');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('PASO 2 · EQ CORRECTIVA'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/0.5–1.5 dB/,'EQ stage should provide restrained corrective starting values');
-  await page.locator('#aiMasteringResult').selectOption('worse');
+  await page.locator('#aiMasteringResult').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'worse');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('Deshaz únicamente ese cambio'),null,{timeout:3000});
-  await page.locator('#aiMasteringResult').selectOption('pending');
-  await page.locator('#aiMasteringStep').selectOption('limiter');
+  await page.locator('#aiMasteringResult').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'pending');
+  await page.locator('#aiMasteringStep').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'limiter');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('limitador con True Peak'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/−1.0 dBTP/,'limiter stage must specify conservative true-peak ceiling');
-  await page.locator('#aiMasteringStep').selectOption('verify');
+  await page.locator('#aiMasteringStep').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'verify');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('24-bit'),null,{timeout:3000});
   assert.match(await page.locator('#aiMetricsSnapshot').textContent(),/CADENA · VERIFY · RESULTADO PENDING/,'mastering stage and result should be reflected in metrics');
 
   assert.equal(await page.locator('#aiMasteringListenCheck').inputValue(),'pending','mastering listening approval must start unverified');
-  await page.locator('#aiMasteringListenCheck').selectOption('distortion');
+  await page.locator('#aiMasteringListenCheck').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'distortion');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('se reporta distorsión o aspereza'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/No apruebes el máster/,'reported audible distortion must block mastering approval');
-  await page.locator('#aiMasteringListenCheck').selectOption('clean');
+  await page.locator('#aiMasteringListenCheck').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},'clean');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('comprobación manual'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/archivo de distribución codificado/,'clean listening report must still request lossy delivery verification');
   assert.match(await page.locator('#aiMetricsSnapshot').textContent(),/ESCUCHA · CLEAN/,'manual listening status should be visible in the mastering snapshot');
