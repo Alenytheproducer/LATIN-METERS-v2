@@ -1301,7 +1301,7 @@
   ];
   var stereoAvailable = false, sampleRate = 48000;
   var SPECTRUM_BLACKMAN_COHERENT_GAIN=0.42, SPECTRUM_TONE_CORRECTION_DB=-20*Math.log10(SPECTRUM_BLACKMAN_COHERENT_GAIN*0.5), SPECTRUM_TONE_PROMINENCE_DB=12;
-  var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumBinPower = null, spectrumBinPowerReady = false, spectrumPeakHoldUntil = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0;
+  var history = [], spectrumPeak = null, spectrumSmooth = null, spectrumBinPower = null, spectrumBinPowerReady = false, spectrumPeakHoldUntil = null, spectrumLastTime = 0, spectrumReleaseActive = false, spectrumReleaseFrameId = 0, spectrumDisplayCenterDb = null;
   // Fixed-size loudness histograms keep long sessions memory- and CPU-bounded.
   var LOUDNESS_HIST_MIN=-100, LOUDNESS_HIST_MAX=20, INTEGRATED_HIST_STEP=0.001, LRA_HIST_STEP=0.001;
   var integratedHistCount=new Uint32Array(Math.round((LOUDNESS_HIST_MAX-LOUDNESS_HIST_MIN)/INTEGRATED_HIST_STEP)+1);
@@ -1607,8 +1607,9 @@
     var ctx=spectrumCtx,w=330,h=255,padR=32,padB=18,gw=w-padR,gh=h-padB;
     ctx.clearRect(0,0,w,h);
     ctx.font='9px sans-serif';ctx.fillStyle='#71717A';ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
-    var labels=['0 dB','-12','-24','-36','-48','-60'];
-    for(var i=0;i<labels.length;i++){var y=(gh/5)*i+6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillText(labels[i],gw+5,y+3);}
+    var labels=['+24 dB','+12','0','-12','-24'];
+    for(var i=0;i<labels.length;i++){var y=(gh/4)*i+6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.strokeStyle=i===2?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.06)';ctx.stroke();ctx.fillText(labels[i],gw+5,y+3);}
+    ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.fillText('BALANCE RELATIVA',4,11);
     if(!leftFreq&&(!spectrumSmooth||!spectrumSmooth.length)){ctx.fillStyle='#71717A';ctx.textAlign='center';ctx.fillText('ACTIVA EL MICRÓFONO',gw/2,gh/2);ctx.textAlign='left';return;}
     var bins=gw+1,nyquist=sampleRate/2,binHz=sampleRate/(leftAnalyser?leftAnalyser.fftSize:8192),pts=[],peakPts=[];
     var spectrumChannels=[leftFreq,rightFreq].filter(function(data){return !!data;});
@@ -1688,10 +1689,20 @@
         spectrumSmooth[x]=Math.max(-120,smoothVal-3.2*dt);
         spectrumPeak[x]=Math.max(spectrumSmooth[x],Math.max(-120,spectrumPeak[x]-3.2*dt));
       }
-      var y=clamp((0-spectrumSmooth[x])/60,0,1)*gh;
-      var py=clamp((0-spectrumPeak[x])/60,0,1)*gh;
-      pts.push({x:x,y:y});peakPts.push({x:x,y:py});
+      pts.push({x:x,value:spectrumSmooth[x]});peakPts.push({x:x,value:spectrumPeak[x]});
     }
+    if(hasSignal){
+      var centerValues=[];
+      for(var ci=0;ci<pts.length;ci++){if(isFinite(pts[ci].value)&&pts[ci].value>-100)centerValues.push(pts[ci].value);}
+      if(centerValues.length){
+        centerValues.sort(function(a,b){return a-b;});
+        var mid=Math.floor(centerValues.length/2),targetCenter=centerValues.length%2?centerValues[mid]:(centerValues[mid-1]+centerValues[mid])*0.5;
+        var centerAlpha=spectrumDisplayCenterDb===null?1:1-Math.exp(-dt/0.65);
+        spectrumDisplayCenterDb=spectrumDisplayCenterDb===null?targetCenter:spectrumDisplayCenterDb+centerAlpha*(targetCenter-spectrumDisplayCenterDb);
+      }
+    }
+    var displayCenter=spectrumDisplayCenterDb===null?-36:spectrumDisplayCenterDb;
+    for(var dp=0;dp<pts.length;dp++){pts[dp].y=clamp((24-(pts[dp].value-displayCenter))/48,0,1)*gh;peakPts[dp].y=clamp((24-(peakPts[dp].value-displayCenter))/48,0,1)*gh;}
     if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bins;si++){if(spectrumSmooth[si]>-119.5||spectrumPeak[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
     ctx.beginPath();ctx.moveTo(0,gh);for(var p=0;p<pts.length;p++)ctx.lineTo(pts[p].x,pts[p].y);ctx.lineTo(gw,gh);ctx.closePath();
     var grad=ctx.createLinearGradient(0,0,0,gh);grad.addColorStop(0,'rgba(46,230,107,0.28)');grad.addColorStop(1,'rgba(46,230,107,0)');ctx.fillStyle=grad;ctx.fill();
