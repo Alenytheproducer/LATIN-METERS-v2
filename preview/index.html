@@ -1219,6 +1219,8 @@
                 <div class="ai-file-name" id="aiReferenceFileName">NINGUNA REFERENCIA CARGADA</div>
                 <div class="ai-audio-actions"><button id="aiReferenceCompare" type="button" disabled>CALCULAR A/B · IGUALAR LUFS</button></div>
                 <div id="aiReferenceComparison" class="ai-engineer-intro" aria-live="polite">A/B PENDIENTE · CARGA TU PREMASTER Y UNA REFERENCIA. PARA MAYOR PRECISIÓN, COMPARA FRAGMENTOS EQUIVALENTES.</div>
+                <div id="aiTonalEqGuidance" class="ai-engineer-intro" aria-live="polite">GUÍA EQ PENDIENTE · PRIMERO CALCULA LA COMPARACIÓN TONAL.</div>
+                <div class="ai-engineer-intro">GUÍA PARA FRUITY PARAMETRIC EQ 2 · SOLO UN AJUSTE A LA VEZ. LA DIFERENCIA ESPECTRAL NO DEMUESTRA POR SÍ SOLA UN PROBLEMA AUDIBLE. CONFIRMA ESCUCHANDO, USA BYPASS A VOLUMEN IGUALADO Y NO COPIES UNA CURVA COMPLETA.</div>
                 <div class="ai-engineer-intro">LA CORRECCIÓN DE GANANCIA ES SOLO PARA MONITOREO A/B. NO MODIFICA NI EXPORTA TUS ARCHIVOS. ATENÚA LA VERSIÓN MÁS FUERTE; NO LA SUBAS.</div>
               </div>
               <div class="ai-audio-input">
@@ -1489,6 +1491,9 @@
       var tonalMix=measureAiBufferSpectrum(aiAudioBuffer);
       var tonalBands=buildAiTonalReferenceComparison(tonalReference,tonalMix,result.referenceGainDb,result.mixGainDb);
       var tonalGuidance=buildAiTonalComparisonGuidance(tonalBands);
+      var tonalEqGuidance=buildAiTonalEqGuidance(tonalBands);
+      var eqOutput=document.getElementById('aiTonalEqGuidance');
+      if(eqOutput)eqOutput.textContent=tonalEqGuidance;
       var gainText=function(value){return Math.abs(value)<0.05?'0.0 dB (sin ajuste)':value.toFixed(1)+' dB';};
       var status=result.matched?'NIVEL YA IGUALADO (DIFERENCIA ≤0.2 LU).':'NIVEL DISTINTO · ATENÚA SOLO PARA MONITOREO:';
       var tonalText=tonalGuidance.map(function(line){return ' • '+line;}).join(' | ');
@@ -1774,6 +1779,28 @@
     });
     findings.push('LECTURA ORIENTATIVA · compara fragmentos equivalentes y arreglos similares. Diferencias de instrumentación, voz, tonalidad y sección cambian el espectro; no son objetivos de EQ ni una puntuación de calidad.');
     return findings;
+  }
+  function buildAiTonalEqGuidance(bands) {
+    if(!bands||!bands.length)return 'GUÍA EQ NO DISPONIBLE · primero calcula una comparación tonal válida.';
+    var configs={
+      SUB:{frequency:40,range:'30–50 Hz',shape:'campana amplia o low shelf suave',bw:'1.0–1.5 octavas'},
+      BASS:{frequency:85,range:'70–100 Hz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
+      'LOW-MID':{frequency:250,range:'180–350 Hz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
+      MID:{frequency:1000,range:'800 Hz–1.5 kHz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
+      'HIGH-MID':{frequency:4000,range:'3–5 kHz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
+      AIR:{frequency:12000,range:'10–14 kHz',shape:'high shelf suave',bw:'ancho / suave'}
+    };
+    var usable=bands.filter(function(band){return band&&band.differenceDb!==null&&Number.isFinite(band.differenceDb)&&configs[band.key];});
+    if(!usable.length)return 'GUÍA EQ NO DISPONIBLE · faltan datos en las bandas; no inventaremos ajustes.';
+    usable.sort(function(a,b){return Math.abs(b.differenceDb)-Math.abs(a.differenceDb);});
+    var strongest=usable[0],config=configs[strongest.key];
+    if(Math.abs(strongest.differenceDb)<3)return 'SIN AJUSTE TONAL SUGERIDO · ninguna banda supera ±3 dB frente a esta referencia. No ecualices por rutina; escucha y conserva el balance si funciona.';
+    var above=strongest.differenceDb>0;
+    var amount=above?(strongest.key==='SUB'?'-0.5 a -1.0 dB':'-0.5 a -1.5 dB'):(strongest.key==='SUB'?'+0.3 a +0.5 dB':'+0.5 a +1.0 dB');
+    var action=above?'RECORTE INICIAL':'REALCE INICIAL';
+    var caution=above?'Si al escuchar confirmas exceso en esta zona, prueba un recorte pequeño.':'Si al escuchar confirmas que falta esta zona en tu mezcla, prueba un realce pequeño; comprueba headroom y no fuerces subgrave.';
+    if(strongest.key==='SUB'&&!above)caution+=' Antes de realzar 30–50 Hz, verifica kick, bajo y reproducción en un sistema que reproduzca subgrave; puede ser una diferencia de arreglo.';
+    return 'PRIMERA BANDA A REVISAR · '+strongest.label+' ('+(strongest.differenceDb>=0?'+':'')+strongest.differenceDb.toFixed(1)+' dB frente a referencia). '+caution+' En Fruity Parametric EQ 2: '+config.shape+', frecuencia inicial '+config.frequency+' Hz (zona de escucha '+config.range+'), '+action+' '+amount+', BW '+config.bw+'. Es un punto de partida, no un ajuste automático. Haz solo este cambio, iguala volumen con bypass y comprueba otra sección. Si no mejora claramente, deshazlo. Después vuelve a comparar; no ajustes las seis bandas a la vez.';
   }
   function addIntegratedBlock(power) {
     if(!(power>0)||!isFinite(power))return;
