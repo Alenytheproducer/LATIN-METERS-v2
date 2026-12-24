@@ -148,4 +148,22 @@ assert.ok(highNoiseFeatures.rolloff85Hz > lowToneFeatures.rolloff85Hz, 'high-ban
 assert.ok(highNoiseFeatures.zeroCrossingRate > lowToneFeatures.zeroCrossingRate * 5, 'noise should have a much higher zero-crossing rate than a 500 Hz tone');
 assert.equal(eventFeatures(null, timeSamples, analyser, 48000), null, 'missing spectrum must return unavailable');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks)');
+
+const profileMarker = 'function describeAiVocalEventProfile(';
+const profileStart = html.indexOf(profileMarker);
+assert.notEqual(profileStart, -1, 'descriptive vocal event profiler must exist');
+const profileBrace = html.indexOf('{', profileStart);
+let profileDepth = 0, profileEnd = -1;
+for (let i = profileBrace; i < html.length; i++) {
+  if (html[i] === '{') profileDepth++;
+  if (html[i] === '}' && --profileDepth === 0) { profileEnd = i + 1; break; }
+}
+assert.ok(profileEnd > profileBrace, 'vocal event profiler must be complete');
+const profileEvent = vm.runInNewContext('(' + html.slice(profileStart, profileEnd) + ')');
+assert.equal(profileEvent(0.6, 0.55, {centroidHz:5200}), 'highFrequency', 'bright broadband event should be described as high-frequency');
+assert.equal(profileEvent(0.7, 0.12, {centroidHz:1800}), 'midLow', 'lower-centroid broadband event should be described as mid/low');
+assert.equal(profileEvent(0.6, 0.45, {centroidHz:2200}), 'mixed', 'conflicting descriptors should remain mixed');
+assert.equal(profileEvent(0.1, 0.8, {centroidHz:6000}), 'unspecified', 'tonal or low-flatness signal must not be profiled as broadband');
+assert.equal(profileEvent(0.6, null, {centroidHz:6000}), 'unspecified', 'missing high-band data must remain unspecified');
+
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks)');
