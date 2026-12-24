@@ -1709,8 +1709,11 @@
       var spectralReference=fitIntercept+fitSlope*normalizedX;
       var relativeValue=pts[dp].value-spectralReference;
       var relativePeak=peakPts[dp].value-spectralReference;
-      pts[dp].y=clamp((24-relativeValue)/48,0,1)*gh;
-      peakPts[dp].y=clamp((24-relativePeak)/48,0,1)*gh;
+      // Keep the visual trace close to the 0 dB center; this is display-only compression.
+      var displayValue=clamp(relativeValue*0.25,-12,12);
+      var displayPeak=clamp(relativePeak*0.25,-12,12);
+      pts[dp].y=clamp((24-displayValue)/48,0,1)*gh;
+      peakPts[dp].y=clamp((24-displayPeak)/48,0,1)*gh;
     }
     if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bins;si++){if(spectrumSmooth[si]>-119.5||spectrumPeak[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
     ctx.beginPath();ctx.moveTo(0,gh);for(var p=0;p<pts.length;p++)ctx.lineTo(pts[p].x,pts[p].y);ctx.lineTo(gw,gh);ctx.closePath();
