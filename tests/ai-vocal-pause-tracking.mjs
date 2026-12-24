@@ -253,4 +253,37 @@ assert.ok(cleanupCase('pending').some(x=>x.includes('no distingue respiración, 
 
 assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
 
+
+const programRmsMarker='function calculateAiProgramRmsDb(';
+const programRmsStart=html.indexOf(programRmsMarker);
+assert.notEqual(programRmsStart,-1,'full-program RMS helper must exist');
+const programRmsBrace=html.indexOf('{',programRmsStart);
+let programRmsDepth=0,programRmsEnd=-1;
+for(let i=programRmsBrace;i<html.length;i++){if(html[i]==='{')programRmsDepth++;if(html[i]==='}'&&--programRmsDepth===0){programRmsEnd=i+1;break;}}
+assert.ok(programRmsEnd>programRmsBrace,'full-program RMS helper must be complete');
+const programRms=vm.runInNewContext('('+html.slice(programRmsStart,programRmsEnd)+')',{rmsAes17Db:value=>value>0?Math.max(-120,20*Math.log10(value)+3.0103):-120});
+assert.ok(Math.abs(programRms(1,1)-3.0103)<0.001,'full-scale constant signal should use AES17 offset');
+assert.ok(Math.abs(programRms(0.5,1)-(-3.0103))<0.001,'half-amplitude constant signal should be measured correctly');
+assert.equal(programRms(0,100),-120,'digital silence should return the floor');
+assert.equal(programRms(1,0),-120,'missing samples should return the floor');
+assert.equal(programRms(Infinity,10),-120,'invalid accumulated power should be rejected');
+
+const masteringMarker='function buildAiMasteringGuidance(';
+const masteringStart=html.indexOf(masteringMarker);
+assert.notEqual(masteringStart,-1,'mastering guidance helper must exist');
+const masteringBrace=html.indexOf('{',masteringStart);
+let masteringDepth=0,masteringEnd=-1;
+for(let i=masteringBrace;i<html.length;i++){if(html[i]==='{')masteringDepth++;if(html[i]==='}'&&--masteringDepth===0){masteringEnd=i+1;break;}}
+assert.ok(masteringEnd>masteringBrace,'mastering guidance helper must be complete');
+const masteringGuidance=vm.runInNewContext('('+html.slice(masteringStart,masteringEnd)+')');
+const masteringCase=(rms,tp,peak=-2)=>masteringGuidance({context:'premaster',programRmsDbfs:rms,truePeakDbtp:tp,maxSamplePeakDb:peak});
+assert.ok(masteringCase(-8,-1.2)[0].includes('Dentro del rango acordado'),'RMS inside agreed range should be recognized');
+assert.ok(masteringCase(-10,-1.2)[0].includes('por debajo del rango'),'RMS below target should be flagged without automatic limiting');
+assert.ok(masteringCase(-6,-1.2)[0].includes('por encima del rango'),'RMS above target should prompt dynamics listening');
+assert.ok(masteringCase(-8,-0.2)[1].includes('Supera el techo preventivo'),'true peak above -1 dBTP should be flagged');
+assert.ok(masteringCase(-8,-1.2,0)[2].includes('CLIPPING DE MUESTRA'),'sample clipping should fail the technical check');
+assert.ok(masteringCase(null,null)[0].includes('esperando datos'),'missing full-program RMS should remain unavailable');
+assert.ok(masteringCase(-8,-1.2).some(x=>x.includes('no puede garantizar ausencia de saturación audible')),'mastering guidance must not claim distortion can be automatically ruled out');
+assert.deepEqual(Array.from(masteringGuidance({context:'mix',programRmsDbfs:-8,truePeakDbtp:-1,maxSamplePeakDb:-2})),[],'mastering guidance must only run for premaster context');
+
 console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks)');
