@@ -2181,6 +2181,8 @@
       if(p.midLow>0)guidance.push('REVISA '+p.midLow+' evento(s) de perfil medio/grave: escucha si son respiración, plosivas, ruido de sala o parte de la voz. No apliques puerta ni filtro automáticamente.');
       if(p.mixed>0)guidance.push('REVISA '+p.mixed+' evento(s) de perfil mixto: compara el fragmento con el efecto insertado y en bypass.');
       if(p.unspecified>0)guidance.push('HAY '+p.unspecified+' evento(s) sin perfil fiable: requieren escucha manual; no se propone tratamiento automático.');
+    } else if(events&&events.segments===0) {
+      guidance.push('GUÍA VOCAL: todavía no hay eventos de banda ancha sostenidos sobre el umbral. No se justifica recomendar de-esser ni reducción de ruido a partir de estos datos.');
     } else if(!events||!events.profiles) {
       guidance.push('GUÍA VOCAL: calibra el fondo y analiza una toma aislada; los perfiles de eventos todavía no están disponibles.');
     }
