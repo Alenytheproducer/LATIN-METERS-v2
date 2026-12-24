@@ -1213,6 +1213,15 @@
                 <div class="ai-engineer-intro">CADENA ORIENTATIVA, NO UNA RECETA OBLIGATORIA. OMITE CUALQUIER PROCESADOR QUE NO RESUELVA UN PROBLEMA REAL. COMPARA A VOLUMEN IGUALADO.</div>
               </div>
               <div class="ai-audio-input">
+                <div class="ai-engineer-intro">REFERENCIA A/B · CARGA UNA REFERENCIA COMERCIAL Y USA EL AUDIO PRINCIPAL COMO TU PREMASTER. EL ANÁLISIS SE HACE LOCALMENTE EN EL NAVEGADOR.</div>
+                <label class="ai-file-label" for="aiReferenceFile">CARGAR REFERENCIA WAV / MP3</label>
+                <input id="aiReferenceFile" type="file" accept="audio/*">
+                <div class="ai-file-name" id="aiReferenceFileName">NINGUNA REFERENCIA CARGADA</div>
+                <div class="ai-audio-actions"><button id="aiReferenceCompare" type="button" disabled>CALCULAR A/B · IGUALAR LUFS</button></div>
+                <div id="aiReferenceComparison" class="ai-engineer-intro" aria-live="polite">A/B PENDIENTE · CARGA TU PREMASTER Y UNA REFERENCIA. PARA MAYOR PRECISIÓN, COMPARA FRAGMENTOS EQUIVALENTES.</div>
+                <div class="ai-engineer-intro">LA CORRECCIÓN DE GANANCIA ES SOLO PARA MONITOREO A/B. NO MODIFICA NI EXPORTA TUS ARCHIVOS. ATENÚA LA VERSIÓN MÁS FUERTE; NO LA SUBAS.</div>
+              </div>
+              <div class="ai-audio-input">
                 <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
                 <input id="aiAudioFile" type="file" accept="audio/*">
                 <div class="ai-file-name" id="aiAudioFileName">NINGÚN ARCHIVO CARGADO</div>
@@ -1421,6 +1430,7 @@
   var aiAudioPlay = byId('aiAudioPlay');
   var aiAudioStop = byId('aiAudioStop');
   var aiAudioBuffer = null, aiAudioSource = null, aiAudioFileLabel = '';
+  var aiReferenceBuffer=null, aiReferenceFileLabel='';
   var aiAudioFileName = byId('aiAudioFileName'), aiAudioStatus = byId('aiAudioStatus');
   var aiSignalContextSelect = byId('aiSignalContext');
   var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
@@ -1449,6 +1459,37 @@
   var aiMasteringListenCheckSelect=byId('aiMasteringListenCheck');
   var aiMasteringListenCheck=aiMasteringListenCheckSelect?aiMasteringListenCheckSelect.value:'pending';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
+  var aiReferenceFile=byId('aiReferenceFile');
+  var aiReferenceFileName=byId('aiReferenceFileName');
+  var aiReferenceCompareButton=byId('aiReferenceCompare');
+  var aiReferenceComparison=byId('aiReferenceComparison');
+  if(aiReferenceFile)aiReferenceFile.addEventListener('change',async function(){
+    var file=aiReferenceFile.files&&aiReferenceFile.files[0];if(!file)return;
+    if(!/^audio\\//i.test(file.type)&&! /\\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){if(aiReferenceComparison)aiReferenceComparison.textContent='FORMATO DE REFERENCIA NO RECONOCIDO.';return;}
+    aiReferenceBuffer=null;aiReferenceFileLabel=file.name;
+    if(aiReferenceFileName)aiReferenceFileName.textContent=file.name;
+    if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=true;
+    if(aiReferenceComparison)aiReferenceComparison.textContent='DECODIFICANDO REFERENCIA…';
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;var decoder=new AC();
+      aiReferenceBuffer=await decoder.decodeAudioData(await file.arrayBuffer());await decoder.close();
+      if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=!aiAudioBuffer;
+      if(aiReferenceComparison)aiReferenceComparison.textContent='REFERENCIA CARGADA · '+aiReferenceFileLabel+' · '+(aiAudioBuffer?'LISTA PARA COMPARAR':'CARGA TAMBIÉN TU PREMASTER');
+    }catch(err){aiReferenceBuffer=null;if(aiReferenceComparison)aiReferenceComparison.textContent='NO SE PUDO DECODIFICAR LA REFERENCIA.';}
+  });
+  if(aiReferenceCompareButton)aiReferenceCompareButton.addEventListener('click',function(){
+    if(!aiAudioBuffer||!aiReferenceBuffer){if(aiReferenceComparison)aiReferenceComparison.textContent='CARGA TU PREMASTER Y UNA REFERENCIA ANTES DE COMPARAR.';return;}
+    if(aiReferenceComparison)aiReferenceComparison.textContent='ANALIZANDO LOUDNESS INTEGRADO DE AMBOS ARCHIVOS…';
+    try{
+      var reference=measureAiBufferLoudness(aiReferenceBuffer);
+      var mix=measureAiBufferLoudness(aiAudioBuffer);
+      var result=buildAiReferenceComparison(reference,mix);
+      if(!result){if(aiReferenceComparison)aiReferenceComparison.textContent='NO HAY DATOS SUFICIENTES: USA ARCHIVOS O FRAGMENTOS DE AL MENOS 400 ms Y REVISA QUE TENGAN SEÑAL.';return;}
+      var gainText=function(value){return Math.abs(value)<0.05?'0.0 dB (sin ajuste)':value.toFixed(1)+' dB';};
+      var status=result.matched?'NIVEL YA IGUALADO (DIFERENCIA ≤0.2 LU).':'NIVEL DISTINTO · ATENÚA SOLO PARA MONITOREO:';
+      if(aiReferenceComparison)aiReferenceComparison.textContent='REFERENCIA · '+aiReferenceFileLabel+' · '+result.referenceLufs.toFixed(1)+' LUFS-I | PREMASTER · '+aiAudioFileLabel+' · '+result.mixLufs.toFixed(1)+' LUFS-I | DIFERENCIA PREMASTER − REFERENCIA · '+(result.differenceLu>=0?'+':'')+result.differenceLu.toFixed(1)+' LU. '+status+' GANANCIA REFERENCIA: '+gainText(result.referenceGainDb)+' · GANANCIA PREMASTER: '+gainText(result.mixGainDb)+'. OBJETIVO DE MONITOREO: '+result.matchedTargetLufs.toFixed(1)+' LUFS-I. COMPARA TONO, GRAVES, VOZ, DINÁMICA Y ESTÉREO A NIVEL IGUALADO; NO ES UNA PUNTUACIÓN DE CALIDAD.';
+    }catch(err){if(aiReferenceComparison)aiReferenceComparison.textContent='ERROR AL ANALIZAR LA COMPARACIÓN. REVISA LOS ARCHIVOS E INTÉNTALO DE NUEVO.';}
+  });
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
     if(!/^audio\//i.test(file.type)&&! /\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){setAiAudioStatus('FORMATO NO RECONOCIDO');return;}
@@ -1460,6 +1501,7 @@
       var decoded=await decoder.decodeAudioData(await file.arrayBuffer());
       aiAudioBuffer=decoded;await decoder.close();
       if(aiAudioPlay)aiAudioPlay.disabled=false;
+      if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=!aiReferenceBuffer;
       setAiAudioStatus('AUDIO LISTO · '+decoded.numberOfChannels+' CANAL(ES)');
     }catch(err){aiAudioBuffer=null;setAiAudioStatus('NO SE PUDO DECODIFICAR');if(aiAudioFileName)aiAudioFileName.textContent='FORMATO O ARCHIVO NO VÁLIDO';}
   });
@@ -1604,6 +1646,52 @@
       sum += y*y;
     }
     return sum / Math.max(1,data.length);
+  }
+  // Integrated loudness approximation for file-based A/B, using BS.1770 K-weighting,
+  // 400 ms blocks, 100 ms hops, -70 LUFS absolute gate and -10 LU relative gate.
+  function measureAiBufferLoudness(buffer) {
+    if(!buffer||!Number.isFinite(buffer.sampleRate)||buffer.sampleRate<8000)return null;
+    var channels=Math.min(2,Math.max(1,buffer.numberOfChannels||1));
+    var length=Number(buffer.length)||0,rate=buffer.sampleRate;
+    var blockSize=Math.max(1,Math.round(rate*0.4)),hopSize=Math.max(1,Math.round(rate*0.1));
+    if(length<blockSize)return {ready:false,duration:length/rate,integratedLufs:null,programRmsDbfs:null,peakDbfs:null};
+    var left=buffer.getChannelData(0),right=channels>1?buffer.getChannelData(1):null;
+    var filters=makeKFilters(rate),ring=new Float64Array(blockSize),write=0,count=0,sum=0;
+    var sumSquares=0,sampleCount=0,peak=0,blocks=[];
+    for(var i=0;i<length;i++){
+      var l=left[i]||0,r=right?(right[i]||0):0;
+      peak=Math.max(peak,Math.abs(l),Math.abs(r));
+      sumSquares+=(l*l+(right?r*r:0))/(right?2:1);sampleCount++;
+      var yl=filterSample(filters.lHp,filterSample(filters.lShelf,l));
+      var energy=yl*yl;
+      if(right){var yr=filterSample(filters.rHp,filterSample(filters.rShelf,r));energy+=yr*yr;}
+      if(count===blockSize)sum-=ring[write];else count++;
+      ring[write]=energy;sum+=energy;write=(write+1)%blockSize;
+      if(count===blockSize&&(i+1-blockSize)%hopSize===0){
+        var power=sum/blockSize,level=power>0?-0.691+10*Math.log10(power):-120;
+        if(level>=-70)blocks.push(power);
+      }
+    }
+    if(!blocks.length)return {ready:false,duration:length/rate,integratedLufs:null,programRmsDbfs:rmsAes17Db(Math.sqrt(sumSquares/Math.max(1,sampleCount))),peakDbfs:db(peak)};
+    var preliminary=blocks.reduce(function(a,b){return a+b;},0)/blocks.length;
+    var relativeGate=-0.691+10*Math.log10(preliminary)-10;
+    var gate=Math.max(-70,relativeGate),gatedPower=0,gatedCount=0;
+    blocks.forEach(function(power){if(-0.691+10*Math.log10(power)>=gate){gatedPower+=power;gatedCount++;}});
+    var integrated=gatedCount&&gatedPower>0?-0.691+10*Math.log10(gatedPower/gatedCount):null;
+    return {ready:integrated!==null,duration:length/rate,integratedLufs:integrated,programRmsDbfs:rmsAes17Db(Math.sqrt(sumSquares/Math.max(1,sampleCount))),peakDbfs:db(peak),blocks:blocks.length};
+  }
+  function buildAiReferenceComparison(reference,mix) {
+    if(!reference||!mix||!reference.ready||!mix.ready||reference.integratedLufs===null||mix.integratedLufs===null)return null;
+    var target=Math.min(reference.integratedLufs,mix.integratedLufs);
+    return {
+      referenceLufs:reference.integratedLufs,
+      mixLufs:mix.integratedLufs,
+      differenceLu:mix.integratedLufs-reference.integratedLufs,
+      referenceGainDb:target-reference.integratedLufs,
+      mixGainDb:target-mix.integratedLufs,
+      matchedTargetLufs:target,
+      matched:Math.abs(mix.integratedLufs-reference.integratedLufs)<=0.2
+    };
   }
   function addIntegratedBlock(power) {
     if(!(power>0)||!isFinite(power))return;
