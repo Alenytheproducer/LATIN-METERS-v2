@@ -52,6 +52,19 @@ try{
   // El tono vuelve de 5 a 6 s para interrumpir la pausa; luego vuelve el fondo bajo.
   await page.waitForTimeout(5500);
   const metrics=await page.locator('#aiMetricsSnapshot').textContent();
+  assert.equal(await page.locator('#aiVocalSibilanceCheck').count(),1,'manual sibilance confirmation control must be present');
+  assert.equal(await page.locator('#aiVocalSibilanceCheck').inputValue(),'pending','sibilance decision must default to pending');
+  const initialDiagnostic=await page.locator('#aiDiagnosticReport').textContent();
+  if(/PERFIL AGUDO [1-9]/.test(metrics)){
+    await page.locator('#aiVocalSibilanceCheck').selectOption('confirmed');
+    await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('5–9 kHz'),null,{timeout:3000});
+    const deEsserGuidance=await page.locator('#aiDiagnosticReport').textContent();
+    assert.match(deEsserGuidance,/1–3 dB/,'confirmed sibilance should expose cautious starting reduction');
+    await page.locator('#aiVocalSibilanceCheck').selectOption('not-sibilance');
+    await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No uses de-esser'),null,{timeout:3000});
+  }else{
+    assert.match(initialDiagnostic,/confirma abajo|sibilancias molestas/i,'without confirmed profile, guidance must remain a listening check');
+  }
   assert.match(metrics,/VOZ · PAUSAS ≥150 ms [1-9]\d*/,'post-calibration silence must register at least one sustained low-level segment');
   const broadbandMatch=metrics.match(/VOZ · TRAMOS DE BANDA ANCHA ≥150 ms ([1-9]\d*) · DURACIÓN ([0-9.]+) s/);
   assert.ok(broadbandMatch,'synthetic broadband event above the calibrated floor should be reported as a texture candidate. Metrics: '+metrics);
@@ -64,7 +77,7 @@ try{
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
-  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_BROWSER_E2E: PASS');
+  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_AND_SIBILANCE_COACH_BROWSER_E2E: PASS');
   console.log('CALIBRATION:',calibration);
   console.log('MEASURED_FLOOR_DBFS:',measuredFloor,'THRESHOLD_DBFS:',measuredThreshold);
   console.log('METRICS:',metrics.split('\n').filter(x=>x.includes('VOZ · PAUSAS')||x.includes('VOZ · TIEMPO ANALIZADO')).join(' | '));
