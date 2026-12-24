@@ -182,7 +182,11 @@ const guidanceSnapshot = (profiles, segments=Object.values(profiles).reduce((a,b
   context:'vocal', vocalBroadbandCandidates:{segments,profiles}
 });
 const highGuidance = reviewGuidance(guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}));
-assert.ok(highGuidance.some(x=>x.includes('de-esser suave')), 'high-frequency profile should request listening confirmation before optional de-essing');
+assert.ok(highGuidance.some(x=>x.includes('confirma abajo')), 'high-frequency profile must request listening confirmation before suggesting processing');
+const confirmedGuidance = reviewGuidance({...guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}),vocalSibilanceCheck:'confirmed'});
+assert.ok(confirmedGuidance.some(x=>x.includes('5–9 kHz')&&x.includes('1–3 dB')), 'confirmed sibilance should provide cautious de-esser starting ranges');
+const rejectedGuidance = reviewGuidance({...guidanceSnapshot({highFrequency:2,midLow:0,mixed:0,unspecified:0}),vocalSibilanceCheck:'not-sibilance'});
+assert.ok(rejectedGuidance.some(x=>x.includes('No uses de-esser')), 'unconfirmed sibilance must not recommend de-essing');
 const midGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:1,mixed:0,unspecified:0}));
 assert.ok(midGuidance.some(x=>x.includes('plosivas')), 'mid/low profile should prompt listening for plosives and room noise');
 const mixedGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,mixed:1,unspecified:0}));
@@ -191,4 +195,4 @@ const noneGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,m
 assert.ok(noneGuidance[0].includes('No se justifica recomendar'), 'no candidates must not trigger processing recommendations');
 assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 5 vocal review guidance checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 7 vocal review guidance and de-esser coaching checks)');
