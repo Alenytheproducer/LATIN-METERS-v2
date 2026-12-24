@@ -298,7 +298,7 @@ assert.ok(chainEnd>chainBrace,'mastering chain helper must be complete');
 const chainGuidance=vm.runInNewContext('('+html.slice(chainStart,chainEnd)+')');
 const chainCase=(step,result='pending',context='premaster')=>chainGuidance({context,masteringStep:step,masteringResult:result});
 assert.ok(chainCase('prep')[0].includes('sin normalización')&&chainCase('prep')[0].includes('−6 a −3 dBFS'),'premaster preparation must describe optional headroom and unnormalized WAV');
-assert.ok(chainCase('eq')[0].includes('0.5–1.5 dB')&&chainCase('eq')[0].includes('no realces ni filtres por rutina'),'EQ guidance must be conservative and corrective only');
+assert.ok(chainCase('eq')[0].includes('0.5–1.5 dB')&&chainCase('eq')[0].includes('No realces ni filtres por rutina'),'EQ guidance must be conservative and corrective only');
 assert.ok(chainCase('compression')[0].includes('1.5:1–2:1')&&chainCase('compression')[0].includes('0.5–2 dB'),'bus compression must use restrained settings');
 assert.ok(chainCase('saturation')[0].includes('Mix inicial 5–10%')&&chainCase('saturation')[0].includes('no la insertes para alcanzar RMS'),'saturation must be optional and not a loudness shortcut');
 assert.ok(chainCase('clipper')[0].includes('Fruity Soft Clipper')&&chainCase('clipper')[0].includes('1 dB'),'clipper must be optional and conservative');
