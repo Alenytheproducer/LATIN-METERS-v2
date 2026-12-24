@@ -2718,7 +2718,7 @@ function applySelection(){
   $('gbModeLabel').textContent=key+' ['+stage+']';
   $('gbMixLine').textContent='LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax);
   $('gbPeakLine').textContent='RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax);
-  $('gbMasterLine').textContent='PEAK: <= '+fmt(limits.peakMax)+' dBFS | TP: '+fmt(limits.tpMax)+' dBTP';
+  $('gbMasterLine').textContent='PEAK:'+fmt(limits.peakMax)+'DBFS|TP:'+fmt(limits.tpMax);
   $('gbStreamLine').textContent='PLR: '+fmt(limits.plrMin)+' a '+fmt(limits.plrMax)+' dB'+(live?' · LIVE':'');
   $('gbMixLine').style.display='block';
   $('gbPeakLine').style.display='block';
