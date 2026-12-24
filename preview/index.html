@@ -488,6 +488,38 @@
     transform: translateX(-50%);
   }
 
+
+  /* GAME BOY GUIDE: reemplazo visual de TONAL BALANCE, sin tocar los demás módulos */
+  .guide-panel { min-width:0; padding:10px 9px 9px; }
+  .gb-shell { flex:1; min-height:0; padding:8px; border:2px solid #343943; border-radius:13px 13px 18px 18px; background:linear-gradient(145deg,#d8d9c7 0%,#aeb3a0 48%,#858c7e 100%); box-shadow:inset 2px 2px 0 rgba(255,255,255,.55),inset -3px -4px 0 rgba(0,0,0,.22),0 3px 8px #0009; display:flex; flex-direction:column; gap:7px; }
+  .gb-brand-row { display:flex; align-items:center; justify-content:space-between; color:#30372e; font-size:8px; font-weight:900; letter-spacing:1px; }
+  .gb-power { display:flex; align-items:center; gap:4px; font-size:7px; letter-spacing:.7px; }
+  .gb-power i { width:6px; height:6px; border-radius:50%; background:#8a2424; box-shadow:0 0 4px #c33; }
+  .gb-screen { flex:1; min-height:0; padding:8px 8px 6px; border:3px solid #394239; border-radius:5px; background:linear-gradient(145deg,#a9b78a,#87996b); color:#263522; box-shadow:inset 0 2px 8px #26352288,0 1px 0 #fff8; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; display:flex; flex-direction:column; }
+  .gb-screen-head { display:flex; justify-content:space-between; font-size:7px; font-weight:900; letter-spacing:.6px; opacity:.78; }
+  .gb-screen-title { margin:9px 0 5px; font-size:12px; line-height:1.1; font-weight:1000; letter-spacing:.3px; }
+  .gb-screen-copy { font-size:9px; line-height:1.35; font-weight:700; }
+  .gb-screen-rule { height:1px; background:#34452e88; margin:7px 0 5px; }
+  .gb-screen-metric { font-size:8px; line-height:1.35; font-weight:1000; }
+  .gb-screen-foot { margin-top:auto; padding-top:5px; font-size:6px; font-weight:800; opacity:.75; }
+  .gb-controls-row { display:flex; flex-direction:column; gap:3px; }
+  .gb-genre-label { color:#30372e; font-size:7px; font-weight:900; letter-spacing:1px; }
+  .gb-genre-select { width:100%; min-width:0; padding:5px 6px; border:1px solid #51594c; border-radius:4px; background:#d7dbc9; color:#283326; font-size:8px; font-weight:900; outline:none; }
+  .gb-bottom-row { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+  .gb-dpad { display:grid; grid-template-columns:repeat(3,17px); grid-template-rows:repeat(2,15px); gap:1px; }
+  .gb-key { border:1px solid #343943; border-radius:4px; padding:3px 5px; background:linear-gradient(180deg,#555b59,#292e31); color:#f4f2df; font-size:7px; font-weight:900; line-height:1; box-shadow:0 2px 0 #171a1c; cursor:pointer; }
+  .gb-key:active { transform:translateY(1px); box-shadow:0 1px 0 #171a1c; }
+  .gb-dpad .gb-key { padding:1px; font-size:9px; }
+  .gb-dpad-up { grid-column:2; grid-row:1; }
+  .gb-dpad-left { grid-column:1; grid-row:2; }
+  .gb-dpad-down { grid-column:2; grid-row:2; }
+  .gb-dpad-right { grid-column:3; grid-row:2; }
+  .gb-action-keys { display:flex; gap:4px; align-items:center; }
+  .gb-ab { display:flex; gap:3px; transform:rotate(-18deg); }
+  .gb-round-key { width:20px; height:20px; border-radius:50%; padding:0; background:linear-gradient(180deg,#b65370,#742e49); border:1px solid #5c2338; }
+  .gb-system-keys { display:flex; gap:4px; }
+  .gb-system-key { border-radius:8px; padding:3px 5px; font-size:5px; letter-spacing:.3px; }
+
   .tonal-panel {
     background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
     border: 1px solid #633699;
@@ -1149,39 +1181,27 @@
                 <div class="spec-footer">PHASE</div>
               </div>
             </div>
-                        <div class="tonal-panel">
-              <div class="spec-title">TONAL BALANCE</div>
-              <div class="tonal-status-box" id="tonalStatus">SIN SEÑAL</div>
-              <div class="tonal-reference-note" id="tonalReferenceNote">PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO</div>
-              <div class="tonal-grid">
-                <canvas id="tonalCurveCanvas" class="tonal-curve-background" aria-hidden="true"></canvas>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">SUB</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem0"></div>
-                    <div class="tonal-cap" id="tCap0"></div>
-                  </div>
+                        <div class="tonal-panel guide-panel">
+              <div class="spec-title">GAME BOY GUIDE</div>
+              <div class="gb-shell">
+                <div class="gb-brand-row"><span>LATIN METERS</span><span class="gb-power"><i></i> GUIDE</span></div>
+                <div class="gb-screen">
+                  <div class="gb-screen-head"><span>STUDIO COACH</span><span id="gbPage">01 / 03</span></div>
+                  <div class="gb-screen-title" id="gbTitle">MEZCLA LIMPIA</div>
+                  <div class="gb-screen-copy" id="gbCopy">Deja espacio antes del mastering. Evita perseguir volumen durante la mezcla.</div>
+                  <div class="gb-screen-rule"></div>
+                  <div class="gb-screen-metric" id="gbMetric">PREMASTER · RMS −20 a −16 dBFS*</div>
+                  <div class="gb-screen-foot" id="gbFoot">*REFERENCIA ORIENTATIVA</div>
                 </div>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">LOW-MID</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem1"></div>
-                    <div class="tonal-cap" id="tCap1"></div>
-                  </div>
+                <div class="gb-controls-row">
+                  <label class="gb-genre-label" for="gbGenre">GENRE SELECT</label>
+                  <select id="gbGenre" class="gb-genre-select" aria-label="Seleccionar género musical">
+                    <option value="general">GENERAL</option><option value="urban">URBANO</option><option value="pop">POP</option><option value="hiphop">HIP-HOP</option><option value="edm">EDM</option><option value="rock">ROCK / METAL</option><option value="latin">LATINO</option><option value="acoustic">ACÚSTICA / JAZZ</option><option value="classical">CLÁSICA</option>
+                  </select>
                 </div>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">HIGH-MID</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem2"></div>
-                    <div class="tonal-cap" id="tCap2"></div>
-                  </div>
-                </div>
-                <div class="tonal-ch">
-                  <div class="tonal-ch-lbl">AIR</div>
-                  <div class="tonal-rail">
-                    <div class="tonal-purp-stem" id="tStem3"></div>
-                    <div class="tonal-cap" id="tCap3"></div>
-                  </div>
+                <div class="gb-bottom-row">
+                  <div class="gb-dpad" aria-label="Navegación"><button type="button" class="gb-key gb-dpad-up" id="gbUp" aria-label="Anterior">▲</button><button type="button" class="gb-key gb-dpad-left" id="gbLeft" aria-label="Anterior">◀</button><button type="button" class="gb-key gb-dpad-down" id="gbDown" aria-label="Siguiente">▼</button><button type="button" class="gb-key gb-dpad-right" id="gbRight" aria-label="Siguiente">▶</button></div>
+                  <div class="gb-action-keys"><div class="gb-ab"><button type="button" class="gb-key gb-round-key" id="gbB" aria-label="Volver">B</button><button type="button" class="gb-key gb-round-key" id="gbA" aria-label="Avanzar">A</button></div><div class="gb-system-keys"><button type="button" class="gb-key gb-system-key" id="gbSelect">SELECT</button><button type="button" class="gb-key gb-system-key" id="gbStart">START</button></div></div>
                 </div>
               </div>
             </div>
@@ -2320,6 +2340,73 @@
   if(byId("testWave"))byId("testWave").addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
   if(testModeSelect)testModeSelect.addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
   
+
+  // Guía de mezcla/mastering por género. Los rangos son educativos y no objetivos obligatorios.
+  var gbGuides = {
+    general:[
+      ["MEZCLA LIMPIA","Deja margen en el premaster. No persigas el volumen final mientras mezclas.","PREMASTER · RMS −20 a −16 dBFS*","*REFERENCIA, NO REGLA"],
+      ["MASTER FINAL","Busca loudness según el estilo y la canción. Conserva pegada y claridad.","RMS AES17 · NO HAY META UNIVERSAL","ESCUCHA Y COMPARA"],
+      ["EVITA CLIPPING","Controla picos verdaderos y escucha la distorsión. El medidor no sustituye tus oídos.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    urban:[
+      ["MEZCLA URBANA","Cuida el espacio para kick y bajo. Mantén la voz clara y al frente.","PREMASTER · RMS −20 a −16 dBFS*","*REFERENCIA ORIENTATIVA"],
+      ["MASTER URBANO","Un master denso puede funcionar si conserva transientes, graves definidos y voz limpia.","RMS AES17 · −9 a −7 dB*","*OBJETIVO EXIGENTE, NO OBLIGATORIO"],
+      ["REVISA EL PICO","Evita clipping audible. Comprueba el True Peak después del limitador.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    pop:[
+      ["MEZCLA POP","Prioriza voz estable, bajo controlado y balance entre instrumentos y efectos.","PREMASTER · DEJA HEADROOM","NO COMPITAS POR LOUDNESS AÚN"],
+      ["MASTER POP","Adapta la dinámica al arreglo: íntimo en versos, más energía en coros.","LUFS / RMS · SEGÚN REFERENCIA","COMPARA A IGUAL VOLUMEN"],
+      ["PICOS LIMPIOS","Controla sibilancia, transientes y true peaks sin apagar la mezcla.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    hiphop:[
+      ["MEZCLA HIP-HOP","Dale espacio al kick y al bajo; conserva el golpe de caja y la inteligibilidad vocal.","PREMASTER · DEJA HEADROOM","EVITA LIMITAR DE MÁS"],
+      ["MASTER HIP-HOP","La densidad depende del beat y la interpretación. Conserva groove y transientes.","RMS / LUFS · SEGÚN REFERENCIA","NO HAY NÚMERO ÚNICO"],
+      ["GRAVES CONTROLADOS","Revisa subgrave, distorsión y picos verdaderos en el sistema y auriculares.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    edm:[
+      ["MEZCLA EDM","Controla kick, sub y capas laterales. Comprueba el headroom en drops densos.","PREMASTER · DEJA HEADROOM","REVISA EL LOW END"],
+      ["MASTER EDM","La densidad puede ser alta, pero evita aplastar el groove y los transientes.","LUFS / RMS · SEGÚN SUBGÉNERO","COMPARA CON REFERENCIAS"],
+      ["PICOS Y LIMITADOR","Escucha bombeo, clipping y pérdida de pegada al limitar.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    rock:[
+      ["MEZCLA ROCK","Conserva dinámica de batería y guitarras. Evita que el muro de sonido tape la voz.","PREMASTER · DEJA HEADROOM","CUIDA LOS TRANSIENTES"],
+      ["MASTER ROCK","El nivel depende del subgénero y la estética. No sacrifiques energía por un RMS alto.","RMS / LUFS · SEGÚN REFERENCIA","NO HAY META UNIVERSAL"],
+      ["CONTROL DE PICOS","Revisa caja, platos y guitarras densas para evitar aspereza y clipping.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    latin:[
+      ["MEZCLA LATINA","Equilibra percusión, bajo y voz principal. Mantén cada elemento definido y con espacio.","PREMASTER · DEJA HEADROOM","EL ARREGLO MANDA"],
+      ["MASTER LATINO","Salsa, bachata, merengue y otros estilos tienen dinámicas distintas.","RMS / LUFS · SEGÚN ESTILO","NO USES UNA SOLA META"],
+      ["PICOS LIMPIOS","Controla transientes de percusión y true peaks después del procesamiento.","TRUE PEAK · ≤ −1 dBTP**","**GUÍA CONSERVADORA"]
+    ],
+    acoustic:[
+      ["MEZCLA NATURAL","Prioriza balance, ruido bajo y dinámica real. Evita compresión innecesaria.","PREMASTER · CONSERVA DINÁMICA","ESCUCHA EN CONTEXTO"],
+      ["MASTER NATURAL","Jazz y acústica suelen beneficiarse de mayor rango dinámico.","RMS / LUFS · SEGÚN INTERPRETACIÓN","NO PERSIGAS VOLUMEN"],
+      ["PICOS Y ESPACIO","Mantén transientes naturales y revisa los picos verdaderos.","TRUE PEAK · SEGÚN DESTINO","EVITA CLIPPING"]
+    ],
+    classical:[
+      ["MEZCLA CLÁSICA","Respeta los contrastes musicales, la profundidad y el rango dinámico.","DINÁMICA · PRIORIDAD ALTA","NO COMPRIMAS POR COSTUMBRE"],
+      ["MASTER CLÁSICO","El nivel final depende de la obra, la interpretación y el destino de publicación.","RMS / LUFS · SIN META FIJA","CONSERVA LOS MATICES"],
+      ["PICOS LIMPIOS","Evita clipping y procesa con moderación para preservar la naturalidad.","TRUE PEAK · SEGÚN DESTINO","ESCUCHA LA OBRA COMPLETA"]
+    ]
+  };
+  var gbGenre=byId('gbGenre'),gbStep=0,gbMode='MIX';
+  function renderGameBoyGuide(){
+    if(!gbGenre)return;
+    var pages=gbGuides[gbGenre.value]||gbGuides.general;
+    var page=pages[gbStep%pages.length];
+    setText('gbPage',String(gbStep%pages.length+1).padStart(2,'0')+' / 03');
+    setText('gbTitle',page[0]);setText('gbCopy',page[1]);setText('gbMetric',page[2]);setText('gbFoot',page[3]);
+    var head=document.querySelector('.gb-screen-head span:first-child');
+    if(head)head.textContent=gbMode==='MIX'?'MIX GUIDE':'MASTER GUIDE';
+  }
+  function gbMove(delta){gbStep=(gbStep+delta+3)%3;renderGameBoyGuide();}
+  if(gbGenre)gbGenre.addEventListener('change',function(){gbStep=0;renderGameBoyGuide();});
+  [['gbA',1],['gbRight',1],['gbDown',1],['gbB',-1],['gbLeft',-1],['gbUp',-1]].forEach(function(item){var key=byId(item[0]);if(key)key.addEventListener('click',function(){gbMove(item[1]);});});
+  var gbStart=byId('gbStart'),gbSelect=byId('gbSelect');
+  if(gbStart)gbStart.addEventListener('click',function(){gbStep=0;gbMode='MIX';renderGameBoyGuide();});
+  if(gbSelect)gbSelect.addEventListener('click',function(){gbMode=gbMode==='MIX'?'MASTER':'MIX';gbStep=gbMode==='MIX'?0:1;renderGameBoyGuide();});
+  renderGameBoyGuide();
+
   var rackUnit=document.querySelector('.rack-unit');
   var modeMini=byId('btnModeMini'),modeNorm=byId('btnModeNorm');
   var miniStay=byId('miniStayBtn'),miniToNorm=byId('miniToNormBtn');
