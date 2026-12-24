@@ -57,6 +57,7 @@ try{
   assert.equal(await page.locator('#aiVocalCompConcern').count(),1,'manual compressor concern control must be present');
   assert.equal(await page.locator('#aiVocalDeesserMode').count(),1,'advanced de-esser mode control must be present');
   assert.equal(await page.locator('#aiVocalSibilanceZone').count(),1,'advanced sibilance zone control must be present');
+  assert.equal(await page.locator('#aiVocalSibilanceCheck').inputValue(),'pending','sibilance decision must default to pending');
   await page.locator('#aiVocalSibilanceCheck').selectOption('confirmed');
   await page.locator('#aiVocalDeesserMode').selectOption('split');
   await page.locator('#aiVocalSibilanceZone').selectOption('low');
@@ -79,7 +80,7 @@ try{
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/-1 a -3 dB/,'muddy EQ guidance should show conservative starting cut');
   await page.locator('#aiVocalEqConcern').selectOption('none');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No hagas cortes ni realces'),null,{timeout:3000});
-  assert.equal(await page.locator('#aiVocalSibilanceCheck').inputValue(),'pending','sibilance decision must default to pending');
+
   const initialDiagnostic=await page.locator('#aiDiagnosticReport').textContent();
   if(/PERFIL AGUDO [1-9]/.test(metrics)){
     await page.locator('#aiVocalSibilanceCheck').selectOption('confirmed');
