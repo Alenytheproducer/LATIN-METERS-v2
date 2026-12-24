@@ -1484,6 +1484,8 @@
   var shortEnergyRing = null, shortEnergyWrite = 0, shortEnergyCount = 0, shortEnergySum = 0;
   var blockSamples = 0, hopSamples = 0, maxHopSamples = 0, shortBlockSamples = 0;
   var truePeakBufferL = null, truePeakBufferR = null;
+  // RMS de programa completo: promedio de potencia por frame, canales normalizados.
+  var aiProgramRmsSumSquares=0, aiProgramRmsSamples=0;
 
   function byId(id) { return document.getElementById(id); }
   function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
@@ -2099,6 +2101,7 @@
     }
   }
   function setupLoudnessProcessor() {
+    aiProgramRmsSumSquares=0;aiProgramRmsSamples=0;
     blockSamples=Math.max(1,Math.round(sampleRate*0.4));
     hopSamples=Math.max(1,Math.round(sampleRate*0.1));
     maxHopSamples=Math.max(1,Math.round(sampleRate*0.01));
@@ -2130,6 +2133,9 @@
       var output=event.outputBuffer;
       for(var o=0;o<output.numberOfChannels;o++)output.getChannelData(o).fill(0);
       for(var i=0;i<l.length;i++) {
+        var framePower=l[i]*l[i];
+        if(r)framePower=(framePower+r[i]*r[i])*0.5;
+        aiProgramRmsSumSquares+=framePower;aiProgramRmsSamples++;
         var yl=filterSample(kFilters.lHp,filterSample(kFilters.lShelf,l[i]));
         var energy=yl*yl;
         if(r) {
@@ -2225,6 +2231,7 @@
       maxSamplePeakDb:maxSamplePeakDb,
       truePeakDbtp:maxTruePeakDb>-119.9?maxTruePeakDb:null,
       rmsDbfs:rmsCombined>0?rmsAes17Db(rmsCombined):null,
+      programRmsDbfs:aiProgramRmsSamples>0?calculateAiProgramRmsDb(aiProgramRmsSumSquares,aiProgramRmsSamples):null,
       integratedLufs:integratedLufs,
       shortTermLufs:shortTermLufs,
       plrDb:plrDb,
@@ -2247,6 +2254,11 @@
         stereo:stereoAvailable&&correlation!==null
       }
     };
+  }
+  // RMS de programa completo con convención AES17: una senoide a escala completa lee 0 dBFS.
+  function calculateAiProgramRmsDb(sumSquares,sampleCount) {
+    if(!(sumSquares>0)||!(sampleCount>0)||!isFinite(sumSquares)||!isFinite(sampleCount))return -120;
+    return rmsAes17Db(Math.sqrt(sumSquares/sampleCount));
   }
   // Convierte perfiles medidos en una siguiente comprobación auditiva, no en un diagnóstico automático.
   function buildAiVocalReviewGuidance(snapshot) {
@@ -2337,6 +2349,27 @@
     if(steps[concern])return [steps[concern]+' Después, selecciona el resultado de esta comprobación; no se propone un segundo ajuste hasta verificar este.'];
     return ['INTEGRACIÓN VOZ + BEAT · Reproduce una sección completa y escucha a volumen moderado. Selecciona el problema principal; el analizador de nivel/espectro no puede decidir por sí solo si la voz está enterrada, enmascarada o bien integrada.'];
   }
+  function buildAiMasteringGuidance(snapshot) {
+    if(!snapshot||snapshot.context!=='premaster')return [];
+    var notes=[];
+    if(snapshot.programRmsDbfs===null){
+      notes.push('RMS DE PROGRAMA COMPLETO · esperando datos suficientes. El RMS instantáneo de ventana no se usa para certificar el objetivo.');
+    }else if(snapshot.programRmsDbfs < -9){
+      notes.push('OBJETIVO RMS · '+snapshot.programRmsDbfs.toFixed(1)+' dB RMS AES17. Está por debajo del rango acordado (−9 a −7 dB RMS). No subas el limitador todavía: primero confirma que la mezcla no tenga graves/medios acumulados ni picos aislados.');
+    }else if(snapshot.programRmsDbfs > -7){
+      notes.push('OBJETIVO RMS · '+snapshot.programRmsDbfs.toFixed(1)+' dB RMS AES17. Está por encima del rango acordado. No es automáticamente un error, pero comprueba que la densidad no haya reducido pegada ni introducido distorsión.');
+    }else{
+      notes.push('OBJETIVO RMS · '+snapshot.programRmsDbfs.toFixed(1)+' dB RMS AES17. Dentro del rango acordado de −9 a −7 dB RMS. Esto por sí solo no certifica loudness comercial ni calidad sonora.');
+    }
+    if(snapshot.truePeakDbtp===null)notes.push('TRUE PEAK · esperando una medición válida.');
+    else if(snapshot.truePeakDbtp > -1)notes.push('TRUE PEAK · '+snapshot.truePeakDbtp.toFixed(1)+' dBTP. Supera el techo preventivo de −1.0 dBTP; reduce el nivel de salida/ceiling y vuelve a medir con oversampling.');
+    else notes.push('TRUE PEAK · '+snapshot.truePeakDbtp.toFixed(1)+' dBTP. Dentro del techo preventivo de −1.0 dBTP. Comprueba también codificación con pérdida si el destino lo requiere.');
+    if(snapshot.maxSamplePeakDb>=0)notes.push('CLIPPING DE MUESTRA · se alcanzó 0 dBFS o más. No se considera aprobado; revisa ganancia antes del limitador.');
+    else if(snapshot.maxSamplePeakDb>-120)notes.push('PICOS DE MUESTRA · máximo '+snapshot.maxSamplePeakDb.toFixed(1)+' dBFS, sin alcanzar 0 dBFS en la captura analizada.');
+    notes.push('DISTORSIÓN · el medidor no puede garantizar ausencia de saturación audible. Escucha kick, bajo, voz, agudos y transitorios; compara bypass a volumen igualado. No fuerces el RMS si aparecen aspereza, bombeo o pérdida de pegada.');
+    notes.push('LUFS-I / LUFS-S y PLR se muestran como medidas complementarias; no se convierten en un objetivo universal ni se sustituyen por RMS.');
+    return notes;
+  }
   function evaluateAiDiagnostics(snapshot) {
     var findings=[];
     var contextNotes={
@@ -2349,6 +2382,9 @@
     findings.push(contextNotes[snapshot.context]||contextNotes.unknown);
     if(snapshot.durationSeconds<0.4) {
       return {state:'incomplete',findings:findings.concat(['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.'])};
+    }
+    if(snapshot.context==='premaster') {
+      buildAiMasteringGuidance(snapshot).forEach(function(item){findings.push(item);});
     }
     if(snapshot.context==='mix') {
       findings.push('COMPROBACIÓN DE INTEGRACIÓN · las métricas técnicas no determinan el balance perceptivo entre voz y beat. Escucha ambas señales juntas y utiliza una sola comprobación auditiva cada vez.');
@@ -2412,7 +2448,8 @@
       'CONTEXTO · '+(contextLabels[snapshot.context]||contextLabels.unknown),
       'SEÑAL · '+snapshot.channels+' canal(es) · '+snapshot.durationSeconds.toFixed(1)+' s',
       'PEAK '+fmt(snapshot.peakDbfs,' dBFS')+'  |  TRUE PEAK '+fmt(snapshot.truePeakDbtp,' dBTP'),
-      'RMS '+fmt(snapshot.rmsDbfs,' dBFS')+'  |  LUFS-I '+fmt(snapshot.integratedLufs,' LUFS'),
+      'RMS VENTANA '+fmt(snapshot.rmsDbfs,' dBFS')+'  |  RMS PROGRAMA '+fmt(snapshot.programRmsDbfs,' dB RMS AES17'),
+      'LUFS-I '+fmt(snapshot.integratedLufs,' LUFS')+'  |  LUFS-S '+fmt(snapshot.shortTermLufs,' LUFS'),
       'LUFS-S '+fmt(snapshot.shortTermLufs,' LUFS')+'  |  PLR '+fmt(snapshot.plrDb,' dB'),
       'CORRELACIÓN '+(snapshot.correlation===null?'NO DISPONIBLE':snapshot.correlation.toFixed(2)),
       'BANDAS ESPECTRALES · NIVEL MEDIO POR BIN (dB):'
@@ -2438,6 +2475,7 @@
       rows.push('VOZ · FACTOR DE CRESTA MÁX. '+fmt(snapshot.vocalRmsStats.maxCrestDb,' dB')+' · '+snapshot.vocalRmsStats.windows+' ventanas solapadas');
     }
     snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
+    if(snapshot.context==='premaster')rows.push('OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP');
     rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
     if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
     if(!snapshot.readiness.integrated)rows.push('NOTA: LUFS integrado aún no disponible; resultado provisional.');
