@@ -1941,9 +1941,12 @@
       for(var i=0;i<sampleCount;i++){
         var sampleIndex=sampleCount===1?0:Math.round(i*lastIndex/(sampleCount-1));
         var L=leftTime[sampleIndex],R=hasRight?rightTime[sampleIndex]:L;
-        var mid=(L+R)*0.7071,side=Math.abs(L-R)*0.7071,balance=(R-L)*0.7071;
-        var px=cx+(Math.tanh(balance*2.1)/Math.tanh(2.1))*r*0.92+(Math.random()-0.5)*0.7;
-        var py=cy+(Math.tanh((side-mid)*2.1)/Math.tanh(2.1))*r*0.92+(Math.random()-0.5)*0.7;
+        var absL=Math.abs(L),absR=Math.abs(R);
+        var midEnergy=Math.abs(L+R)*0.7071;
+        var sideEnergy=Math.abs(L-R)*0.7071;
+        var lrPan=(absR-absL);
+        var px=cx+(Math.tanh(lrPan*2.4)/Math.tanh(2.4))*r*0.90;
+        var py=cy+(Math.tanh((sideEnergy-midEnergy)*2.2)/Math.tanh(2.2))*r*0.90;
         var pointColor=L*R<0?'rgba(255, 42, 85, 0.92)':(side>mid*0.55?'rgba(192, 38, 211, 0.88)':'rgba(0, 255, 136, 0.85)');
         var pointSize=1.3+Math.random()*0.9;
         ctx.fillStyle=pointColor;ctx.shadowColor=pointColor;ctx.shadowBlur=mini?2.5:5;
@@ -2494,6 +2497,9 @@
     vectorCorrelationSmooth=null;vectorLowCorrelationSmooth=null;vectorRmsSmooth=0;vectorRingSeveritySmooth=0;
     if(vectorTestButton){vectorTestButton.textContent='TEST: '+mode;vectorTestButton.classList.add('active');}
     if(micStatus)micStatus.textContent='VECTORSCOPE · TEST '+mode;
+    [vectorCanvas,miniVectorCanvas].forEach(function(canvas){
+      if(canvas){var clearCtx=canvas.getContext('2d');if(clearCtx){clearCtx.save();clearCtx.setTransform(1,0,0,1,0,0);clearCtx.fillStyle='#0b0e14';clearCtx.fillRect(0,0,canvas.width,canvas.height);clearCtx.restore();}}
+    });
     if(!frameId)loop();
   }
   if(vectorTestButton){
