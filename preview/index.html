@@ -2195,6 +2195,91 @@
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
+    if(showWave){
+      if(!drawMiniWave.waveCanvas){
+        drawMiniWave.waveCanvas=document.createElement('canvas');
+        drawMiniWave.waveCanvas.width=gw;
+        drawMiniWave.waveCanvas.height=h;
+      }
+      var waveCanvas=drawMiniWave.waveCanvas;
+      if(waveCanvas.width!==gw||waveCanvas.height!==h){
+        waveCanvas.width=gw;
+        waveCanvas.height=h;
+      }
+      var waveCtx=waveCanvas.getContext('2d');
+      waveCtx.clearRect(0,0,gw,h);
+      var waveGrad=waveCtx.createLinearGradient(0,0,0,h);
+      waveGrad.addColorStop(0.00,'#ff2a55');
+      waveGrad.addColorStop(0.165,'#ff2a55');
+      waveGrad.addColorStop(0.175,'#cbd5e1');
+      waveGrad.addColorStop(0.50,'#9ca3af');
+      waveGrad.addColorStop(0.825,'#cbd5e1');
+      waveGrad.addColorStop(0.835,'#ff2a55');
+      waveGrad.addColorStop(1.00,'#ff2a55');
+      waveCtx.save();
+      waveCtx.beginPath();
+      waveCtx.rect(0,0,gw,h);
+      waveCtx.clip();
+      waveCtx.fillStyle='rgba(200, 107, 255, 0.22)';
+      waveCtx.beginPath();
+      for(var fillTopX=0;fillTopX<267;fillTopX++){
+        var fillTopY=mapWaveY(waveMax[fillTopX]);
+        if(fillTopX===0)waveCtx.moveTo(fillTopX,fillTopY);else waveCtx.lineTo(fillTopX,fillTopY);
+      }
+      waveCtx.lineTo(gw-1,mid);
+      waveCtx.lineTo(0,mid);
+      waveCtx.closePath();
+      waveCtx.fill();
+      waveCtx.beginPath();
+      for(var fillBottomX=0;fillBottomX<267;fillBottomX++){
+        var fillBottomY=mapWaveY(waveMin[fillBottomX]);
+        if(fillBottomX===0)waveCtx.moveTo(fillBottomX,fillBottomY);else waveCtx.lineTo(fillBottomX,fillBottomY);
+      }
+      waveCtx.lineTo(gw-1,mid);
+      waveCtx.lineTo(0,mid);
+      waveCtx.closePath();
+      waveCtx.fill();
+      waveCtx.strokeStyle=waveGrad;
+      waveCtx.lineWidth=1.25;
+      waveCtx.lineJoin='round';
+      waveCtx.shadowColor='rgba(203, 213, 225, 0.25)';
+      waveCtx.shadowBlur=2.5;
+      waveCtx.beginPath();
+      for(var x=0;x<267;x++){
+        var yTop=mapWaveY(waveMax[x]);
+        if(x===0)waveCtx.moveTo(x,yTop);else waveCtx.lineTo(x,yTop);
+      }
+      waveCtx.stroke();
+      waveCtx.beginPath();
+      for(var lowerX=0;lowerX<267;lowerX++){
+        var yBot=mapWaveY(waveMin[lowerX]);
+        if(lowerX===0)waveCtx.moveTo(lowerX,yBot);else waveCtx.lineTo(lowerX,yBot);
+      }
+      waveCtx.stroke();
+      waveCtx.restore();
+      waveCtx.save();
+      waveCtx.globalCompositeOperation='destination-in';
+      var edgeFade=waveCtx.createLinearGradient(0,0,gw,0);
+      edgeFade.addColorStop(0.0,'rgba(255,255,255,0)');
+      edgeFade.addColorStop(0.15,'rgba(255,255,255,1)');
+      edgeFade.addColorStop(0.85,'rgba(255,255,255,1)');
+      edgeFade.addColorStop(1.0,'rgba(255,255,255,0)');
+      waveCtx.fillStyle=edgeFade;
+      waveCtx.fillRect(0,0,gw,h);
+      waveCtx.restore();
+      if(!hasSignal&&drawMiniWave.waveFadeProgress>0){
+        var exitBoundary=gw*drawMiniWave.waveFadeProgress;
+        waveCtx.save();
+        waveCtx.globalCompositeOperation='destination-out';
+        var exitFade=waveCtx.createLinearGradient(0,0,Math.max(1,exitBoundary),0);
+        exitFade.addColorStop(0,'rgba(0,0,0,1)');
+        exitFade.addColorStop(1,'rgba(0,0,0,0)');
+        waveCtx.fillStyle=exitFade;
+        waveCtx.fillRect(0,0,gw,h);
+        waveCtx.restore();
+      }
+      ctx.drawImage(waveCanvas,0,0);
+    }
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
     ctx.lineWidth=0.85;
@@ -2210,68 +2295,6 @@
     ctx.textAlign='left';
     ctx.fillText('0 dB',gw+5,top+2.5);
     ctx.fillText('0 dB',gw+5,bot+2.5);
-    if(showWave){
-      var waveGrad=ctx.createLinearGradient(0,0,0,h);
-      waveGrad.addColorStop(0.00,'#ff2a55');
-      waveGrad.addColorStop(0.165,'#ff2a55');
-      waveGrad.addColorStop(0.175,'#cbd5e1');
-      waveGrad.addColorStop(0.50,'#9ca3af');
-      waveGrad.addColorStop(0.825,'#cbd5e1');
-      waveGrad.addColorStop(0.835,'#ff2a55');
-      waveGrad.addColorStop(1.00,'#ff2a55');
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0,0,gw,h);
-      ctx.clip();
-      ctx.fillStyle='rgba(200, 107, 255, 0.22)';
-      ctx.beginPath();
-      for(var fillTopX=0;fillTopX<267;fillTopX++){
-        var fillTopY=mapWaveY(waveMax[fillTopX]);
-        if(fillTopX===0)ctx.moveTo(fillTopX,fillTopY);else ctx.lineTo(fillTopX,fillTopY);
-      }
-      ctx.lineTo(gw-1,mid);
-      ctx.lineTo(0,mid);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      for(var fillBottomX=0;fillBottomX<267;fillBottomX++){
-        var fillBottomY=mapWaveY(waveMin[fillBottomX]);
-        if(fillBottomX===0)ctx.moveTo(fillBottomX,fillBottomY);else ctx.lineTo(fillBottomX,fillBottomY);
-      }
-      ctx.lineTo(gw-1,mid);
-      ctx.lineTo(0,mid);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle=waveGrad;
-      ctx.lineWidth=1.25;
-      ctx.lineJoin='round';
-      ctx.shadowColor='rgba(203, 213, 225, 0.25)';
-      ctx.shadowBlur=2.5;
-      ctx.beginPath();
-      for(var x=0;x<267;x++){
-        var yTop=mapWaveY(waveMax[x]);
-        if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
-      }
-      ctx.stroke();
-      ctx.beginPath();
-      for(var lowerX=0;lowerX<267;lowerX++){
-        var yBot=mapWaveY(waveMin[lowerX]);
-        if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
-      }
-      ctx.stroke();
-      ctx.restore();
-      if(!hasSignal){
-        var fadeBoundary=gw*(1-drawMiniWave.waveFadeProgress);
-        ctx.save();
-        ctx.globalCompositeOperation='destination-out';
-        var fadeMask=ctx.createLinearGradient(fadeBoundary,0,Math.min(gw,fadeBoundary+22),0);
-        fadeMask.addColorStop(0,'rgba(0,0,0,0)');
-        fadeMask.addColorStop(1,'rgba(0,0,0,1)');
-        ctx.fillStyle=fadeMask;
-        ctx.fillRect(0,0,gw,h);
-        ctx.restore();
-      }
-    }
   }
   function drawTonalCurve() {
     var canvas=byId('tonalCurveCanvas');
