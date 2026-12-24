@@ -1444,7 +1444,7 @@
           </div>
           <div class="mini-vst-stack">
             <button class="mini-settings-btn" id="miniSettingsBtn" type="button" title="Configuración" aria-label="Configuración"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 1.7-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.4v-.2a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.7-1.7.06-.06A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.56-1.03H6v-2.4h.84A1.7 1.7 0 0 0 8.4 10a1.7 1.7 0 0 0-.34-1.88L8 8.06l1.7-1.7.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.67 5.2V5h2.4v.2a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.7 1.7-.06.06A1.7 1.7 0 0 0 19.34 10a1.7 1.7 0 0 0 1.56 1.03H21v2.4h-.1A1.7 1.7 0 0 0 19.4 15Z"></path></svg></button>
-            <div class="mini-mix-ok">MIX: OK</div>
+            <div class="mini-mix-ok" id="mini-mix-status">MIX: OK</div>
           </div>
         </div>
       </div>
@@ -1798,6 +1798,44 @@
     paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax,'#34EE77');
     paint(['rmsReadout','miniRmsVal'],isFinite(rmsVal)&&rmsVal>limits.rmsMax,'#34EE77');
     paint(['plrReadout','miniPlrVal'],signalActive&&plrVal!==null&&isFinite(plrVal)&&plrVal<limits.plrMin,'#34EE77');
+  }
+  function updateMiniMixStatus(lufsVal,samplePeakDb,rmsVal,plrVal,phaseVal){
+    var el=byId('mini-mix-status');
+    if(!el)return;
+    var limits=window.activeMeterLimits;
+    var signalActive=leftRms>1e-7||rightRms>1e-7;
+    var modeLabel=byId('gbModeLabel');
+    var stageMatch=modeLabel&&modeLabel.textContent.match(/\\[(MASTER|MIX)\\]/);
+    var stage=stageMatch?stageMatch[1]:'MASTER';
+    var text=stage+': OK',alertColor='#ff2a55',alertText='';
+    if(!signalActive){
+      el.textContent='SIN SEÑAL';
+      el.style.color='#9CA3AF';
+      el.style.borderColor='#4B5563';
+      el.style.background='rgba(156,163,175,0.06)';
+      el.style.boxShadow='none';
+      return;
+    }
+    if(limits){
+      if((isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax)||(isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax))alertText='CLIP: PEAK';
+      else if(lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax)alertText='OVER: LUFS';
+      else if(isFinite(rmsVal)&&rmsVal>limits.rmsMax)alertText='OVER: RMS';
+      else if(plrVal!==null&&isFinite(plrVal)&&plrVal<limits.plrMin)alertText='LOW: PLR';
+      else if(isFinite(phaseVal)&&phaseVal<0)alertText='PHASE: ERR';
+    }
+    if(alertText){
+      el.textContent=alertText;
+      el.style.color=alertColor;
+      el.style.borderColor=alertColor;
+      el.style.background='rgba(255,42,85,0.10)';
+      el.style.boxShadow='0 0 9px rgba(255,42,85,0.48), inset 0 0 5px rgba(255,42,85,0.12)';
+    }else{
+      el.textContent=text;
+      el.style.color='#34EE77';
+      el.style.borderColor='#34EE77';
+      el.style.background='rgba(46,230,107,0.1)';
+      el.style.boxShadow='0 0 8px rgba(52,238,119,0.32), inset 0 0 4px rgba(52,238,119,0.08)';
+    }
   }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function rmsRangeBarColor(rmsDb){
@@ -2248,6 +2286,7 @@
     setDynamicPlrColor(plrDb);
     applyGenreLimitAlerts(selectedLufs(),peakMax,rmsDisplayDb,plrDb);
     var phaseValue=vectorCorrelationSmooth===null?(correlation===null?0:correlation):vectorCorrelationSmooth;
+    updateMiniMixStatus(selectedLufs(),peakMax,rmsDisplayDb,plrDb,phaseValue);
     var phaseColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var phaseGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
     var phaseBar=byId('phaseBarFill');
