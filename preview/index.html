@@ -2172,67 +2172,67 @@
   function drawMiniWave(){
     if(!miniWaveCtx)return;
     var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76,zeroDbOffset=Math.min(mid-top,bot-mid);
-    function mapWaveY(val){
-      var absVal=Math.abs(val);
-      var sign=val>=0?-1:1;
-      if(absVal<=1.0)return mid+sign*(absVal*usableHalfH);
-      var overDb=20*Math.log10(absVal);
-      var overRatio=Math.min(overDb/5.0,1.0);
-      return mid+sign*(usableHalfH+overRatio*overMargin);
-    }
-    var currentRmsAmp=Math.max(leftRms,rightRms);
-    var hasSignal=db(currentRmsAmp)>-70;
-    if(!drawMiniWave.miniWaveHistory){
-      drawMiniWave.miniWaveHistory=new Array(gw).fill(0);
+    var stepsPerFrame=2,historyLength=gw*2;
+    if(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.length!==historyLength){
+      drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
-    miniWaveHistory.shift();
-    var currentLevel=0;
-    if(hasSignal){
-      for(var levelIndex=259;levelIndex<267;levelIndex++){
-        currentLevel=Math.max(currentLevel,Math.abs(waveMaxHistory[levelIndex]),Math.abs(waveMinHistory[levelIndex]));
-      }
+    var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks||[0,0];
+    for(var historyStep=0;historyStep<stepsPerFrame;historyStep++){
+      miniWaveHistory.shift();
+      miniWaveHistory.push(subBlockPeaks[historyStep]||0);
     }
-    miniWaveHistory.push(hasSignal?currentLevel:0);
+    drawMiniWave.pendingSubBlockPeaks=[0,0];
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
-    var activePeakLimitDb=window.activeMeterLimits&&isFinite(window.activeMeterLimits.peakMax)?Math.min(0,window.activeMeterLimits.peakMax):0;
-    var clipThresholdLinear=Math.pow(10,activePeakLimitDb/20);
+    function drawWaveShape(){
+      var segmentStart=-1;
+      for(var segmentX=0;segmentX<=historyLength;segmentX++){
+        var segmentAmp=segmentX<historyLength?miniWaveHistory[segmentX]:0;
+        if(segmentAmp>0.002){
+          var pointX=segmentX/2;
+          if(segmentStart<0){
+            segmentStart=segmentX;
+            ctx.beginPath();
+            ctx.moveTo(pointX,mid);
+            ctx.lineTo(pointX,mid-Math.min(zeroDbOffset*1.08,segmentAmp*zeroDbOffset));
+          }else{
+            ctx.lineTo(pointX,mid-Math.min(zeroDbOffset*1.08,segmentAmp*zeroDbOffset));
+          }
+        }else if(segmentStart>=0){
+          for(var reverseX=segmentX-1;reverseX>=segmentStart;reverseX--){
+            var reverseAmp=miniWaveHistory[reverseX];
+            ctx.lineTo(reverseX/2,mid+Math.min(zeroDbOffset*1.08,reverseAmp*zeroDbOffset));
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          segmentStart=-1;
+        }
+      }
+    }
     ctx.save();
     ctx.lineWidth=1.25;
     ctx.lineJoin='round';
     ctx.shadowBlur=2;
-    var segmentStart=-1,segmentPeak=0;
-    for(var segmentX=0;segmentX<=gw;segmentX++){
-      var segmentAmp=segmentX<gw?miniWaveHistory[segmentX]:0;
-      if(segmentAmp>0.002){
-        if(segmentStart<0){
-          segmentStart=segmentX;
-          segmentPeak=segmentAmp;
-          ctx.beginPath();
-          ctx.moveTo(segmentX,mid);
-          ctx.lineTo(segmentX,mid-Math.min(zeroDbOffset*1.08,segmentAmp*zeroDbOffset));
-        }else{
-          segmentPeak=Math.max(segmentPeak,segmentAmp);
-          ctx.lineTo(segmentX,mid-Math.min(zeroDbOffset*1.08,segmentAmp*zeroDbOffset));
-        }
-      }else if(segmentStart>=0){
-        for(var reverseX=segmentX-1;reverseX>=segmentStart;reverseX--){
-          var reverseAmp=miniWaveHistory[reverseX];
-          ctx.lineTo(reverseX,mid+Math.min(zeroDbOffset*1.08,reverseAmp*zeroDbOffset));
-        }
-        ctx.closePath();
-        var segmentClipping=segmentPeak>clipThresholdLinear;
-        ctx.fillStyle=segmentClipping?'rgba(255,42,85,0.30)':'rgba(200,107,255,0.22)';
-        ctx.strokeStyle=segmentClipping?'#ff2a55':'#ffffff';
-        ctx.shadowColor=segmentClipping?'rgba(255,42,85,0.55)':'rgba(255,255,255,0.22)';
-        ctx.fill();
-        ctx.stroke();
-        segmentStart=-1;
-        segmentPeak=0;
-      }
-    }
+    ctx.fillStyle='rgba(200,107,255,0.22)';
+    ctx.strokeStyle='#ffffff';
+    ctx.shadowColor='rgba(255,255,255,0.22)';
+    drawWaveShape();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,w,top);
+    ctx.rect(0,bot,w,h-bot);
+    ctx.clip();
+    ctx.lineWidth=1.25;
+    ctx.lineJoin='round';
+    ctx.shadowBlur=2;
+    ctx.fillStyle='rgba(255,42,85,0.30)';
+    ctx.strokeStyle='#ff2a55';
+    ctx.shadowColor='rgba(255,42,85,0.65)';
+    drawWaveShape();
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
@@ -2561,6 +2561,20 @@
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
+    var miniWaveSubBlockPeaks=[0,0];
+    var miniWaveHasRight=!!(stereoAvailable&&rightTime);
+    for(var miniWaveBlock=0;miniWaveBlock<2;miniWaveBlock++){
+      var miniWaveStart=Math.floor(leftTime.length*miniWaveBlock/2);
+      var miniWaveEnd=Math.floor(leftTime.length*(miniWaveBlock+1)/2);
+      var maxAbsSample=0;
+      for(var miniWaveSample=miniWaveStart;miniWaveSample<miniWaveEnd;miniWaveSample++){
+        var miniWaveLeft=leftTime[miniWaveSample];
+        var miniWaveRight=miniWaveHasRight?rightTime[miniWaveSample]:miniWaveLeft;
+        maxAbsSample=Math.max(maxAbsSample,Math.abs(miniWaveLeft),Math.abs(miniWaveRight));
+      }
+      miniWaveSubBlockPeaks[miniWaveBlock]=maxAbsSample;
+    }
+    drawMiniWave.pendingSubBlockPeaks=miniWaveSubBlockPeaks;
     leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
     
     // True Peak is measured continuously in the audio processor, not on RAF snapshots.
