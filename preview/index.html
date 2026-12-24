@@ -2175,9 +2175,7 @@
     function mapWaveY(val){
       var absVal=Math.abs(val);
       var sign=val>=0?-1:1;
-      if(absVal<=1.0){
-        return mid+sign*(absVal*usableHalfH);
-      }
+      if(absVal<=1.0)return mid+sign*(absVal*usableHalfH);
       var overDb=20*Math.log10(absVal);
       var overRatio=Math.min(overDb/5.0,1.0);
       return mid+sign*(usableHalfH+overRatio*overMargin);
@@ -2200,41 +2198,64 @@
     ctx.textAlign='left';
     ctx.fillText('0 dB',gw+5,top+2.5);
     ctx.fillText('0 dB',gw+5,bot+2.5);
-    if(leftRms<1e-6&&rightRms<1e-6){
-      ctx.fillStyle='#71717A';
-      ctx.font='8px sans-serif';
-      ctx.textAlign='center';
-      ctx.fillText('SIN SEÑAL',gw/2,mid+3);
-      return;
+    var hasSignal=!(leftRms<1e-6&&rightRms<1e-6);
+    if(hasSignal){
+      var waveGrad=ctx.createLinearGradient(0,0,0,h);
+      waveGrad.addColorStop(0.00,'#ff2a55');
+      waveGrad.addColorStop(0.165,'#ff2a55');
+      waveGrad.addColorStop(0.175,'#cbd5e1');
+      waveGrad.addColorStop(0.50,'#9ca3af');
+      waveGrad.addColorStop(0.825,'#cbd5e1');
+      waveGrad.addColorStop(0.835,'#ff2a55');
+      waveGrad.addColorStop(1.00,'#ff2a55');
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0,0,gw,h);
+      ctx.clip();
+      ctx.fillStyle='rgba(200, 107, 255, 0.22)';
+      ctx.beginPath();
+      for(var fillTopX=0;fillTopX<267;fillTopX++){
+        var fillTopY=mapWaveY(waveMaxHistory[fillTopX]);
+        if(fillTopX===0)ctx.moveTo(fillTopX,fillTopY);else ctx.lineTo(fillTopX,fillTopY);
+      }
+      ctx.lineTo(gw-1,mid);
+      ctx.lineTo(0,mid);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      for(var fillBottomX=0;fillBottomX<267;fillBottomX++){
+        var fillBottomY=mapWaveY(waveMinHistory[fillBottomX]);
+        if(fillBottomX===0)ctx.moveTo(fillBottomX,fillBottomY);else ctx.lineTo(fillBottomX,fillBottomY);
+      }
+      ctx.lineTo(gw-1,mid);
+      ctx.lineTo(0,mid);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle=waveGrad;
+      ctx.lineWidth=1.25;
+      ctx.lineJoin='round';
+      ctx.shadowColor='rgba(203, 213, 225, 0.25)';
+      ctx.shadowBlur=2.5;
+      ctx.beginPath();
+      for(var x=0;x<267;x++){
+        var yTop=mapWaveY(waveMaxHistory[x]);
+        if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for(var lowerX=0;lowerX<267;lowerX++){
+        var yBot=mapWaveY(waveMinHistory[lowerX]);
+        if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
-    var waveGrad=ctx.createLinearGradient(0,0,0,h);
-    waveGrad.addColorStop(0.00,'#ff2a55');
-    waveGrad.addColorStop(0.165,'#ff2a55');
-    waveGrad.addColorStop(0.175,'#cbd5e1');
-    waveGrad.addColorStop(0.50,'#9ca3af');
-    waveGrad.addColorStop(0.825,'#cbd5e1');
-    waveGrad.addColorStop(0.835,'#ff2a55');
-    waveGrad.addColorStop(1.00,'#ff2a55');
     ctx.save();
+    ctx.strokeStyle='rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth=0.8;
     ctx.beginPath();
-    ctx.rect(0,0,gw,h);
-    ctx.clip();
-    ctx.strokeStyle=waveGrad;
-    ctx.lineWidth=1.25;
-    ctx.lineJoin='round';
-    ctx.shadowColor='rgba(203, 213, 225, 0.25)';
-    ctx.shadowBlur=2.5;
-    ctx.beginPath();
-    for(var x=0;x<267;x++){
-      var yTop=mapWaveY(waveMaxHistory[x]);
-      if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
-    }
-    ctx.stroke();
-    ctx.beginPath();
-    for(var lowerX=0;lowerX<267;lowerX++){
-      var yBot=mapWaveY(waveMinHistory[lowerX]);
-      if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
-    }
+    ctx.moveTo(0,mid);
+    ctx.lineTo(gw,mid);
     ctx.stroke();
     ctx.restore();
   }
