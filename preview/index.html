@@ -1944,8 +1944,21 @@
     if(!miniWaveCtx)return;
     var ctx=miniWaveCtx,w=295,h=92,gw=w-28,mid=h/2,top=24,bot=h-24,usableHalfH=mid-top;
     ctx.clearRect(0,0,w,h);ctx.fillStyle='#08090C';ctx.fillRect(0,0,w,h);
-    ctx.save();ctx.strokeStyle='rgba(0, 255, 136, 0.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,top+0.5);ctx.lineTo(gw,top+0.5);ctx.moveTo(0,bot+0.5);ctx.lineTo(gw,bot+0.5);ctx.stroke();
-    ctx.fillStyle='rgba(0, 255, 136, 0.90)';ctx.font='7px sans-serif';ctx.textAlign='right';ctx.fillText('0 dB',gw+4,top+2.5);ctx.fillText('0 dB',gw+4,bot+2.5);ctx.restore();
+    ctx.save();
+    ctx.strokeStyle='rgba(0, 255, 136, 0.35)';
+    ctx.lineWidth=0.75;
+    ctx.beginPath();
+    ctx.moveTo(0, top + 0.5);
+    ctx.lineTo(gw, top + 0.5);
+    ctx.moveTo(0, bot - 0.5);
+    ctx.lineTo(gw, bot - 0.5);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='rgba(156, 163, 175, 0.85)';
+    ctx.font='7px sans-serif';
+    ctx.textAlign='left';
+    ctx.fillText('0 dB', gw + 5, top + 2.5);
+    ctx.fillText('0 dB', gw + 5, bot + 2.5);
     if(!waveHistoryCount){ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText('SIN SEÑAL',gw/2,mid+3);return;}
     var count=Math.min(waveHistoryCount,gw),historyStart=gw-count,startX=gw-count;
     ctx.save();ctx.beginPath();ctx.rect(0,top,gw,bot-top);ctx.clip();
