@@ -1465,7 +1465,7 @@
   var aiReferenceComparison=byId('aiReferenceComparison');
   if(aiReferenceFile)aiReferenceFile.addEventListener('change',async function(){
     var file=aiReferenceFile.files&&aiReferenceFile.files[0];if(!file)return;
-    if(!/^audio\\//i.test(file.type)&&! /\\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){if(aiReferenceComparison)aiReferenceComparison.textContent='FORMATO DE REFERENCIA NO RECONOCIDO.';return;}
+    if(!/^audio\//i.test(file.type)&&! /\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){if(aiReferenceComparison)aiReferenceComparison.textContent='FORMATO DE REFERENCIA NO RECONOCIDO.';return;}
     aiReferenceBuffer=null;aiReferenceFileLabel=file.name;
     if(aiReferenceFileName)aiReferenceFileName.textContent=file.name;
     if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=true;
