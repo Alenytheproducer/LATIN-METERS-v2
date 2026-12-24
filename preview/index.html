@@ -2224,7 +2224,7 @@
       var amp=Math.abs(miniWaveHistory[index]||0);
       return {x:index*xScale,topY:mid-amp*zeroDbOffset,botY:mid+amp*zeroDbOffset,amp:amp};
     }
-    function drawWave(color,fillWave){
+    function drawWave(color,fillWave,drawOutline){
       var points=[];
       for(var i=0;i<historyLength;i++)points.push(pointFor(i));
       ctx.lineJoin='round';
@@ -2253,25 +2253,27 @@
           }
         }
       }
-      ctx.strokeStyle=color;
-      ctx.lineWidth=1.25;
-      for(var p=0;p<historyLength-1;p++){
-        var first=points[p],second=points[p+1];
-        if(first.amp<=0.002||second.amp<=0.002)continue;
-        ctx.beginPath();
-        ctx.moveTo(first.x,first.topY);
-        ctx.lineTo(second.x,second.topY);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(first.x,first.botY);
-        ctx.lineTo(second.x,second.botY);
-        ctx.stroke();
+      if(drawOutline){
+        ctx.strokeStyle=color;
+        ctx.lineWidth=1.25;
+        for(var p=0;p<historyLength-1;p++){
+          var first=points[p],second=points[p+1];
+          if(first.amp<=0.002||second.amp<=0.002)continue;
+          ctx.beginPath();
+          ctx.moveTo(first.x,first.topY);
+          ctx.lineTo(second.x,second.topY);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(first.x,first.botY);
+          ctx.lineTo(second.x,second.botY);
+          ctx.stroke();
+        }
       }
     }
     ctx.save();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawWave('#ffffff',true);
+    drawWave('#ffffff',true,false);
     ctx.restore();
     ctx.save();
     ctx.beginPath();
@@ -2280,7 +2282,7 @@
     ctx.clip();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawWave('#ff2a55',false);
+    drawWave('#ff2a55',false,true);
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.2)';
