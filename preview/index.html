@@ -1890,7 +1890,7 @@
   function applyGenreLimitAlerts(lufsVal,samplePeakDb,rmsVal,plrVal){
     var limits=window.activeMeterLimits;
     if(!limits)return;
-    var signalActive=Number.isFinite(rmsDb)&&rmsDb>-70;
+    var signalActive=Number.isFinite(rmsVal)&&rmsVal>-70;
     if(!signalActive){
       ['rmsReadout','lufsReadout','peakReadout','truePeakReadout','plrReadout','miniLufsVal','miniPeakVal','miniRmsVal','miniPlrVal'].forEach(function(id){
         var el=byId(id);
@@ -1981,7 +1981,7 @@
   }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function rmsRangeBarColor(rmsDb){
-    var signalActive=Number.isFinite(rmsVal)&&rmsVal>-70;
+    var signalActive=Number.isFinite(rmsDb)&&rmsDb>-70;
     if(!signalActive)return '#555966';
     var limits=window.activeMeterLimits;
     if(!Number.isFinite(rmsDb)||!limits||!Number.isFinite(limits.rmsMin)||!Number.isFinite(limits.rmsMax))return '#34EE77';
