@@ -2508,14 +2508,18 @@
     if(!frameId)loop();
   }
   if(vectorTestButton){
-    vectorTestButton.addEventListener('click',function(){
+    vectorTestButton.addEventListener('click',async function(){
       var next=(vectorTestModeIndex+1)%8;
       if(next===0){stopVectorHeaderTest();return;}
       vectorTestModeIndex=next;
-      startVectorHeaderTest(next).catch(function(){
-        stopVectorHeaderTest();
-        if(micStatus)micStatus.textContent='ERROR EN TEST DE VECTORSCOPE';
-      });
+      try{
+        await startVectorHeaderTest(next);
+      }catch(error){
+        var errorMessage=error&&error.message?error.message:String(error||'Error desconocido');
+        try{stopVectorHeaderTest();}catch(cleanupError){console.error('Error al limpiar TEST de Vectorscope:',cleanupError);}
+        if(micStatus)micStatus.textContent='ERROR TEST: '+errorMessage;
+        console.error('No se pudo iniciar TEST de Vectorscope:',error);
+      }
     });
   }
   async function startMic() {
