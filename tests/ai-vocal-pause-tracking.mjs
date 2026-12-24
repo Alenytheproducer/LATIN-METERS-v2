@@ -167,6 +167,27 @@ assert.equal(profileEvent(0.1, 0.8, {centroidHz:6000}), 'unspecified', 'tonal or
 assert.equal(profileEvent(0.6, null, {centroidHz:6000}), 'unspecified', 'missing high-band data must remain unspecified');
 
 
+const beatGuidanceMarker = 'function buildAiVocalBeatGuidance('; 
+const beatGuidanceStart = html.indexOf(beatGuidanceMarker);
+assert.notEqual(beatGuidanceStart,-1,'voice-beat guidance helper must exist');
+const beatGuidanceBrace=html.indexOf('{',beatGuidanceStart);
+let beatDepth=0,beatEnd=-1;
+for(let i=beatGuidanceBrace;i<html.length;i++){if(html[i]==='{')beatDepth++;if(html[i]==='}'&&--beatDepth===0){beatEnd=i+1;break;}}
+assert.ok(beatEnd>beatGuidanceBrace,'voice-beat guidance helper must be complete');
+const beatGuidance=vm.runInNewContext('('+html.slice(beatGuidanceStart,beatEnd)+')');
+const beatCase=(concern,result='pending')=>beatGuidance({context:'mix',vocalBeatConcern:concern,vocalBeatResult:result});
+assert.ok(beatCase('buried')[0].includes('+1 dB')&&beatCase('buried')[0].includes('no cambies EQ'),'buried vocal should start with one small fader move');
+assert.ok(beatCase('too-loud')[0].includes('baja solo')&&beatCase('too-loud')[0].includes('1 dB'),'overly loud vocal should start with a small fader reduction');
+assert.ok(beatCase('masking')[0].includes('1–2 dB')&&beatCase('masking')[0].includes('EQ dinámica sidechain'),'masking should suggest restrained vocal-triggered dynamic EQ');
+assert.ok(beatCase('low-end')[0].includes('No cortes graves de la voz automáticamente'),'low-end guidance must avoid automatic vocal high-pass');
+assert.ok(beatCase('space')[0].includes('predelay inicial 20–40 ms'),'space guidance should provide cautious reverb starting point');
+assert.ok(beatCase('balanced')[0].includes('No añadas procesamiento por rutina'),'balanced mix must not trigger processing');
+assert.ok(beatCase('uncertain')[0].includes('aún no está claro'),'uncertain mix must request listening');
+assert.ok(beatCase('buried','worse')[0].includes('Deshaz únicamente ese cambio'),'worse result must require undo before next step');
+assert.ok(beatCase('buried','same')[0].includes('no produjo una mejora clara'),'unchanged result must not stack processing');
+assert.ok(beatCase('buried','better')[0].includes('escucha otra sección'),'better result must be checked in another section');
+assert.deepEqual(Array.from(beatGuidance({context:'vocal',vocalBeatConcern:'buried'})),[],'voice-beat guidance must only run for full mixes');
+
 const guidanceMarker = 'function buildAiVocalReviewGuidance(';
 const guidanceStart = html.indexOf(guidanceMarker);
 assert.notEqual(guidanceStart, -1, 'vocal review guidance helper must exist');
@@ -232,4 +253,4 @@ assert.ok(cleanupCase('pending').some(x=>x.includes('no distingue respiración, 
 
 assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 36 vocal review guidance, advanced de-esser, EQ, compressor, cleanup and plosive coaching checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks)');
