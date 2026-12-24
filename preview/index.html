@@ -1869,7 +1869,11 @@
     if(btn)setVectorMode(Number(btn.getAttribute('data-vec-mode')));
   });
   if(vectorCanvas){
-    vectorCanvas.addEventListener('click',function(){setVectorMode(vectorVisualMode+1);});
+    vectorCanvas.addEventListener('click',function(ev){
+      var rect=vectorCanvas.getBoundingClientRect(),px=ev.clientX-rect.left,py=ev.clientY-rect.top;
+      var radius=Math.min(rect.width,rect.height)*0.365,cx=rect.width/2,cy=rect.height/2;
+      if(Math.hypot(px-cx,py-cy)<=radius)setVectorMode(vectorVisualMode+1);
+    });
     vectorCanvas.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setVectorMode(vectorVisualMode+1);}});
   }
   function drawGrid(ctx,w,h,r,cx,cy,showLabels){
