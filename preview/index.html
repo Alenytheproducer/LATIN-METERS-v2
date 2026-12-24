@@ -1460,7 +1460,7 @@
   var analyzerSmoothValues = null, analyzerPeakValues = null, analyzerPeakHoldUntil = null;
   var analyzerBandValues=new Float32Array(63),analyzerSpectrumCenters63=new Float32Array(63);
   for(var spectrumCenterIndex=0;spectrumCenterIndex<63;spectrumCenterIndex++)analyzerSpectrumCenters63[spectrumCenterIndex]=1000*Math.pow(2,(spectrumCenterIndex-36)/6);
-  var wavePeakHistory=new Float32Array(295),waveRmsHistory=new Float32Array(295),waveClipHistory=new Uint8Array(295),waveHistoryCount=0;
+  var wavePeakHistory=new Float32Array(267),waveRmsHistory=new Float32Array(295),waveClipHistory=new Uint8Array(295),waveHistoryCount=0;
   var monitorMode='stereo',monitorDim=false,monitorInputMono=false,monitorSplitter=null,monitorMerger=null,monitorMasterGain=null,monitorGains=null;
   var vectorCanvas = document.getElementById('vectorscopeCanvas');
   var miniWaveCanvas = document.getElementById('miniWaveCanvas');
@@ -1942,29 +1942,31 @@
   }
   function drawMiniWave(){
     if(!miniWaveCtx)return;
-    var ctx=miniWaveCtx,w=295,h=92,gw=w-28,mid=h/2,top=15,bot=h-15,usableHalfH=mid-top;
+    var ctx=miniWaveCtx,w=295,h=92,gw=w-28,mid=h/2,top=24,bot=h-24,usableHalfH=mid-top;
     ctx.clearRect(0,0,w,h);ctx.fillStyle='#08090C';ctx.fillRect(0,0,w,h);
-    ctx.save();ctx.strokeStyle='rgba(0, 255, 136, 0.80)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,top+0.5);ctx.lineTo(gw,top+0.5);ctx.moveTo(0,bot-0.5);ctx.lineTo(gw,bot-0.5);ctx.stroke();
-    ctx.fillStyle='rgba(0, 255, 136, 0.85)';ctx.font='7px sans-serif';ctx.textAlign='left';ctx.fillText('0 dB',gw+4,top+2.5);ctx.fillText('0 dB',gw+4,bot+2.5);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(0, 255, 136, 0.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,top+0.5);ctx.lineTo(gw,top+0.5);ctx.moveTo(0,bot+0.5);ctx.lineTo(gw,bot+0.5);ctx.stroke();
+    ctx.fillStyle='rgba(0, 255, 136, 0.90)';ctx.font='7px sans-serif';ctx.textAlign='right';ctx.fillText('0 dB',gw+4,top+2.5);ctx.fillText('0 dB',gw+4,bot+2.5);ctx.restore();
     if(!waveHistoryCount){ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText('SIN SEÑAL',gw/2,mid+3);return;}
     var count=Math.min(waveHistoryCount,gw),historyStart=waveHistoryCount-count,startX=gw-count;
     ctx.save();ctx.beginPath();ctx.rect(0,top,gw,bot-top);ctx.clip();
     ctx.beginPath();
-    for(var p=0;p<count;p++){var peakHeight=Math.min(wavePeakHistory[historyStart+p],1)*usableHalfH,x=startX+p;if(p===0)ctx.moveTo(x,mid-peakHeight);else ctx.lineTo(x,mid-peakHeight);}
-    ctx.strokeStyle='#c026d3';ctx.lineWidth=1.35;ctx.stroke();
+    for(var p=0;p<count;p++){var safePeak=Math.min(wavePeakHistory[historyStart+p],1),peakHeight=safePeak*usableHalfH,x=startX+p;if(p===0)ctx.moveTo(x,mid-peakHeight);else ctx.lineTo(x,mid-peakHeight);}
+    ctx.strokeStyle='#c026d3';ctx.lineWidth=0.85;ctx.stroke();
     ctx.beginPath();
-    for(var pr=0;pr<count;pr++){var lowerHeight=Math.min(wavePeakHistory[historyStart+pr],1)*usableHalfH,xLower=startX+pr;if(pr===0)ctx.moveTo(xLower,mid+lowerHeight);else ctx.lineTo(xLower,mid+lowerHeight);}
-    ctx.strokeStyle='#c026d3';ctx.lineWidth=1.35;ctx.stroke();ctx.restore();
+    for(var pr=0;pr<count;pr++){var safeLower=Math.min(wavePeakHistory[historyStart+pr],1)*usableHalfH,xLower=startX+pr;if(pr===0)ctx.moveTo(xLower,mid+safeLower);else ctx.lineTo(xLower,mid+safeLower);}
+    ctx.strokeStyle='#c026d3';ctx.lineWidth=0.85;ctx.stroke();ctx.restore();
     ctx.save();ctx.beginPath();ctx.rect(0,0,gw,top);ctx.rect(0,bot,gw,h-bot);ctx.clip();
-    ctx.strokeStyle='#ff2a55';ctx.lineWidth=1.5;ctx.shadowColor='rgba(255, 42, 85, 0.7)';ctx.shadowBlur=4;
+    ctx.strokeStyle='#ff2a55';ctx.lineWidth=1;ctx.shadowColor='transparent';ctx.shadowBlur=0;
     ctx.beginPath();
-    for(var rp=0;rp<count;rp++){var redUpper=Math.min(wavePeakHistory[historyStart+rp],1.35)*usableHalfH,redX=startX+rp;if(rp===0)ctx.moveTo(redX,mid-redUpper);else ctx.lineTo(redX,mid-redUpper);}
+    var upperActive=false;
+    for(var rp=0;rp<count;rp++){var upperValue=wavePeakHistory[historyStart+rp],redUpper=Math.min(upperValue,1.8)*usableHalfH,redX=startX+rp;if(upperValue>1){if(upperActive)ctx.lineTo(redX,mid-redUpper);else ctx.moveTo(redX,mid-redUpper);upperActive=true;}else upperActive=false;}
     ctx.stroke();
     ctx.beginPath();
-    for(var rr=0;rr<count;rr++){var redLower=Math.min(wavePeakHistory[historyStart+rr],1.35)*usableHalfH,redLowerX=startX+rr;if(rr===0)ctx.moveTo(redLowerX,mid+redLower);else ctx.lineTo(redLowerX,mid+redLower);}
+    var lowerActive=false;
+    for(var rr=0;rr<count;rr++){var lowerValue=wavePeakHistory[historyStart+rr],redLower=Math.min(lowerValue,1.8)*usableHalfH,redLowerX=startX+rr;if(lowerValue>1){if(lowerActive)ctx.lineTo(redLowerX,mid+redLower);else ctx.moveTo(redLowerX,mid+redLower);lowerActive=true;}else lowerActive=false;}
     ctx.stroke();ctx.restore();
   }
-  function drawTonalCurve() {
+function drawTonalCurve() {
     var canvas=byId('tonalCurveCanvas');
     if(!canvas)return;
     var rect=canvas.getBoundingClientRect();
@@ -2277,7 +2279,7 @@
     correlation=smoothCorrelation(phaseTarget,l.rms<1e-6);
     plrDb=integratedLufs===null?null:maxTruePeakDb-integratedLufs;
     var truePeakLinear=truePeakDb>-120?Math.pow(10,truePeakDb/20):0;
-    wavePeakHistory.copyWithin(0,2);waveRmsHistory.copyWithin(0,2);waveClipHistory.copyWithin(0,2);
+    wavePeakHistory.copyWithin(0,4);waveRmsHistory.copyWithin(0,2);waveClipHistory.copyWithin(0,2);
     var waveHalfLength=Math.floor(leftTime.length/2),waveChannelCount=stereoAvailable&&rightTime?2:1;
     for(var waveHalf=0;waveHalf<2;waveHalf++){
       var waveStart=waveHalf*waveHalfLength,waveEnd=waveHalf===1?leftTime.length:waveHalfLength,wavePeak=0,wavePower=0,waveSamples=Math.max(1,waveEnd-waveStart)*waveChannelCount;
@@ -2286,10 +2288,19 @@
         wavePeak=Math.max(wavePeak,Math.abs(waveL),Math.abs(waveR));wavePower+=waveL*waveL+waveR*waveR;
       }
       var waveColumn=293+waveHalf,waveRms=Math.sqrt(wavePower/waveSamples);
-      wavePeakHistory[waveColumn]=Math.max(wavePeak,truePeakLinear);waveRmsHistory[waveColumn]=waveRms;
+      waveRmsHistory[waveColumn]=waveRms;
       waveClipHistory[waveColumn]=(wavePeak>=0.99||truePeakLinear>=0.99)?1:0;
     }
-    waveHistoryCount=Math.min(295,waveHistoryCount+2);
+    var waveQuarterLength=Math.ceil(leftTime.length/4);
+    for(var waveQuarter=0;waveQuarter<4;waveQuarter++){
+      var quarterStart=waveQuarter*waveQuarterLength,quarterEnd=Math.min(leftTime.length,quarterStart+waveQuarterLength),quarterPeak=0;
+      for(var quarterSample=quarterStart;quarterSample<quarterEnd;quarterSample++){
+        var quarterL=leftTime[quarterSample],quarterR=waveChannelCount===2?rightTime[quarterSample]:quarterL;
+        quarterPeak=Math.max(quarterPeak,Math.abs(quarterL),Math.abs(quarterR));
+      }
+      wavePeakHistory[263+waveQuarter]=quarterPeak;
+    }
+    waveHistoryCount=Math.min(267,waveHistoryCount+4);
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
   }
   function resetMeters(preserveSpectrum) {
