@@ -494,14 +494,15 @@
   .gb-shell,.gb-pocket-shell{box-sizing:border-box;flex:1 1 auto;min-height:0;width:100%;max-width:100%;padding:8px 10px 7px;border:1.5px solid #2c323f;border-radius:10px 10px 32px 10px;background-color:#161920;background-image:radial-gradient(rgba(255,255,255,.035) .55px,transparent .75px),linear-gradient(145deg,#202530 0%,#161920 48%,#11151d 100%);background-size:3px 3px,100% 100%;box-shadow:inset 0 2px 3px rgba(255,255,255,.12),inset -3px -4px 8px rgba(0,0,0,.72),0 10px 24px rgba(0,0,0,.85);display:flex;flex-direction:column;gap:6px;overflow:hidden}
   .gb-power-row{height:12px;flex:0 0 12px;display:flex;align-items:center;gap:5px;padding-left:2px;color:#737b8b;font:700 7px/1 Arial,sans-serif;letter-spacing:.7px}
   .gb-led{width:6px;height:6px;border-radius:50%;background:#54ff73;box-shadow:0 0 4px #54ff73,0 0 8px #54ff73aa}
-  .gb-screen-frame,.gb-screen-bezel{box-sizing:border-box;flex:1 1 52%;min-height:100px;width:100%;padding:5px;border:1px solid #323947;border-radius:7px 7px 20px 7px;background:#1f242e;box-shadow:inset 0 3px 8px rgba(0,0,0,.95);display:flex;overflow:hidden}
-  .gb-screen,.gb-lcd-screen{box-sizing:border-box;flex:1;min-width:0;min-height:0;width:100%;padding:9px 5px;background:linear-gradient(145deg,#9bbc0f,#8bac0f);color:#0f380f;border-radius:3px;box-shadow:inset 0 0 0 1px #d5e87999,inset 0 3px 12px #26380066;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;overflow:hidden;letter-spacing:-.4px}
+  .gb-screen-frame,.gb-screen-bezel{box-sizing:border-box;flex:0 0 auto;min-height:0;width:100%;padding:5px 5px 6px;border:1px solid #323947;border-radius:7px 7px 20px 7px;background:#1f242e;box-shadow:inset 0 3px 8px rgba(0,0,0,.95);display:flex;flex-direction:column;overflow:hidden}
+  .gb-screen,.gb-lcd-screen{box-sizing:border-box;flex:0 0 auto;min-width:0;min-height:auto;height:auto;width:100%;padding:7px 5px;background:linear-gradient(145deg,#9bbc0f,#8bac0f);color:#0f380f;border-radius:3px;box-shadow:inset 0 0 0 1px #d5e87999,inset 0 3px 12px #26380066;font-family:'Consolas','Liberation Mono',monospace;font-size:7.5px;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;overflow:hidden;letter-spacing:-.45px}
   .gb-screen.gb-night{background:linear-gradient(145deg,#101722,#070b12);color:#a8f3c2;box-shadow:inset 0 0 0 1px #315a49,inset 0 3px 14px #000}
   .gb-screen.gb-off{background:#05070a;color:#26302a;box-shadow:inset 0 0 0 1px #161b20,inset 0 3px 14px #000}
-  .gb-screen-head,.gb-screen-line{display:block;flex:0 0 auto;min-width:0;width:100%;font-size:8.2px;line-height:1.25;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left;letter-spacing:-.4px}
-  .gb-screen-head{font-size:8.8px;letter-spacing:-.4px}
+  .gb-screen-head,.gb-screen-line{display:block;flex:0 0 auto;min-width:0;width:100%;font-family:'Consolas','Liberation Mono',monospace;font-size:7.5px;line-height:1.25;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left;letter-spacing:-.45px}
+  .gb-screen-head{font-size:7.8px;letter-spacing:-.45px}
   .gb-screen-separator{height:1px;min-height:1px;flex:0 0 1px;width:100%;background:currentColor;opacity:.4;margin:1px 0}
-  .gb-brand-row{flex:0 0 10px;min-height:10px;display:flex;align-items:center;justify-content:flex-start;padding-left:2px;color:#4b5262;font:900 8px/1 Arial,sans-serif;letter-spacing:2px;text-shadow:0 1px 0 #080b11,0 -1px 0 rgba(255,255,255,.08)}
+  .gb-brand-stamp{flex:0 0 auto;font-size:8.5px;font-weight:800;letter-spacing:.8px;color:#5b6374;margin-top:5px;padding-left:2px;line-height:1}
+  .gb-shell-groove{height:1px;min-height:1px;flex:0 0 1px;background:#0c0e13;border-bottom:1px solid rgba(255,255,255,.06);margin:8px -12px 10px -12px}
   .gb-controls{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:2px 8px 0;gap:8px;min-width:0}
   .gb-dpad{box-sizing:border-box;width:54px;height:54px;flex:0 0 54px;display:grid;grid-template-columns:18px 18px 18px;grid-template-rows:18px 18px 18px;gap:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))}
   .gb-key{box-sizing:border-box;border:1px solid #151922;background:#1c2028;color:#3e4656;font-size:11px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -510,8 +511,10 @@
   .gb-dpad-center{grid-column:2;grid-row:2;background:radial-gradient(circle,#12151b 35%,#1c2028 70%);border:0}
   .gb-dpad-right{grid-column:3;grid-row:2;border-radius:0 3px 3px 0;border-right:1px solid #353c4a;border-left:0}
   .gb-dpad-down{grid-column:2;grid-row:3;border-radius:0 0 3px 3px;border-bottom:1px solid #10131a;border-top:0}
-  .gb-actions{display:flex;align-items:center;gap:10px;min-width:0}
-  .gb-action{width:22px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#8b5cf6;font:800 9px/1 Arial,sans-serif}
+  .gb-ab-group{position:relative;width:64px;height:50px;flex:0 0 64px;min-width:64px}
+  .gb-action{position:absolute;width:22px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#7c5dfa;font:800 9px/1 Arial,sans-serif}
+  .gb-action-b{left:0;bottom:0}
+  .gb-action-a{right:0;top:0}
   .gb-round-key{box-sizing:border-box;width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:1px solid #c084fc;padding:0;background:radial-gradient(circle at 32% 28%,#e879f9 0%,#a855f7 45%,#6b21a8 100%);color:transparent;font-size:0;font-weight:1000;box-shadow:0 3px 10px rgba(168,85,247,.7),inset 0 2px 3px rgba(255,255,255,.6)}
   .gb-system-row{flex:0 0 auto;display:flex;justify-content:center;gap:14px;margin-top:4px}
   .gb-system-action{display:flex;flex-direction:column;align-items:center;gap:4px;color:#64748b;font:800 7.5px/1 Arial,sans-serif}
@@ -1185,16 +1188,19 @@
               <div class="spec-title">GAME BOY GUIDE</div>
               <div class="gb-shell gb-pocket-shell">
                 <div class="gb-power-row"><span>OFF</span><span class="gb-led" aria-hidden="true"></span><span>ON</span></div>
-                <div class="gb-screen-frame gb-screen-bezel"><div class="gb-screen gb-lcd-screen" id="gbScreen">
-                  <div class="gb-screen-head" id="gbModeLabel">REGGAETON [MIX / MASTER]</div>
-                  <div class="gb-screen-separator"></div>
-                  <div class="gb-screen-line" id="gbMixLine">MEZCLA: -20 a -16 dBFS RMS</div>
-                  <div class="gb-screen-line" id="gbPeakLine">PICOS MIX: -6 a -3 dBTP</div>
-                  <div class="gb-screen-separator"></div>
-                  <div class="gb-screen-line" id="gbMasterLine">MASTER: -9 a -7 dB RMS</div>
-                  <div class="gb-screen-line" id="gbStreamLine">STREAM PEAK: <= -1.0 dBTP</div>
-                </div></div>
-                <div class="gb-brand-row">LATIN METERS</div>
+                <div class="gb-screen-frame gb-screen-bezel">
+                  <div class="gb-screen gb-lcd-screen" id="gbScreen">
+                    <div class="gb-screen-head" id="gbModeLabel">REGGAETON [MIX / MASTER]</div>
+                    <div class="gb-screen-separator"></div>
+                    <div class="gb-screen-line" id="gbMixLine">MEZCLA: -20 a -16 dBFS RMS</div>
+                    <div class="gb-screen-line" id="gbPeakLine">PICOS MIX: -6 a -3 dBTP</div>
+                    <div class="gb-screen-separator"></div>
+                    <div class="gb-screen-line" id="gbMasterLine">MASTER: -9 a -7 dB RMS</div>
+                    <div class="gb-screen-line" id="gbStreamLine">STREAM PEAK: <= -1.0 dBTP</div>
+                  </div>
+                  <div class="gb-brand-stamp">LATIN METERS</div>
+                </div>
+                <div class="gb-shell-groove"></div>
                 <div class="gb-controls">
                   <div class="gb-dpad" aria-label="Cruceta de navegación">
                     <button type="button" class="gb-key gb-dpad-up" id="gbUp" aria-label="Página anterior">▲</button>
@@ -1203,9 +1209,9 @@
                     <button type="button" class="gb-key gb-dpad-right" id="gbRight" aria-label="Género siguiente">▶</button>
                     <button type="button" class="gb-key gb-dpad-down" id="gbDown" aria-label="Página siguiente">▼</button>
                   </div>
-                  <div class="gb-actions">
-                    <div class="gb-action"><button type="button" class="gb-key gb-round-key" id="gbB" aria-label="Cambiar unidad"></button><span>B</span></div>
-                    <div class="gb-action"><button type="button" class="gb-key gb-round-key" id="gbA" aria-label="Cambiar vista"></button><span>A</span></div>
+                  <div class="gb-ab-group">
+                    <div class="gb-action gb-action-b"><button type="button" class="gb-key gb-round-key" id="gbB" aria-label="Cambiar unidad"></button><span>B</span></div>
+                    <div class="gb-action gb-action-a"><button type="button" class="gb-key gb-round-key" id="gbA" aria-label="Cambiar vista"></button><span>A</span></div>
                   </div>
                 </div>
                 <div class="gb-system-row">
