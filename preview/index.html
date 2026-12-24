@@ -1607,7 +1607,7 @@
     var ctx=spectrumCtx,w=330,h=255,padR=32,padB=18,gw=w-padR,gh=h-padB;
     ctx.clearRect(0,0,w,h);
     ctx.font='9px sans-serif';ctx.fillStyle='#71717A';ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
-    var labels=['+24 dB','+12','0','-12','-24'];
+    var labels=['+6 dB','+3','0','-3','-6'];
     for(var i=0;i<labels.length;i++){var y=(gh/4)*i+6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.strokeStyle=i===2?'rgba(255,255,255,0.34)':'rgba(255,255,255,0.08)';ctx.stroke();ctx.fillText(labels[i],gw+5,y+3);}
     ctx.fillStyle='#71717A';ctx.font='8px sans-serif';ctx.fillText('EQ BALANCE · TILT NORMALIZED',4,11);
     if(!leftFreq&&(!spectrumSmooth||!spectrumSmooth.length)){ctx.fillStyle='#71717A';ctx.textAlign='center';ctx.fillText('ACTIVA EL MICRÓFONO',gw/2,gh/2);ctx.textAlign='left';return;}
@@ -1704,16 +1704,27 @@
     var fitDenominator=fitCount*sumXX-sumX*sumX;
     var fitSlope=fitCount>1&&Math.abs(fitDenominator)>1e-9?(fitCount*sumXY-sumX*sumY)/fitDenominator:0;
     var fitIntercept=fitCount? (sumY-fitSlope*sumX)/fitCount : 0;
+    var displayCurve=new Float32Array(pts.length),displayPeakCurve=new Float32Array(pts.length);
     for(var dp=0;dp<pts.length;dp++){
       var normalizedX=dp/gw;
       var spectralReference=fitIntercept+fitSlope*normalizedX;
-      var relativeValue=pts[dp].value-spectralReference;
-      var relativePeak=peakPts[dp].value-spectralReference;
-      // Keep the visual trace close to the 0 dB center; this is display-only compression.
-      var displayValue=clamp(relativeValue*0.25,-12,12);
-      var displayPeak=clamp(relativePeak*0.25,-12,12);
-      pts[dp].y=clamp((24-displayValue)/48,0,1)*gh;
-      peakPts[dp].y=clamp((24-displayPeak)/48,0,1)*gh;
+      displayCurve[dp]=isFinite(pts[dp].value)&&pts[dp].value>-100?pts[dp].value-spectralReference:0;
+      displayPeakCurve[dp]=isFinite(peakPts[dp].value)&&peakPts[dp].value>-100?peakPts[dp].value-spectralReference:displayCurve[dp];
+    }
+    // Suavizado horizontal moderado: conserva la forma tonal y reduce picos aislados.
+    for(var dp=0;dp<pts.length;dp++){
+      var smoothSum=0,peakSum=0,smoothWeight=0;
+      for(var offset=-3;offset<=3;offset++){
+        var sampleIndex=clamp(dp+offset,0,pts.length-1);
+        var weight=offset===0?4:(Math.abs(offset)===1?3:(Math.abs(offset)===2?2:1));
+        smoothSum+=displayCurve[sampleIndex]*weight;
+        peakSum+=displayPeakCurve[sampleIndex]*weight;
+        smoothWeight+=weight;
+      }
+      var smoothedRelative=(smoothSum/smoothWeight)*0.08;
+      var smoothedPeak=(peakSum/smoothWeight)*0.08;
+      pts[dp].y=clamp((6-clamp(smoothedRelative,-6,6))/12,0,1)*gh;
+      peakPts[dp].y=clamp((6-clamp(smoothedPeak,-6,6))/12,0,1)*gh;
     }
     if(!hasSignal&&spectrumReleaseActive){var settled=true;for(var si=0;si<bins;si++){if(spectrumSmooth[si]>-119.5||spectrumPeak[si]>-119.5){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
     ctx.beginPath();ctx.moveTo(0,gh);for(var p=0;p<pts.length;p++)ctx.lineTo(pts[p].x,pts[p].y);ctx.lineTo(gw,gh);ctx.closePath();
