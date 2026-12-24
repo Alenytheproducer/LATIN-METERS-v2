@@ -71,4 +71,29 @@ assert.ok(tonalFlatness < 0.15, 'tonal spectrum should have low flatness');
 assert.ok(noiseFlatness > 0.35, 'broadband spectrum should have higher flatness');
 assert.equal(flatness(null, analyser, 48000), null, 'missing spectrum must be unavailable');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks)');
+const broadbandMarker = 'function updateAiVocalBroadbandTracking(';
+const broadbandStart = html.indexOf(broadbandMarker);
+assert.notEqual(broadbandStart, -1, 'broadband candidate tracker must exist');
+const broadbandBrace = html.indexOf('{', broadbandStart);
+let broadbandDepth = 0, broadbandEnd = -1;
+for (let i = broadbandBrace; i < html.length; i++) {
+  if (html[i] === '{') broadbandDepth++;
+  if (html[i] === '}' && --broadbandDepth === 0) { broadbandEnd = i + 1; break; }
+}
+assert.ok(broadbandEnd > broadbandBrace, 'broadband tracker must be complete');
+const broadbandTracker = vm.runInNewContext('(' + html.slice(broadbandStart, broadbandEnd) + ')');
+function textureState(){return {active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0};}
+function feedTexture(s,values,interval=50){values.forEach((v,i)=>broadbandTracker(s,v.level,v.threshold,v.flatness,i*interval));return s;}
+const textureBrief=feedTexture(textureState(),Array.from({length:10},(_,i)=>({level:-30,threshold:-40,flatness:i<2?0.6:0.1})));
+assert.equal(textureBrief.segments,0,'brief broadband burst must not count');
+const textureSustain=feedTexture(textureState(),Array.from({length:12},()=>({level:-30,threshold:-40,flatness:0.6})));
+assert.equal(textureSustain.segments,1,'sustained broadband event above floor must count');
+assert.ok(textureSustain.duration>=0.5,'sustained broadband duration must accumulate');
+const textureBelowFloor=feedTexture(textureState(),Array.from({length:12},()=>({level:-55,threshold:-40,flatness:0.8})));
+assert.equal(textureBelowFloor.segments,0,'broadband floor noise below threshold must not count as an active candidate');
+const textureTonal=feedTexture(textureState(),Array.from({length:12},()=>({level:-20,threshold:-40,flatness:0.05})));
+assert.equal(textureTonal.segments,0,'tonal vocal signal must not count as broadband candidate');
+const textureSeparated=feedTexture(textureState(),[...Array.from({length:8},()=>({level:-30,threshold:-40,flatness:0.6})),{level:-20,threshold:-40,flatness:0.1},...Array.from({length:8},()=>({level:-30,threshold:-40,flatness:0.6}))]);
+assert.equal(textureSeparated.segments,2,'separated broadband events must count independently');
+
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks)');
