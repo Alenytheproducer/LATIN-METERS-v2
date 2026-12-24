@@ -1199,6 +1199,17 @@
                   <option value="worse">EMPEORÓ · DESHACER EL ÚLTIMO CAMBIO</option>
                   <option value="same">NO CAMBIÓ · NO ACUMULAR PROCESOS</option>
                 </select>
+                <label class="ai-engineer-intro" for="aiMasteringListenCheck">COMPROBACIÓN AUDITIVA DEL MÁSTER</label>
+                <select id="aiMasteringListenCheck" class="loud-select" aria-label="Resultado de la comprobación auditiva del máster">
+                  <option value="pending" selected>NO COMPROBADO TODAVÍA</option>
+                  <option value="clean">SIN ARTEFACTOS AUDIBLES DETECTADOS</option>
+                  <option value="distortion">DISTORSIÓN / ASPEREZA</option>
+                  <option value="pumping">BOMBEO / NIVEL INESTABLE</option>
+                  <option value="punch-loss">PÉRDIDA DE PEGADA</option>
+                  <option value="harsh">AGUDOS DUROS / FATIGA</option>
+                  <option value="bass">GRAVES SUCIOS / DISTORSIONADOS</option>
+                </select>
+                <div class="ai-engineer-intro">ESTA COMPROBACIÓN ES MANUAL. EL MEDIDOR NO ESCUCHA NI CERTIFICA AUSENCIA DE DISTORSIÓN.</div>
                 <div class="ai-engineer-intro">CADENA ORIENTATIVA, NO UNA RECETA OBLIGATORIA. OMITE CUALQUIER PROCESADOR QUE NO RESUELVA UN PROBLEMA REAL. COMPARA A VOLUMEN IGUALADO.</div>
               </div>
               <div class="ai-audio-input">
@@ -1435,6 +1446,8 @@
   var aiMasteringStep=aiMasteringStepSelect?aiMasteringStepSelect.value:'prep';
   var aiMasteringResultSelect=byId('aiMasteringResult');
   var aiMasteringResult=aiMasteringResultSelect?aiMasteringResultSelect.value:'pending';
+  var aiMasteringListenCheckSelect=byId('aiMasteringListenCheck');
+  var aiMasteringListenCheck=aiMasteringListenCheckSelect?aiMasteringListenCheckSelect.value:'pending';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
@@ -2252,6 +2265,7 @@
       vocalCompConcern:aiVocalCompConcern,
       masteringStep:aiMasteringStep,
       masteringResult:aiMasteringResult,
+      masteringListenCheck:aiMasteringListenCheck,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
       maxSamplePeakDb:maxSamplePeakDb,
@@ -2414,6 +2428,18 @@
     if(snapshot.masteringResult==='better')return ['COMPROBACIÓN DEL MASTERING · conserva solo este ajuste si la mejora se mantiene a volumen igualado y no aparecen artefactos. Escucha otra sección completa; después podrás seleccionar manualmente la siguiente etapa.'];
     return [selected+' Después de hacer un solo cambio, selecciona MEJORÓ, EMPEORÓ o NO CAMBIÓ. No se aplican procesos automáticamente.'];
   }
+  // La aprobación auditiva depende de una comprobación humana; los números no sustituyen la escucha.
+  function buildAiMasteringListeningGuidance(snapshot) {
+    if(!snapshot||snapshot.context!=='premaster')return [];
+    var status=snapshot.masteringListenCheck||'pending';
+    if(status==='distortion')return ['REVISIÓN AUDITIVA · se reporta distorsión o aspereza. No apruebes el máster ni sigas subiendo nivel. Bypassea primero saturación y clipper por separado; si persiste, reduce el input del limitador 1 dB y vuelve a escuchar a volumen igualado.'];
+    if(status==='pumping')return ['REVISIÓN AUDITIVA · se reporta bombeo o nivel inestable. No apruebes. Reduce la reducción de ganancia del limitador; si el bombeo viene del compresor de bus, baja su GR o ajusta release con cuidado. Cambia una sola cosa y compara.'];
+    if(status==='punch-loss')return ['REVISIÓN AUDITIVA · se reporta pérdida de pegada. No apruebes. Reduce el trabajo del limitador/clipper y revisa el ataque/GR del compresor; no fuerces el objetivo RMS a costa de transitorios.'];
+    if(status==='harsh')return ['REVISIÓN AUDITIVA · se reportan agudos duros o fatiga. No apruebes. Comprueba primero saturación, clipper y realces de alta frecuencia; bypass uno por uno y conserva el que no cause aspereza.'];
+    if(status==='bass')return ['REVISIÓN AUDITIVA · se reportan graves sucios o distorsionados. No apruebes. Revisa headroom, subgrave y saturación en kick/bajo; no intentes arreglarlo con más limitación global.'];
+    if(status==='clean')return ['REVISIÓN AUDITIVA · el usuario marca que no detecta artefactos en esta escucha. Es una comprobación manual, no una certificación automática: revisa otra vez a volumen moderado, en auriculares y altavoces, y escucha el archivo de distribución codificado antes de aprobar.'];
+    return ['REVISIÓN AUDITIVA PENDIENTE · antes de aprobar el máster, escucha secciones densas y transiciones a volumen moderado. Comprueba distorsión, bombeo, pérdida de pegada, agudos duros y graves sucios; los medidores no pueden detectar por sí solos todos estos defectos.'];
+  }
   function evaluateAiDiagnostics(snapshot) {
     var findings=[];
     var contextNotes={
@@ -2430,6 +2456,7 @@
     if(snapshot.context==='premaster') {
       buildAiMasteringGuidance(snapshot).forEach(function(item){findings.push(item);});
       buildAiMasteringChainGuidance(snapshot).forEach(function(item){findings.push(item);});
+      buildAiMasteringListeningGuidance(snapshot).forEach(function(item){findings.push(item);});
     }
     if(snapshot.context==='mix') {
       findings.push('COMPROBACIÓN DE INTEGRACIÓN · las métricas técnicas no determinan el balance perceptivo entre voz y beat. Escucha ambas señales juntas y utiliza una sola comprobación auditiva cada vez.');
@@ -2520,7 +2547,7 @@
       rows.push('VOZ · FACTOR DE CRESTA MÁX. '+fmt(snapshot.vocalRmsStats.maxCrestDb,' dB')+' · '+snapshot.vocalRmsStats.windows+' ventanas solapadas');
     }
     snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
-    if(snapshot.context==='premaster'){rows.push('OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP');rows.push('CADENA · '+snapshot.masteringStep.toUpperCase()+' · RESULTADO '+snapshot.masteringResult.toUpperCase());}
+    if(snapshot.context==='premaster'){rows.push('OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP');rows.push('CADENA · '+snapshot.masteringStep.toUpperCase()+' · RESULTADO '+snapshot.masteringResult.toUpperCase());rows.push('ESCUCHA · '+snapshot.masteringListenCheck.toUpperCase());}
     rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
     if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
     if(!snapshot.readiness.integrated)rows.push('NOTA: LUFS integrado aún no disponible; resultado provisional.');
@@ -2568,10 +2595,11 @@
     renderAiMetricsSnapshot();
     renderAiDiagnostics();
   });
-  [aiMasteringStepSelect,aiMasteringResultSelect].forEach(function(control){
+  [aiMasteringStepSelect,aiMasteringResultSelect,aiMasteringListenCheckSelect].forEach(function(control){
     if(control)control.addEventListener('change',function(){
       aiMasteringStep=aiMasteringStepSelect?aiMasteringStepSelect.value:'prep';
       aiMasteringResult=aiMasteringResultSelect?aiMasteringResultSelect.value:'pending';
+      aiMasteringListenCheck=aiMasteringListenCheckSelect?aiMasteringListenCheckSelect.value:'pending';
       renderAiMetricsSnapshot();
       renderAiDiagnostics();
     });
