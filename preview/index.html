@@ -1201,6 +1201,15 @@
                   <option value="uncertain">NO ESTOY SEGURO</option>
                 </select>
                 <div class="ai-engineer-intro">EL PISO DE FONDO CALIBRADO Y LOS TRAMOS BAJOS SON SOLO REFERENCIAS DE NIVEL. NO IDENTIFICAN RESPIRACIONES NI RUIDO. CONFIRMA ESCUCHANDO ANTES DE EDITAR.</div>
+                <label class="ai-engineer-intro" for="aiVocalPlosiveConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ OCURRE EN P / B?</label>
+                <select id="aiVocalPlosiveConcern" class="loud-select" aria-label="Problema de plosivas vocales">
+                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
+                  <option value="plosives">GOLPES DE AIRE EN P / B</option>
+                  <option value="low-rumble">RETUMBO GRAVE / EFECTO DE PROXIMIDAD</option>
+                  <option value="none">NO ESCUCHO UN PROBLEMA</option>
+                  <option value="uncertain">NO ESTOY SEGURO</option>
+                </select>
+                <div class="ai-engineer-intro">EL ANALIZADOR NO IDENTIFICA FONEMAS NI CONFIRMA PLOSIVAS. LOCALIZA EL EVENTO ESCUCHANDO EN SOLO Y CON EL BEAT; NO APLIQUES UN FILTRO GLOBAL POR RUTINA.</div>
                 <label class="ai-engineer-intro" for="aiVocalSibilanceCheck">COMPROBACIÓN AUDITIVA · ¿ES UNA SIBILANCIA MOLESTA?</label>
                 <select id="aiVocalSibilanceCheck" class="loud-select" aria-label="Confirmación auditiva de sibilancia">
                   <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
@@ -1367,6 +1376,8 @@
   var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
   var aiVocalCleanupConcernSelect=byId('aiVocalCleanupConcern');
   var aiVocalCleanupConcern=aiVocalCleanupConcernSelect?aiVocalCleanupConcernSelect.value:'pending';
+  var aiVocalPlosiveConcernSelect=byId('aiVocalPlosiveConcern');
+  var aiVocalPlosiveConcern=aiVocalPlosiveConcernSelect?aiVocalPlosiveConcernSelect.value:'pending';
   var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
   var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
   var aiVocalDeesserModeSelect=byId('aiVocalDeesserMode');
@@ -2178,6 +2189,7 @@
       durationSeconds:seconds,
       context:aiSignalContext,
       vocalCleanupConcern:aiVocalCleanupConcern,
+      vocalPlosiveConcern:aiVocalPlosiveConcern,
       vocalSibilanceCheck:aiVocalSibilanceCheck,
       vocalDeesserMode:aiVocalDeesserMode,
       vocalSibilanceZone:aiVocalSibilanceZone,
@@ -2247,6 +2259,15 @@
     };
     if(cleanupGuidance[cleanup])guidance.push(cleanupGuidance[cleanup]+' Haz un cambio localizado, compara con bypass/original a volumen igualado y comprueba que no se corten finales de palabras, respiraciones útiles ni colas.');
     else guidance.push('RESPIRACIONES Y RUIDO · Escucha los espacios entre frases y selecciona solo el problema que realmente oyes. La medición de nivel bajo no distingue respiración, ruido de sala ni silencio.');
+    var plosive=snapshot.vocalPlosiveConcern;
+    var plosiveGuidance={
+      plosives:'PLOSIVAS P / B · Localiza cada golpe de aire en la forma de onda y en escucha. Empieza con clip gain o automatización local de 2–6 dB solo durante el golpe, con fades suaves; conserva el ataque de la consonante y el cuerpo de la palabra. No uses un pasa-altos global para corregir eventos aislados.',
+      'low-rumble':'RUMBLE / PROXIMIDAD · Confirma que el grave molesta durante palabras concretas y no es la fundamental de la voz. Si es un evento localizado, automatiza una atenuación dinámica suave; como punto de partida puedes probar una banda dinámica alrededor de 80–150 Hz con 2–4 dB de reducción solo cuando aparece el retumbo. Un HPF suave de 70–100 Hz y 12 dB/octava solo si el problema es realmente continuo y la voz conserva su cuerpo; adapta el corte al registro.',
+      none:'PLOSIVAS · Indicaste que no escuchas golpes de aire ni retumbo molesto. No edites ni filtres por rutina; conserva el cuerpo y la articulación natural.',
+      uncertain:'PLOSIVAS · Aún no está clara la causa. Escucha las P y B en solo y con el beat, compara con el original y localiza el instante antes de tocar clip gain, EQ o filtros.'
+    };
+    if(plosiveGuidance[plosive])guidance.push(plosiveGuidance[plosive]+' Haz un solo cambio localizado, compara bypass/original a volumen igualado y comprueba que la consonante siga natural y que la voz no pierda cuerpo.');
+    else guidance.push('PLOSIVAS · Escucha consonantes P y B y selecciona si hay golpes de aire o retumbo. El espectro no identifica plosivas automáticamente; no se recomienda ningún filtro sin confirmación auditiva.');
     var comp=snapshot.vocalCompConcern;
     var compGuidance={
       uneven:'COMPRESOR VOCAL · PUNTO DE PARTIDA: ratio 2:1–3:1, ataque 10–30 ms y release 50–120 ms. Si tu plugin permite knee, empieza suave. Baja el threshold hasta observar aproximadamente 2–4 dB de gain reduction solo en frases que sobresalen; no persigas una cifra fija. Ajusta el threshold según la interpretación y evita aplastar consonantes/transitorios.',
@@ -2384,6 +2405,11 @@
   });
   if(aiVocalCleanupConcernSelect)aiVocalCleanupConcernSelect.addEventListener('change',function(){
     aiVocalCleanupConcern=aiVocalCleanupConcernSelect.value;
+    renderAiMetricsSnapshot();
+    renderAiDiagnostics();
+  });
+  if(aiVocalPlosiveConcernSelect)aiVocalPlosiveConcernSelect.addEventListener('change',function(){
+    aiVocalPlosiveConcern=aiVocalPlosiveConcernSelect.value;
     renderAiMetricsSnapshot();
     renderAiDiagnostics();
   });
