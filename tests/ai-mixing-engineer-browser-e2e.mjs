@@ -54,6 +54,13 @@ try{
   const metrics=await page.locator('#aiMetricsSnapshot').textContent();
   assert.equal(await page.locator('#aiVocalSibilanceCheck').count(),1,'manual sibilance confirmation control must be present');
   assert.equal(await page.locator('#aiVocalEqConcern').count(),1,'manual vocal EQ concern control must be present');
+  assert.equal(await page.locator('#aiVocalCompConcern').count(),1,'manual compressor concern control must be present');
+  assert.equal(await page.locator('#aiVocalCompConcern').inputValue(),'pending','compressor concern must default to pending');
+  await page.locator('#aiVocalCompConcern').selectOption('uneven');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('10–30 ms'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/2–4 dB/,'compressor coach should show restrained gain reduction');
+  await page.locator('#aiVocalCompConcern').selectOption('already-controlled');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No añadas otro compresor'),null,{timeout:3000});
   assert.equal(await page.locator('#aiVocalEqConcern').inputValue(),'pending','EQ concern must default to pending');
   await page.locator('#aiVocalEqConcern').selectOption('muddy');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('200–500 Hz'),null,{timeout:3000});
@@ -84,7 +91,7 @@ try{
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
-  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_SIBILANCE_AND_EQ_COACH_BROWSER_E2E: PASS');
+  console.log('AI_MIXING_ENGINEER_VOCAL_NOISE_FLOOR_SIBILANCE_EQ_AND_COMPRESSOR_COACH_BROWSER_E2E: PASS');
   console.log('CALIBRATION:',calibration);
   console.log('MEASURED_FLOOR_DBFS:',measuredFloor,'THRESHOLD_DBFS:',measuredThreshold);
   console.log('METRICS:',metrics.split('\n').filter(x=>x.includes('VOZ · PAUSAS')||x.includes('VOZ · TIEMPO ANALIZADO')).join(' | '));
