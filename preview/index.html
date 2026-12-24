@@ -722,7 +722,7 @@
     box-shadow: 0 0 14px rgba(184, 77, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
 
-  /* BOTONERA DERECHA (MONO, SIDES, DIM + VST3) */
+  /* BOTONERA DERECHA (MONO, SIDES + CONFIGURACIÓN) */
   .top-right-dock {
     position: absolute;
     top: 20px;
@@ -761,19 +761,31 @@
   .orb-purp { background: #C061FF; box-shadow: 0 0 8px #C061FF; }
   .led-pill.is-off .led-orb { opacity: 0.25; box-shadow: none; }
 
-  .vst3-logo {
-    border: 1px solid #525563;
-    border-radius: 4px;
-    overflow: hidden;
+  .settings-btn {
     width: 36px;
-    font-weight: 900;
-    line-height: 1;
-    text-align: center;
-    background: #1B1D24;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #323440;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #22242C 0%, #14151A 100%);
+    color: #AEB3C2;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
   }
-  .vst3-top { display: block; font-size: 8px; color: #E5E7EB; padding: 2.5px 0; letter-spacing: 0.5px; }
-  .vst3-bot { display: block; font-size: 10px; background: #2EE66B; color: #050507; padding: 1.5px 0; }
+  .settings-btn:hover {
+    color: #E8C5FF;
+    border-color: #A855F7;
+    background: linear-gradient(180deg, #292039 0%, #17121F 100%);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.32), inset 0 0 8px rgba(168, 85, 247, 0.12);
+  }
+  .settings-btn:focus-visible {
+    outline: 1px solid #C86BFF;
+    outline-offset: 2px;
+  }
 
   /* TEXTO INFERIOR DEL RACK */
   .rack-bottom-credits {
@@ -1200,8 +1212,13 @@
       <div class="top-right-dock">
         <button class="led-pill" id="monitorMonoNormal" type="button" aria-pressed="false"><span class="led-orb orb-red"></span>MONO</button>
         <button class="led-pill" id="monitorSidesNormal" type="button" aria-pressed="false"><span class="led-orb orb-purp"></span>SIDES</button>
-        <button class="led-pill" id="monitorDimNormal" type="button" aria-pressed="false"><span class="led-orb orb-red"></span>DIM</button>
-        <div class="vst3-logo"><span class="vst3-top">VST</span><span class="vst3-bot">3</span></div>
+        
+        <button class="settings-btn" id="settingsBtn" type="button" title="Configuración" aria-label="Configuración">
+           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+             <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
+             <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/>
+           </svg>
+         </button>
       </div>
     </div>
 
