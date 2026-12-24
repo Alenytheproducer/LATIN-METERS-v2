@@ -2209,39 +2209,43 @@
     ctx.fillRect(0,0,w,h);
     var xScale=gw/(historyLength-1);
     function pointFor(index){
-      var val=miniWaveHistory[index]||0;
-      var amp=Math.abs(val);
+      var amp=Math.abs(miniWaveHistory[index]||0);
       return {x:index*xScale,topY:mid-amp*zeroDbOffset,botY:mid+amp*zeroDbOffset,amp:amp};
     }
     function drawWave(color,fillWave){
+      var points=[];
+      for(var i=0;i<historyLength;i++)points.push(pointFor(i));
       ctx.lineJoin='round';
       ctx.lineCap='butt';
-      for(var p=0;p<historyLength-1;p++){
-        var first=pointFor(p),second=pointFor(p+1);
-        if(first.amp<=0.002||second.amp<=0.002)continue;
-        if(fillWave){
-          var gradient=ctx.createLinearGradient(0,top,0,bot);
-          gradient.addColorStop(0.0,'rgba(200, 107, 255, 0.42)');
-          gradient.addColorStop(0.5,'rgba(200, 107, 255, 0.0)');
-          gradient.addColorStop(1.0,'rgba(200, 107, 255, 0.42)');
-          ctx.fillStyle=gradient;
-          ctx.beginPath();
-          ctx.moveTo(first.x,mid);
-          ctx.lineTo(first.x,first.topY);
-          ctx.lineTo(second.x,second.topY);
-          ctx.lineTo(second.x,mid);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(first.x,mid);
-          ctx.lineTo(first.x,first.botY);
-          ctx.lineTo(second.x,second.botY);
-          ctx.lineTo(second.x,mid);
-          ctx.closePath();
-          ctx.fill();
+      if(fillWave){
+        var gradient=ctx.createLinearGradient(0,top,0,bot);
+        gradient.addColorStop(0.0,'rgba(200, 107, 255, 0.42)');
+        gradient.addColorStop(0.5,'rgba(200, 107, 255, 0.0)');
+        gradient.addColorStop(1.0,'rgba(200, 107, 255, 0.42)');
+        ctx.fillStyle=gradient;
+        var runStart=-1;
+        for(var runIndex=0;runIndex<historyLength;runIndex++){
+          var active=points[runIndex].amp>0.002;
+          if(active&&runStart<0)runStart=runIndex;
+          if((!active||runIndex===historyLength-1)&&runStart>=0){
+            var runEnd=active?runIndex:runIndex-1;
+            if(runEnd>runStart){
+              ctx.beginPath();
+              ctx.moveTo(points[runStart].x,points[runStart].topY);
+              for(var upper=runStart+1;upper<=runEnd;upper++)ctx.lineTo(points[upper].x,points[upper].topY);
+              for(var lower=runEnd;lower>=runStart;lower--)ctx.lineTo(points[lower].x,points[lower].botY);
+              ctx.closePath();
+              ctx.fill();
+            }
+            runStart=-1;
+          }
         }
-        ctx.strokeStyle=color;
-        ctx.lineWidth=color==='#ffffff'?1.25:1.25;
+      }
+      ctx.strokeStyle=color;
+      ctx.lineWidth=1.25;
+      for(var p=0;p<historyLength-1;p++){
+        var first=points[p],second=points[p+1];
+        if(first.amp<=0.002||second.amp<=0.002)continue;
         ctx.beginPath();
         ctx.moveTo(first.x,first.topY);
         ctx.lineTo(second.x,second.topY);
