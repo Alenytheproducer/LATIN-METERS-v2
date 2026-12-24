@@ -1371,7 +1371,7 @@
   var aiVocalRmsStats = {min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
   // Textura espectral descriptiva: no identifica por sí sola respiración, ruido ni voz.
   var aiVocalTextureStats = {sum:0,count:0,broadband:0,tonal:0,highBandRatioSum:0,highBandRatioCount:0,centroidSum:0,rolloffSum:0,zcrSum:0,eventWindows:0};
-  var aiVocalBroadbandTracking = {active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0};
+  var aiVocalBroadbandTracking = {active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0,profileCounts:{highFrequency:0,midLow:0,mixed:0,unspecified:0}};
   var aiVocalCalibration = {active:false,start:0,values:[],noiseFloorDb:null,thresholdDb:null,lowActive:false,lowStartTime:0,lowCounted:false,lowDuration:0,lowSegments:0,analyzedDuration:0,lastTime:0};
   var aiVocalCalibrateButton=byId('aiVocalCalibrate'),aiVocalCalibrationStatus=byId('aiVocalCalibrationStatus');
   function setAiVocalCalibrationStatus(message){if(aiVocalCalibrationStatus)aiVocalCalibrationStatus.textContent=message;}
@@ -2125,7 +2125,7 @@
       spectrum:spectrum,
       vocalCalibration:aiVocalCalibration.noiseFloorDb===null?null:{noiseFloorDb:aiVocalCalibration.noiseFloorDb,thresholdDb:aiVocalCalibration.thresholdDb,lowSegments:aiVocalCalibration.lowSegments,lowDuration:aiVocalCalibration.lowDuration,analyzedDuration:aiVocalCalibration.analyzedDuration,lowPercent:aiVocalCalibration.analyzedDuration>0?100*aiVocalCalibration.lowDuration/aiVocalCalibration.analyzedDuration:null},
       vocalSpectralTexture:aiVocalTextureStats.count?{averageFlatness:aiVocalTextureStats.sum/aiVocalTextureStats.count,broadbandPercent:100*aiVocalTextureStats.broadband/aiVocalTextureStats.count,tonalPercent:100*aiVocalTextureStats.tonal/aiVocalTextureStats.count,averageHighBandPercent:aiVocalTextureStats.highBandRatioCount?100*aiVocalTextureStats.highBandRatioSum/aiVocalTextureStats.highBandRatioCount:null,averageCentroidHz:aiVocalTextureStats.eventWindows?aiVocalTextureStats.centroidSum/aiVocalTextureStats.eventWindows:null,averageRolloff85Hz:aiVocalTextureStats.eventWindows?aiVocalTextureStats.rolloffSum/aiVocalTextureStats.eventWindows:null,averageZeroCrossingRate:aiVocalTextureStats.eventWindows?aiVocalTextureStats.zcrSum/aiVocalTextureStats.eventWindows:null,windows:aiVocalTextureStats.count}:null,
-      vocalBroadbandCandidates:aiVocalCalibration.noiseFloorDb===null?null:{segments:aiVocalBroadbandTracking.segments,duration:aiVocalBroadbandTracking.duration},
+      vocalBroadbandCandidates:aiVocalCalibration.noiseFloorDb===null?null:{segments:aiVocalBroadbandTracking.segments,duration:aiVocalBroadbandTracking.duration,profiles:aiVocalBroadbandTracking.profileCounts},
       vocalRmsStats:aiVocalRmsStats.count?{
         minDbfs:db(aiVocalRmsStats.min),
         averageDbfs:db(aiVocalRmsStats.sum/aiVocalRmsStats.count),
@@ -2222,6 +2222,7 @@
     }
     if(snapshot.context==='vocal'&&snapshot.vocalBroadbandCandidates){
       rows.push('VOZ · TRAMOS DE BANDA ANCHA ≥150 ms '+snapshot.vocalBroadbandCandidates.segments+' · DURACIÓN '+fmt(snapshot.vocalBroadbandCandidates.duration,' s'));
+      rows.push('VOZ · PERFIL AGUDO '+snapshot.vocalBroadbandCandidates.profiles.highFrequency+' · MEDIO/GRAVE '+snapshot.vocalBroadbandCandidates.profiles.midLow+' · MIXTO '+snapshot.vocalBroadbandCandidates.profiles.mixed+' · INDETERMINADO '+snapshot.vocalBroadbandCandidates.profiles.unspecified);
       rows.push('VOZ · CANDIDATOS DE TEXTURA; PUEDEN SER SIBILANCIA, RESPIRACIÓN, CONSONANTES, RUIDO O EFECTOS. NO ES CLASIFICACIÓN.');
     }
     if(snapshot.context==='vocal'&&snapshot.vocalSpectralTexture){
@@ -2298,15 +2299,22 @@
     var crossings=0;for(var k=1;k<timeData.length;k++){if((timeData[k-1]<0&&timeData[k]>=0)||(timeData[k-1]>=0&&timeData[k]<0))crossings++;}
     return {centroidHz:weighted/total,rolloff85Hz:rolloff,zeroCrossingRate:timeData.length>1?crossings/(timeData.length-1):null};
   }
+  // Perfiles descriptivos prudentes: no equivalen a identificar fonemas ni causas.
+  function describeAiVocalEventProfile(flatness,highBandRatio,features) {
+    if(flatness===null||flatness<0.35||!features||highBandRatio===null)return 'unspecified';
+    if(highBandRatio>=0.35&&features.centroidHz>=3500)return 'highFrequency';
+    if(highBandRatio<0.35&&features.centroidHz<3500)return 'midLow';
+    return 'mixed';
+  }
   // Cuenta solo textura de banda ancha sostenida y por encima del umbral de pausa.
-  // No la etiqueta como respiración: también puede ser sibilancia, consonante, ruido o efecto.
-  function updateAiVocalBroadbandTracking(state,levelDb,thresholdDb,flatness,now) {
+  // Los perfiles describen el espectro; no afirman respiración, sibilancia ni consonantes.
+  function updateAiVocalBroadbandTracking(state,levelDb,thresholdDb,flatness,now,features,highBandRatio) {
     var delta=Math.max(0,Math.min(0.1,(now-state.lastTime)/1000));
     var candidate=flatness!==null&&flatness>=0.35&&levelDb>thresholdDb;
     if(candidate){
-      if(!state.active){state.active=true;state.startTime=now;state.counted=false;}
+      if(!state.active){state.active=true;state.startTime=now;state.counted=false;state.currentProfile=describeAiVocalEventProfile(flatness,highBandRatio,features);}
       var elapsed=(now-state.startTime)/1000;
-      if(elapsed>=0.15&&!state.counted){state.counted=true;state.segments++;state.duration+=elapsed;}
+      if(elapsed>=0.15&&!state.counted){state.counted=true;state.segments++;state.duration+=elapsed;var profile=state.currentProfile||'unspecified';state.profileCounts=state.profileCounts||{highFrequency:0,midLow:0,mixed:0,unspecified:0};state.profileCounts[profile]=(state.profileCounts[profile]||0)+1;}
       else if(state.counted){state.duration+=delta;}
     }else{state.active=false;state.startTime=0;state.counted=false;}
     state.lastTime=now;
@@ -2348,7 +2356,7 @@
       if(vocalFlatness!==null){aiVocalTextureStats.sum+=vocalFlatness;aiVocalTextureStats.count++;if(vocalFlatness>=0.35)aiVocalTextureStats.broadband++;else if(vocalFlatness<=0.15)aiVocalTextureStats.tonal++;}
       if(vocalHighBandRatio!==null){aiVocalTextureStats.highBandRatioSum+=vocalHighBandRatio;aiVocalTextureStats.highBandRatioCount++;}
       if(vocalEventFeatures){aiVocalTextureStats.centroidSum+=vocalEventFeatures.centroidHz;aiVocalTextureStats.rolloffSum+=vocalEventFeatures.rolloff85Hz;aiVocalTextureStats.zcrSum+=vocalEventFeatures.zeroCrossingRate;aiVocalTextureStats.eventWindows++;}
-      if(aiVocalCalibration.thresholdDb!==null&&!aiVocalCalibration.active){updateAiVocalBroadbandTracking(aiVocalBroadbandTracking,vocalWindowDb,aiVocalCalibration.thresholdDb,vocalFlatness,vocalNow);}
+      if(aiVocalCalibration.thresholdDb!==null&&!aiVocalCalibration.active){updateAiVocalBroadbandTracking(aiVocalBroadbandTracking,vocalWindowDb,aiVocalCalibration.thresholdDb,vocalFlatness,vocalNow,vocalEventFeatures,vocalHighBandRatio);}
       if(aiVocalCalibration.active){
         aiVocalCalibration.values.push(vocalWindowDb);
         if(vocalNow-aiVocalCalibration.start>=1500){
@@ -2394,7 +2402,7 @@
     leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;maxSamplePeakDb=-120;leftRms=0;rightRms=0;
     aiVocalRmsStats={min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
     aiVocalTextureStats={sum:0,count:0,broadband:0,tonal:0,highBandRatioSum:0,highBandRatioCount:0,centroidSum:0,rolloffSum:0,zcrSum:0,eventWindows:0};
-    aiVocalBroadbandTracking={active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0};
+    aiVocalBroadbandTracking={active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0,profileCounts:{highFrequency:0,midLow:0,mixed:0,unspecified:0}};
     aiVocalCalibration={active:false,start:0,values:[],noiseFloorDb:null,thresholdDb:null,lowActive:false,lowStartTime:0,lowCounted:false,lowDuration:0,lowSegments:0,lastTime:0};
     if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=true;
     setAiVocalCalibrationStatus('VOZ: CALIBRACIÓN DE FONDO PENDIENTE');
