@@ -52,7 +52,8 @@ try{
 
   const tonalEqGuidance=await page.locator('#aiTonalEqGuidance').textContent();
   assert.match(tonalEqGuidance,/SIN AJUSTE TONAL SUGERIDO/,'identical reference and premaster should not suggest unnecessary EQ');
-  assert.match(tonalEqGuidance,/Fruity Parametric EQ 2/,'tonal EQ guidance should be rendered in the panel');
+  const tonalEqPanel=await page.locator('#aiTonalEqGuidance').evaluate(el=>el.parentElement.textContent);
+  assert.match(tonalEqPanel,/GUÍA PARA FRUITY PARAMETRIC EQ 2/,'the tonal EQ panel should explain which EQ the coaching targets');
 
 
 
