@@ -311,6 +311,46 @@ assert.deepEqual(Array.from(chainCase('limiter','pending','mix')),[],'mastering 
 assert.ok(html.includes('id="aiMasteringStep"')&&html.includes('id="aiMasteringResult"'),'mastering chain controls must exist');
 
 
+
+function extractFunction(source,marker,label){
+  const start=source.indexOf(marker);assert.notEqual(start,-1,label+' must exist');
+  const brace=source.indexOf('{',start);let depth=0,end=-1;
+  for(let i=brace;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  assert.ok(end>brace,label+' must be complete');return source.slice(start,end);
+}
+const filterSample=vm.runInNewContext('('+extractFunction(html,'function filterSample(','filterSample')+')');
+const makeKFilters=vm.runInNewContext('('+extractFunction(html,'function makeKFilters(','makeKFilters')+')');
+const db=vm.runInNewContext('('+extractFunction(html,'function db(','db')+')');
+const rmsAes17Db=vm.runInNewContext('('+extractFunction(html,'function rmsAes17Db(','rmsAes17Db')+')');
+const measureAiBufferLoudness=vm.runInNewContext('('+extractFunction(html,'function measureAiBufferLoudness(','offline A/B loudness analyzer')+')',{makeKFilters,filterSample,db,rmsAes17Db});
+const buildAiReferenceComparison=vm.runInNewContext('('+extractFunction(html,'function buildAiReferenceComparison(','A/B comparison helper')+')');
+function syntheticBuffer(amplitude,seconds=2,rate=48000,frequency=1000,channels=1){
+  const count=Math.floor(seconds*rate),arrays=[];
+  for(let c=0;c<channels;c++){
+    const data=new Float32Array(count);
+    for(let i=0;i<count;i++)data[i]=amplitude*Math.sin(2*Math.PI*frequency*i/rate);
+    arrays.push(data);
+  }
+  return {sampleRate:rate,length:count,numberOfChannels:channels,getChannelData:index=>arrays[index]};
+}
+const referenceBuffer=syntheticBuffer(0.1,2,48000,1000,2);
+const mixBuffer=syntheticBuffer(0.2,2,48000,1000,2);
+const referenceLoudness=measureAiBufferLoudness(referenceBuffer);
+const mixLoudness=measureAiBufferLoudness(mixBuffer);
+assert.ok(referenceLoudness.ready&&mixLoudness.ready,'valid stereo files must produce integrated loudness');
+assert.ok(Math.abs((mixLoudness.integratedLufs-referenceLoudness.integratedLufs)-6.0206)<0.08,'doubling amplitude must increase integrated loudness by about 6.02 LU');
+assert.ok(Math.abs(mixLoudness.programRmsDbfs-referenceLoudness.programRmsDbfs-6.0206)<0.02,'full-program RMS must track the known amplitude difference');
+const comparison=buildAiReferenceComparison(referenceLoudness,mixLoudness);
+assert.ok(comparison&&!comparison.matched,'louder mix should require a level-matched comparison');
+assert.ok(Math.abs(comparison.mixGainDb+6.0206)<0.08&&Math.abs(comparison.referenceGainDb)<0.001,'only the louder mix should be attenuated for monitoring');
+assert.ok(Math.abs(comparison.matchedTargetLufs-referenceLoudness.integratedLufs)<0.001,'matching target must be the quieter source loudness');
+const equalComparison=buildAiReferenceComparison(referenceLoudness,measureAiBufferLoudness(referenceBuffer));
+assert.ok(equalComparison&&equalComparison.matched,'identical files must be reported level-matched');
+assert.equal(measureAiBufferLoudness(syntheticBuffer(0.1,0.2)).ready,false,'files shorter than 400 ms must not produce a loudness result');
+assert.equal(measureAiBufferLoudness(syntheticBuffer(0,2)).ready,false,'digital silence must not produce a valid loudness result');
+assert.equal(buildAiReferenceComparison(null,mixLoudness),null,'comparison must reject missing analysis');
+assert.ok(html.includes('id="aiReferenceFile"')&&html.includes('id="aiReferenceCompare"')&&html.includes('id="aiReferenceComparison"'),'reference A/B controls must exist');
+
 const listenMarker='function buildAiMasteringListeningGuidance(';
 const listenStart=html.indexOf(listenMarker);
 assert.notEqual(listenStart,-1,'manual mastering listening gate helper must exist');
@@ -331,4 +371,4 @@ assert.deepEqual(Array.from(listenCase('clean','mix')),[],'manual mastering chec
 assert.ok(html.includes('id="aiMasteringListenCheck"'),'manual listening selector must exist');
 assert.ok(html.includes('ESCUCHA · '+''),'metrics output must include listening state label');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks + 9 loudness-matched reference A/B checks)');
