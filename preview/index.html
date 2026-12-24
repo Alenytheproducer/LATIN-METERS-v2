@@ -1970,11 +1970,11 @@
     }
     var waveGrad=ctx.createLinearGradient(0,0,0,h);
     waveGrad.addColorStop(0.00,'#ff2a55');
-    waveGrad.addColorStop(0.168,'#ff2a55');
-    waveGrad.addColorStop(0.180,'#cbd5e1');
+    waveGrad.addColorStop(0.165,'#ff2a55');
+    waveGrad.addColorStop(0.175,'#cbd5e1');
     waveGrad.addColorStop(0.50,'#9ca3af');
-    waveGrad.addColorStop(0.820,'#cbd5e1');
-    waveGrad.addColorStop(0.832,'#ff2a55');
+    waveGrad.addColorStop(0.825,'#cbd5e1');
+    waveGrad.addColorStop(0.835,'#ff2a55');
     waveGrad.addColorStop(1.00,'#ff2a55');
     ctx.save();
     ctx.beginPath();
@@ -1987,13 +1987,17 @@
     ctx.shadowBlur=2.5;
     ctx.beginPath();
     for(var x=0;x<267;x++){
-      var yTop=mid-Math.max(-1.6,Math.min(1.6,waveMaxHistory[x]))*usableHalfH;
+      var peakAmp=waveMaxHistory[x],peakAbs=Math.abs(peakAmp);
+      if(peakAbs>1)peakAmp=(peakAmp<0?-1:1)*(1+(peakAbs-1)*3.5);
+      var yTop=mid-peakAmp*usableHalfH;
       if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
     }
     ctx.stroke();
     ctx.beginPath();
     for(var lowerX=0;lowerX<267;lowerX++){
-      var yBot=mid-Math.max(-1.6,Math.min(1.6,waveMinHistory[lowerX]))*usableHalfH;
+      var troughAmp=waveMinHistory[lowerX],troughAbs=Math.abs(troughAmp);
+      if(troughAbs>1)troughAmp=(troughAmp<0?-1:1)*(1+(troughAbs-1)*3.5);
+      var yBot=mid-troughAmp*usableHalfH;
       if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
     }
     ctx.stroke();
