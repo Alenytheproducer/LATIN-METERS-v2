@@ -2194,56 +2194,39 @@
       }
     }
     miniWaveHistory.push(hasSignal?currentLevel:0);
-    var hasWave=false;
-    for(var historyIndex=0;historyIndex<gw;historyIndex++){
-      if(miniWaveHistory[historyIndex]>0){
-        hasWave=true;
-        break;
-      }
-    }
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
-    if(hasWave){
-      ctx.save();
-      ctx.fillStyle='rgba(200, 107, 255, 0.22)';
-      ctx.beginPath();
-      for(var fillTopX=0;fillTopX<gw;fillTopX++){
-        var fillTopY=mapWaveY(miniWaveHistory[fillTopX]);
-        if(fillTopX===0)ctx.moveTo(fillTopX,fillTopY);else ctx.lineTo(fillTopX,fillTopY);
+    ctx.save();
+    ctx.fillStyle='rgba(200, 107, 255, 0.22)';
+    ctx.strokeStyle='#ffffff';
+    ctx.lineWidth=1.25;
+    ctx.lineJoin='round';
+    ctx.shadowColor='rgba(255,255,255,0.22)';
+    ctx.shadowBlur=2;
+    var segmentStart=-1;
+    for(var segmentX=0;segmentX<=gw;segmentX++){
+      var segmentAmp=segmentX<gw?miniWaveHistory[segmentX]:0;
+      if(segmentAmp>0.002){
+        if(segmentStart<0){
+          segmentStart=segmentX;
+          ctx.beginPath();
+          ctx.moveTo(segmentX,mid);
+          ctx.lineTo(segmentX,mid-segmentAmp);
+        }else{
+          ctx.lineTo(segmentX,mid-segmentAmp);
+        }
+      }else if(segmentStart>=0){
+        for(var reverseX=segmentX-1;reverseX>=segmentStart;reverseX--){
+          ctx.lineTo(reverseX,mid+miniWaveHistory[reverseX]);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        segmentStart=-1;
       }
-      ctx.lineTo(gw-1,mid);
-      ctx.lineTo(0,mid);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      for(var fillBottomX=0;fillBottomX<gw;fillBottomX++){
-        var fillBottomY=mapWaveY(-miniWaveHistory[fillBottomX]);
-        if(fillBottomX===0)ctx.moveTo(fillBottomX,fillBottomY);else ctx.lineTo(fillBottomX,fillBottomY);
-      }
-      ctx.lineTo(gw-1,mid);
-      ctx.lineTo(0,mid);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle='#ffffff';
-      ctx.lineWidth=1.25;
-      ctx.lineJoin='round';
-      ctx.shadowColor='rgba(255,255,255,0.22)';
-      ctx.shadowBlur=2;
-      ctx.beginPath();
-      for(var x=0;x<gw;x++){
-        var yTop=mapWaveY(miniWaveHistory[x]);
-        if(x===0)ctx.moveTo(x,yTop);else ctx.lineTo(x,yTop);
-      }
-      ctx.stroke();
-      ctx.beginPath();
-      for(var lowerX=0;lowerX<gw;lowerX++){
-        var yBot=mapWaveY(-miniWaveHistory[lowerX]);
-        if(lowerX===0)ctx.moveTo(lowerX,yBot);else ctx.lineTo(lowerX,yBot);
-      }
-      ctx.stroke();
-      ctx.restore();
     }
+    ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
     ctx.lineWidth=0.85;
