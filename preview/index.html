@@ -2497,9 +2497,14 @@
     vectorCorrelationSmooth=null;vectorLowCorrelationSmooth=null;vectorRmsSmooth=0;vectorRingSeveritySmooth=0;
     if(vectorTestButton){vectorTestButton.textContent='TEST: '+mode;vectorTestButton.classList.add('active');}
     if(micStatus)micStatus.textContent='VECTORSCOPE · TEST '+mode;
-    [vectorCanvas,miniVectorCanvas].forEach(function(canvas){
-      if(canvas){var clearCtx=canvas.getContext('2d');if(clearCtx){clearCtx.save();clearCtx.setTransform(1,0,0,1,0,0);clearCtx.fillStyle='#0b0e14';clearCtx.fillRect(0,0,canvas.width,canvas.height);clearCtx.restore();}}
-    });
+    if(vectorCanvas){
+      var vectorClearCtx=vectorCanvas.getContext('2d');
+      if(vectorClearCtx){vectorClearCtx.save();vectorClearCtx.setTransform(1,0,0,1,0,0);vectorClearCtx.fillStyle='#0b0e14';vectorClearCtx.fillRect(0,0,vectorCanvas.width,vectorCanvas.height);vectorClearCtx.restore();}
+    }
+    if(miniVectorCanvas){
+      var miniVectorClearCtx=miniVectorCanvas.getContext('2d');
+      if(miniVectorClearCtx){miniVectorClearCtx.save();miniVectorClearCtx.setTransform(1,0,0,1,0,0);miniVectorClearCtx.fillStyle='#0b0e14';miniVectorClearCtx.fillRect(0,0,miniVectorCanvas.width,miniVectorCanvas.height);miniVectorClearCtx.restore();}
+    }
     if(!frameId)loop();
   }
   if(vectorTestButton){
