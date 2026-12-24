@@ -17,8 +17,10 @@ function makeVoicePauseWav(seconds=11,sampleRate=48000){
   for(let i=0;i<samples;i++){
     const t=i/sampleRate;
     const active=(t<1.5)||(t>=5&&t<6);
+    const broadbandEvent=t>=7&&t<8.5;
     const tone=active?Math.SQRT2*Math.pow(10,-18/20)*Math.sin(2*Math.PI*220*t):0;
-    const noise=active?0:randomSigned()*noisePeak;
+    const eventNoise=broadbandEvent?randomSigned()*Math.pow(10,-35/20)*Math.sqrt(3):0;
+    const noise=active?0:(broadbandEvent?eventNoise:randomSigned()*noisePeak);
     const sample=Math.max(-1,Math.min(1,tone+noise));
     wav.writeInt16LE(Math.round(sample*32767),44+i*2);
   }
@@ -48,9 +50,12 @@ try{
   assert.ok(measuredFloor>=-66&&measuredFloor<=-54,`noise floor should be near -60 dBFS, got ${measuredFloor}`);
   assert.ok(Math.abs(measuredThreshold-(measuredFloor+10))<=0.11,'threshold must be measured floor + 10 dB');
   // El tono vuelve de 5 a 6 s para interrumpir la pausa; luego vuelve el fondo bajo.
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5500);
   const metrics=await page.locator('#aiMetricsSnapshot').textContent();
   assert.match(metrics,/VOZ · PAUSAS ≥150 ms [1-9]\d*/,'post-calibration silence must register at least one sustained low-level segment');
+  const broadbandMatch=metrics.match(/VOZ · TRAMOS DE BANDA ANCHA ≥150 ms ([1-9]\\d*) · DURACIÓN ([0-9.]+) s/);
+  assert.ok(broadbandMatch,'synthetic broadband event above the calibrated floor should be reported as a texture candidate');
+  assert.ok(Number(broadbandMatch[2])>=0.15,'broadband candidate duration must be at least 150 ms');
   const durationMatch=metrics.match(/DURACIÓN ([0-9.]+) s/);
   assert.ok(durationMatch&&Number(durationMatch[1])>=0.15,'detected segment duration must be at least 150 ms');
   const percentMatch=metrics.match(/BAJO UMBRAL ([0-9.]+)%/);
