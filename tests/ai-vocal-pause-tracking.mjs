@@ -287,4 +287,27 @@ assert.ok(masteringCase(null,null)[0].includes('esperando datos'),'missing full-
 assert.ok(masteringCase(-8,-1.2).some(x=>x.includes('no puede garantizar ausencia de saturación audible')),'mastering guidance must not claim distortion can be automatically ruled out');
 assert.deepEqual(Array.from(masteringGuidance({context:'mix',programRmsDbfs:-8,truePeakDbtp:-1,maxSamplePeakDb:-2})),[],'mastering guidance must only run for premaster context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks)');
+
+const chainMarker='function buildAiMasteringChainGuidance(';
+const chainStart=html.indexOf(chainMarker);
+assert.notEqual(chainStart,-1,'step-by-step mastering chain helper must exist');
+const chainBrace=html.indexOf('{',chainStart);
+let chainDepth=0,chainEnd=-1;
+for(let i=chainBrace;i<html.length;i++){if(html[i]==='{')chainDepth++;if(html[i]==='}'&&--chainDepth===0){chainEnd=i+1;break;}}
+assert.ok(chainEnd>chainBrace,'mastering chain helper must be complete');
+const chainGuidance=vm.runInNewContext('('+html.slice(chainStart,chainEnd)+')');
+const chainCase=(step,result='pending',context='premaster')=>chainGuidance({context,masteringStep:step,masteringResult:result});
+assert.ok(chainCase('prep')[0].includes('sin normalización')&&chainCase('prep')[0].includes('−6 a −3 dBFS'),'premaster preparation must describe optional headroom and unnormalized WAV');
+assert.ok(chainCase('eq')[0].includes('0.5–1.5 dB')&&chainCase('eq')[0].includes('no realces ni filtres por rutina'),'EQ guidance must be conservative and corrective only');
+assert.ok(chainCase('compression')[0].includes('1.5:1–2:1')&&chainCase('compression')[0].includes('0.5–2 dB'),'bus compression must use restrained settings');
+assert.ok(chainCase('saturation')[0].includes('Mix inicial 5–10%')&&chainCase('saturation')[0].includes('no la insertes para alcanzar RMS'),'saturation must be optional and not a loudness shortcut');
+assert.ok(chainCase('clipper')[0].includes('Fruity Soft Clipper')&&chainCase('clipper')[0].includes('1 dB'),'clipper must be optional and conservative');
+assert.ok(chainCase('limiter')[0].includes('True Peak')&&chainCase('limiter')[0].includes('−1.0 dBTP')&&chainCase('limiter')[0].includes('−1.5 dBFS'),'limiter must distinguish true-peak from sample-peak ceiling');
+assert.ok(chainCase('verify')[0].includes('24-bit')&&chainCase('verify')[0].includes('−9 a −7 dB RMS'),'verification must check full rendered file against requested RMS target');
+assert.ok(chainCase('prep','worse')[0].includes('Deshaz únicamente ese cambio'),'worse mastering result must request undo');
+assert.ok(chainCase('eq','same')[0].includes('no hubo mejora clara'),'unchanged mastering result must not stack processors');
+assert.ok(chainCase('compression','better')[0].includes('Escucha otra sección completa'),'better mastering result must request a second-section check');
+assert.deepEqual(Array.from(chainCase('limiter','pending','mix')),[],'mastering chain must only run in premaster context');
+assert.ok(html.includes('id="aiMasteringStep"')&&html.includes('id="aiMasteringResult"'),'mastering chain controls must exist');
+
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks)');
