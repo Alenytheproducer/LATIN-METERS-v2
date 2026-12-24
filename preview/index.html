@@ -505,11 +505,20 @@
   .gb-controls-row { display:flex; flex-direction:column; gap:3px; }
   .gb-genre-label { color:#30372e; font-size:7px; font-weight:900; letter-spacing:1px; }
   .gb-genre-select { width:100%; min-width:0; padding:5px 6px; border:1px solid #51594c; border-radius:4px; background:#d7dbc9; color:#283326; font-size:8px; font-weight:900; outline:none; }
-  .gb-bottom-row { display:flex; align-items:center; justify-content:space-between; gap:4px; }
-  .gb-dpad { color:#343943; font-size:22px; line-height:1; text-shadow:1px 1px #fff8,-1px -1px #5558; }
-  .gb-hint { color:#394237; font-size:6px; font-weight:900; letter-spacing:.6px; }
-  .gb-next { border:1px solid #6c263d; border-radius:12px; padding:5px 8px; background:linear-gradient(180deg,#a94b67,#743047); color:#fff; font-size:7px; font-weight:900; letter-spacing:.5px; box-shadow:0 2px 0 #492031; cursor:pointer; }
-  .gb-next:active { transform:translateY(1px); box-shadow:0 1px 0 #492031; }
+  .gb-bottom-row { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+  .gb-dpad { display:grid; grid-template-columns:repeat(3,17px); grid-template-rows:repeat(2,15px); gap:1px; }
+  .gb-key { border:1px solid #343943; border-radius:4px; padding:3px 5px; background:linear-gradient(180deg,#555b59,#292e31); color:#f4f2df; font-size:7px; font-weight:900; line-height:1; box-shadow:0 2px 0 #171a1c; cursor:pointer; }
+  .gb-key:active { transform:translateY(1px); box-shadow:0 1px 0 #171a1c; }
+  .gb-dpad .gb-key { padding:1px; font-size:9px; }
+  .gb-dpad-up { grid-column:2; grid-row:1; }
+  .gb-dpad-left { grid-column:1; grid-row:2; }
+  .gb-dpad-down { grid-column:2; grid-row:2; }
+  .gb-dpad-right { grid-column:3; grid-row:2; }
+  .gb-action-keys { display:flex; gap:4px; align-items:center; }
+  .gb-ab { display:flex; gap:3px; transform:rotate(-18deg); }
+  .gb-round-key { width:20px; height:20px; border-radius:50%; padding:0; background:linear-gradient(180deg,#b65370,#742e49); border:1px solid #5c2338; }
+  .gb-system-keys { display:flex; gap:4px; }
+  .gb-system-key { border-radius:8px; padding:3px 5px; font-size:5px; letter-spacing:.3px; }
 
   .tonal-panel {
     background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
@@ -1190,7 +1199,10 @@
                     <option value="general">GENERAL</option><option value="urban">URBANO</option><option value="pop">POP</option><option value="hiphop">HIP-HOP</option><option value="edm">EDM</option><option value="rock">ROCK / METAL</option><option value="latin">LATINO</option><option value="acoustic">ACÚSTICA / JAZZ</option><option value="classical">CLÁSICA</option>
                   </select>
                 </div>
-                <div class="gb-bottom-row"><span class="gb-dpad">✚</span><span class="gb-hint">MEZCLA · MASTERING</span><button type="button" class="gb-next" id="gbNext">NEXT ▶</button></div>
+                <div class="gb-bottom-row">
+                  <div class="gb-dpad" aria-label="Navegación"><button type="button" class="gb-key gb-dpad-up" id="gbUp" aria-label="Anterior">▲</button><button type="button" class="gb-key gb-dpad-left" id="gbLeft" aria-label="Anterior">◀</button><button type="button" class="gb-key gb-dpad-down" id="gbDown" aria-label="Siguiente">▼</button><button type="button" class="gb-key gb-dpad-right" id="gbRight" aria-label="Siguiente">▶</button></div>
+                  <div class="gb-action-keys"><div class="gb-ab"><button type="button" class="gb-key gb-round-key" id="gbB" aria-label="Volver">B</button><button type="button" class="gb-key gb-round-key" id="gbA" aria-label="Avanzar">A</button></div><div class="gb-system-keys"><button type="button" class="gb-key gb-system-key" id="gbSelect">SELECT</button><button type="button" class="gb-key gb-system-key" id="gbStart">START</button></div></div>
+                </div>
               </div>
             </div>
           </div>
@@ -2377,17 +2389,22 @@
       ["PICOS LIMPIOS","Evita clipping y procesa con moderación para preservar la naturalidad.","TRUE PEAK · SEGÚN DESTINO","ESCUCHA LA OBRA COMPLETA"]
     ]
   };
-  var gbGenre=byId('gbGenre'),gbStep=0;
+  var gbGenre=byId('gbGenre'),gbStep=0,gbMode='MIX';
   function renderGameBoyGuide(){
     if(!gbGenre)return;
     var pages=gbGuides[gbGenre.value]||gbGuides.general;
     var page=pages[gbStep%pages.length];
     setText('gbPage',String(gbStep%pages.length+1).padStart(2,'0')+' / 03');
     setText('gbTitle',page[0]);setText('gbCopy',page[1]);setText('gbMetric',page[2]);setText('gbFoot',page[3]);
+    var head=document.querySelector('.gb-screen-head span:first-child');
+    if(head)head.textContent=gbMode==='MIX'?'MIX GUIDE':'MASTER GUIDE';
   }
+  function gbMove(delta){gbStep=(gbStep+delta+3)%3;renderGameBoyGuide();}
   if(gbGenre)gbGenre.addEventListener('change',function(){gbStep=0;renderGameBoyGuide();});
-  var gbNext=byId('gbNext');
-  if(gbNext)gbNext.addEventListener('click',function(){gbStep=(gbStep+1)%3;renderGameBoyGuide();});
+  [['gbA',1],['gbRight',1],['gbDown',1],['gbB',-1],['gbLeft',-1],['gbUp',-1]].forEach(function(item){var key=byId(item[0]);if(key)key.addEventListener('click',function(){gbMove(item[1]);});});
+  var gbStart=byId('gbStart'),gbSelect=byId('gbSelect');
+  if(gbStart)gbStart.addEventListener('click',function(){gbStep=0;gbMode='MIX';renderGameBoyGuide();});
+  if(gbSelect)gbSelect.addEventListener('click',function(){gbMode=gbMode==='MIX'?'MASTER':'MIX';gbStep=gbMode==='MIX'?0:1;renderGameBoyGuide();});
   renderGameBoyGuide();
 
   var rackUnit=document.querySelector('.rack-unit');
