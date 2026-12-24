@@ -64,6 +64,7 @@ try{
   await page.locator('#aiCoachChoice').selectOption('breaths');
   await page.locator('#aiCoachConfirm').click();
   assert.match(await page.locator('#aiCoachGuide').textContent(),/2–6 dB/,'the current step should show one concrete cleanup recommendation');
+  assert.equal(await page.locator('#aiVocalCleanupConcern').inputValue(),'breaths','the coach should sync its choice to the existing cleanup logic');
   await page.locator('#aiCoachResult').selectOption('better');
   await page.locator('#aiCoachConfirm').click();
   assert.equal(await page.locator('#aiCoachNext').isDisabled(),false,'next step should unlock only after a better result is confirmed');
@@ -78,6 +79,8 @@ try{
   await page.locator('#aiCoachResult').selectOption('help');
   await page.locator('#aiCoachConfirm').click();
   assert.equal(await page.locator('#aiCoachNext').isDisabled(),true,'asking for help must not advance the session');
+  await page.locator('#aiVocalCleanupConcern').evaluate(el=>{el.value='pending';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.locator('#aiVocalPlosiveConcern').evaluate(el=>{el.value='pending';el.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#aiAudioPlay').click();
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('ANALIZANDO'),null,{timeout:10000});
   // El tono termina a 1,5 s; calibrar dentro del fondo determinista de aproximadamente -60 dBFS.
