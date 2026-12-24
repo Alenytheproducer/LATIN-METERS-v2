@@ -69,7 +69,30 @@ const tonalFlatness = flatness(tonalBins, analyser, 48000);
 const noiseFlatness = flatness(noiseBins, analyser, 48000);
 assert.ok(tonalFlatness < 0.15, 'tonal spectrum should have low flatness');
 assert.ok(noiseFlatness > 0.35, 'broadband spectrum should have higher flatness');
+
 assert.equal(flatness(null, analyser, 48000), null, 'missing spectrum must be unavailable');
+
+const highBandMarker = 'function measureAiVocalHighBandRatio(';
+const highBandStart = html.indexOf(highBandMarker);
+assert.notEqual(highBandStart, -1, 'high-frequency energy descriptor must exist');
+const highBandBrace = html.indexOf('{', highBandStart);
+let highBandDepth = 0, highBandEnd = -1;
+for (let i = highBandBrace; i < html.length; i++) {
+  if (html[i] === '{') highBandDepth++;
+  if (html[i] === '}' && --highBandDepth === 0) { highBandEnd = i + 1; break; }
+}
+assert.ok(highBandEnd > highBandBrace, 'high-frequency descriptor function must be complete');
+const highBandRatio = vm.runInNewContext('(' + html.slice(highBandStart, highBandEnd) + ')');
+const highBins = new Float32Array(1024).fill(-120);
+for (let i = 180; i < 340; i++) highBins[i] = -30;
+const lowBins = new Float32Array(1024).fill(-120);
+for (let i = 20; i < 80; i++) lowBins[i] = -30;
+const highRatio = highBandRatio(highBins, analyser, 48000);
+const lowRatio = highBandRatio(lowBins, analyser, 48000);
+assert.ok(highRatio > 0.95, 'energy concentrated above 4 kHz should produce a high-band ratio near 100%');
+assert.ok(lowRatio < 0.05, 'energy concentrated below 4 kHz should produce a low high-band ratio');
+assert.equal(highBandRatio(null, analyser, 48000), null, 'missing spectrum must return unavailable');
+
 
 const broadbandMarker = 'function updateAiVocalBroadbandTracking(';
 const broadbandStart = html.indexOf(broadbandMarker);
