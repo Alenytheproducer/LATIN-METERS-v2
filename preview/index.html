@@ -3276,7 +3276,8 @@
       {key:'saturation',title:'SATURACIÓN',prompt:'Etapa opcional: no la uses para perseguir el número RMS.',target:'aiMasteringStep',value:'saturation',options:[['saturation','Saturación armónica']],match:'SATURACIÓN ARMÓNICA'},
       {key:'clipper',title:'CLIPPER',prompt:'Etapa opcional: solo si transitorios aislados hacen trabajar demasiado al limitador.',target:'aiMasteringStep',value:'clipper',options:[['clipper','Clipper de transitorios']],match:'CLIPPER'},
       {key:'limiter',title:'LIMITADOR FINAL',prompt:'Ajusta el nivel gradualmente y detente si aparece distorsión, bombeo o pérdida de pegada.',target:'aiMasteringStep',value:'limiter',options:[['limiter','Limitador final']],match:'LIMITADOR FINAL'},
-      {key:'verify',title:'VERIFICACIÓN FINAL',prompt:'Renderiza la canción completa y vuelve a analizar el archivo exportado.',target:'aiMasteringStep',value:'verify',options:[['verify','Verificación y exportación']],match:'VERIFICACIÓN'}
+      {key:'verify',title:'VERIFICACIÓN FINAL',prompt:'Renderiza la canción completa y vuelve a analizar el archivo exportado.',target:'aiMasteringStep',value:'verify',options:[['verify','Verificación y exportación']],match:'VERIFICACIÓN'},
+      {key:'listen',title:'APROBACIÓN AUDITIVA',prompt:'Escucha el máster completo y confirma si hay distorsión, bombeo, pérdida de pegada, agudos duros o graves sucios.',target:'aiMasteringListenCheck',options:[['clean','No detecto artefactos audibles'],['distortion','Distorsión / aspereza'],['pumping','Bombeo / nivel inestable'],['punch-loss','Pérdida de pegada'],['harsh','Agudos duros / fatiga'],['bass','Graves sucios / distorsionados']],match:''}
     ];
     var beatSteps=[{key:'beat',title:'REVISIÓN DEL BEAT',prompt:'Escucha kick, bajo, melodías y transitorios por separado y después juntos. Este módulo todavía no tiene una guía de tratamiento específica para beat aislado.',target:null,options:[['listen','Ya hice la comprobación auditiva']],match:''}];
     function setUnderlying(step,value){
@@ -3291,6 +3292,7 @@
     function getGuide(step){
       var snap=snapshotForCoach(),items=[];
       if(step.key==='mix')items=buildAiVocalBeatGuidance(snap);
+      else if(step.key==='listen')items=buildAiMasteringListeningGuidance(snap);
       else if(['prep','eq','compression','saturation','clipper','limiter','verify'].indexOf(step.key)>=0)items=buildAiMasteringChainGuidance(snap);
       else if(snap&&snap.context==='vocal')items=buildAiVocalReviewGuidance(snap);
       var found=items.find(function(item){return step.match&&item.toUpperCase().indexOf(step.match.toUpperCase())>=0;});
@@ -3368,6 +3370,11 @@
       if(!hasRecommendation){showRecommendation();if(!hasRecommendation)return;confirm.textContent='COMPROBAR RESULTADO';status.textContent='Haz solo el ajuste descrito. Después selecciona el resultado y compruébalo aquí.';return;}
       var value=result.value;
       if(value==='better'){
+        if(steps[index]&&steps[index].key==='listen'&&choice.value!=='clean'){
+          validated=false;next.disabled=true;status.textContent='NO APRUEBES EL MÁSTER. Corrige el problema auditivo antes de terminar la sesión.';
+          guide.textContent+='\n\nEsta comprobación no está aprobada. Vuelve a la etapa que causó el problema, corrige solo ese punto y repite la escucha.';
+          return;
+        }
         validated=true;next.disabled=false;status.textContent='MEJORA CONFIRMADA. Escucha otra sección; si se mantiene, puedes avanzar.';
         guide.textContent+='\n\nVERIFICACIÓN: conserva este único cambio solo si también mejora otra sección a volumen igualado.';
       }else if(value==='worse'){
