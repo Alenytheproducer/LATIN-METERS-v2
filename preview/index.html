@@ -1164,7 +1164,7 @@
     text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28);
   }
   .gb-lcd-screen .gb-screen-head { font-size: 6px; letter-spacing: -0.4px; }
-  .gb-lcd-screen .gb-screen-line { font-size: 5.8px; letter-spacing: -0.4px; }
+  .gb-lcd-screen .gb-screen-line { font-size: 5.5px; letter-spacing: -0.45px; text-align: center; }
 
 </style>
 </head>
@@ -2718,7 +2718,7 @@ function applySelection(){
   $('gbModeLabel').textContent=key+' ['+stage+']';
   $('gbMixLine').textContent='LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax);
   $('gbPeakLine').textContent='RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax);
-  $('gbMasterLine').textContent='PEAK:'+fmt(limits.peakMax)+'DBFS|TP:'+fmt(limits.tpMax);
+  $('gbMasterLine').textContent='PEAK: '+fmt(limits.peakMax)+' DBFS | TP: '+fmt(limits.tpMax);
   $('gbStreamLine').textContent='PLR: '+fmt(limits.plrMin)+' a '+fmt(limits.plrMax)+' dB'+(live?' · LIVE':'');
   $('gbMixLine').style.display='block';
   $('gbPeakLine').style.display='block';
