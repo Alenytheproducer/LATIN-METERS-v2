@@ -2141,6 +2141,20 @@
       }
     };
   }
+  // Convierte perfiles medidos en una siguiente comprobación auditiva, no en un diagnóstico automático.
+  function buildAiVocalReviewGuidance(snapshot) {
+    if(!snapshot||snapshot.context!=='vocal')return [];
+    var events=snapshot.vocalBroadbandCandidates;
+    if(!events||!events.profiles)return ['GUÍA VOCAL: calibra el fondo y analiza una toma aislada antes de proponer procesamiento.'];
+    var p=events.profiles, guidance=[];
+    if(events.segments===0)return ['GUÍA VOCAL: todavía no hay eventos de banda ancha sostenidos sobre el umbral. No se justifica recomendar de-esser, EQ ni reducción de ruido a partir de estos datos.'];
+    if(p.highFrequency>0)guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en bucle esos fragmentos. Si al oído son sibilancias molestas, prueba un de-esser suave y compara bypass; si son consonantes claras o aire natural, no los reduzcas por defecto.');
+    if(p.midLow>0)guidance.push('PASO 2 · REVISA '+p.midLow+' evento(s) de perfil medio/grave: escucha si son respiración, plosivas, ruido de sala o parte de la voz. No apliques puerta ni filtro automáticamente; conserva respiraciones naturales y comprueba las plosivas antes de decidir.');
+    if(p.mixed>0)guidance.push('PASO 3 · REVISA '+p.mixed+' evento(s) de perfil mixto: compara el fragmento con el efecto insertado y en bypass para descartar que provenga de reverb, saturación u otro procesamiento.');
+    if(p.unspecified>0)guidance.push('HAY '+p.unspecified+' evento(s) sin perfil fiable: requieren escucha manual; no se propone tratamiento automático.');
+    guidance.push('SIGUIENTE CONFIRMACIÓN · elige un fragmento y escucha antes/después a volumen igualado. Solo después de confirmar qué molesta se calcularán ajustes iniciales para el plugin adecuado.');
+    return guidance;
+  }
   function evaluateAiDiagnostics(snapshot) {
     var findings=[];
     var contextNotes={
@@ -2171,6 +2185,7 @@
         findings.push('ESTADÍSTICAS RMS: esperando las primeras ventanas de análisis vocal.');
       }
       findings.push('PARA EL SIGUIENTE DIAGNÓSTICO VOCAL hacen falta escucha y comprobaciones específicas: ruido entre frases, consonantes/sibilancia, plosivas, afinación, proximidad y consistencia de interpretación. Este medidor no puede confirmar esos aspectos por sí solo.');
+      buildAiVocalReviewGuidance(snapshot).forEach(function(item){findings.push(item);});
     }
     if(snapshot.maxSamplePeakDb>=0) {
       findings.push('PICO DE MUESTRA A 0 dBFS O MÁS: se alcanzó el límite digital. Revisa ganancia y posible clipping en la fuente.');
