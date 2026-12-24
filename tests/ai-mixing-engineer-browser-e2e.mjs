@@ -155,6 +155,15 @@ try{
   await page.locator('#aiMasteringStep').selectOption('verify');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('24-bit'),null,{timeout:3000});
   assert.match(await page.locator('#aiMetricsSnapshot').textContent(),/CADENA · VERIFY · RESULTADO PENDING/,'mastering stage and result should be reflected in metrics');
+
+  assert.equal(await page.locator('#aiMasteringListenCheck').inputValue(),'pending','mastering listening approval must start unverified');
+  await page.locator('#aiMasteringListenCheck').selectOption('distortion');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('se reporta distorsión o aspereza'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/No apruebes el máster/,'reported audible distortion must block mastering approval');
+  await page.locator('#aiMasteringListenCheck').selectOption('clean');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('comprobación manual'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/archivo de distribución codificado/,'clean listening report must still request lossy delivery verification');
+  assert.match(await page.locator('#aiMetricsSnapshot').textContent(),/ESCUCHA · CLEAN/,'manual listening status should be visible in the mastering snapshot');
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
