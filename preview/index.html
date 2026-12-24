@@ -1877,9 +1877,9 @@
     return clamp(correlationSmooth,-1,1);
   }
   function setDynamicPlrColor(value){
-    var color='#34EE77';
-    if(value!==null&&isFinite(value)){
-      color=value<6?'#FF3B30':(value<=8?'#F59E0B':(value<=12?'#34EE77':'#38BDF8'));
+    var limits=window.activeMeterLimits,color='#34EE77';
+    if(value!==null&&isFinite(value)&&limits&&Number.isFinite(limits.plrMin)&&Number.isFinite(limits.plrMax)){
+      color=value<limits.plrMin?'#FF3B30':(value>limits.plrMax?'#F59E0B':'#34EE77');
     }
     var glow=color+'73';
     ['plrReadout','miniPlrVal'].forEach(function(id){
@@ -1891,20 +1891,22 @@
     var limits=window.activeMeterLimits;
     if(!limits)return;
     var signalActive=leftRms>1e-7||rightRms>1e-7;
-    function paint(ids,alert,healthy){
-      var color=alert?'#ff2a55':healthy;
-      var glow=alert?'rgba(255,42,85,0.58)':(healthy==='#34EE77'?'rgba(52,238,119,0.35)':'rgba(200,107,255,0.35)');
+    function paint(ids,color){
+      var glow=color==='#FF3B30'?'rgba(255,59,48,0.58)':(color==='#F59E0B'?'rgba(245,158,11,0.48)':'rgba(52,238,119,0.35)');
       ids.forEach(function(id){
         var el=byId(id);
         if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
       });
     }
-    paint(['lufsReadout'],signalActive&&lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#34EE77');
-    paint(['miniLufsVal'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#34EE77');
-    paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax,'#34EE77');
-    paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax,'#34EE77');
-    paint(['rmsReadout','miniRmsVal'],isFinite(rmsVal)&&rmsVal>limits.rmsMax,'#34EE77');
-    paint(['plrReadout','miniPlrVal'],signalActive&&plrVal!==null&&isFinite(plrVal)&&plrVal<limits.plrMin,'#34EE77');
+    function rangeColor(value,min,max,lowColor){
+      if(value===null||!isFinite(value))return '#34EE77';
+      return value<min?lowColor:(value>max?'#FF3B30':'#34EE77');
+    }
+    if(signalActive)paint(['lufsReadout','miniLufsVal'],rangeColor(lufsVal,limits.lufsMin,limits.lufsMax,'#F59E0B'));
+    paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax?'#FF3B30':'#34EE77');
+    paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax?'#FF3B30':'#34EE77');
+    paint(['rmsReadout','miniRmsVal'],rangeColor(rmsVal,limits.rmsMin,limits.rmsMax,'#F59E0B'));
+    if(signalActive)paint(['plrReadout','miniPlrVal'],plrVal!==null&&isFinite(plrVal)?(plrVal<limits.plrMin?'#FF3B30':(plrVal>limits.plrMax?'#F59E0B':'#34EE77')):'#34EE77');
   }
   function updateMiniMixStatus(lufsVal,samplePeakDb,rmsVal,plrVal,phaseVal){
     var el=byId('mini-mix-status');
@@ -1974,9 +1976,9 @@
   function rmsRangeBarColor(rmsDb){
     var limits=window.activeMeterLimits;
     if(!Number.isFinite(rmsDb)||!limits||!Number.isFinite(limits.rmsMin)||!Number.isFinite(limits.rmsMax))return '#34EE77';
-    if(rmsDb<limits.rmsMin)return '#34EE77';
-    if(rmsDb>limits.rmsMax)return '#ff2a55';
-    return '#C86BFF';
+    if(rmsDb<limits.rmsMin)return '#F59E0B';
+    if(rmsDb>limits.rmsMax)return '#FF3B30';
+    return '#34EE77';
   }
   function paintStrip(col,lvl,color) {
     if(!col)return;
@@ -2456,11 +2458,10 @@
     var rmsReadout = byId('rmsReadout');
     setText('rmsReadout',formatDb(rmsDisplayDb));
     if(rmsReadout){
-      var rmsColor = rmsDisplayDb >= -7 && rmsDisplayDb <= 0 ? '#FF3B30' : '#34EE77';
-      rmsReadout.style.color = rmsColor;
-      rmsReadout.style.textShadow = rmsDisplayDb >= -7 && rmsDisplayDb <= 0
-        ? '0 0 8px rgba(255, 59, 48, 0.45)'
-        : '0 0 8px rgba(52, 238, 119, 0.45)';
+      var rmsColor=rmsRangeBarColor(rmsDisplayDb);
+      var rmsGlow=rmsColor==='#FF3B30'?'rgba(255,59,48,0.45)':(rmsColor==='#F59E0B'?'rgba(245,158,11,0.45)':'rgba(52,238,119,0.45)');
+      rmsReadout.style.color=rmsColor;
+      rmsReadout.style.textShadow='0 0 8px '+rmsGlow;
     }
     setText('miniPeakVal',formatDb(Math.max(peakL,peakR)));
     setText('miniRmsVal',formatDb(rmsDisplayDb));
