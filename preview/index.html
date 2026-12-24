@@ -2187,7 +2187,7 @@
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
-    function drawWaveShape(){
+    function drawWaveShape(useGradient){
       var segmentStart=-1,segmentPoints=[];
       function flushWaveSegment(){
         if(!segmentPoints.length)return;
@@ -2200,6 +2200,13 @@
           ctx.lineTo(segmentPoints[lowerPoint].x,segmentPoints[lowerPoint].bottomY);
         }
         ctx.closePath();
+        if(useGradient){
+          var waveGradient=ctx.createLinearGradient(0,top,0,bot);
+          waveGradient.addColorStop(0.0,'rgba(200, 107, 255, 0.42)');
+          waveGradient.addColorStop(0.5,'rgba(200, 107, 255, 0.0)');
+          waveGradient.addColorStop(1.0,'rgba(200, 107, 255, 0.42)');
+          ctx.fillStyle=waveGradient;
+        }
         ctx.fill();
         ctx.beginPath();
         ctx.moveTo(segmentPoints[0].x,segmentPoints[0].topY);
@@ -2233,10 +2240,10 @@
     ctx.lineWidth=1.25;
     ctx.lineJoin='round';
     ctx.shadowBlur=2;
-    ctx.fillStyle='rgba(200,107,255,0.22)';
+    ctx.fillStyle='rgba(200,107,255,0.42)';
     ctx.strokeStyle='#ffffff';
     ctx.shadowColor='rgba(255,255,255,0.22)';
-    drawWaveShape();
+    drawWaveShape(true);
     ctx.restore();
     ctx.save();
     ctx.beginPath();
@@ -2249,7 +2256,7 @@
     ctx.fillStyle='rgba(255,42,85,0.30)';
     ctx.strokeStyle='#ff2a55';
     ctx.shadowColor='rgba(255,42,85,0.65)';
-    drawWaveShape();
+    drawWaveShape(false);
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
