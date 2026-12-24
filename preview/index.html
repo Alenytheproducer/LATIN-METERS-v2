@@ -1182,6 +1182,26 @@
               </select>
               <div class="ai-engineer-intro">ELIGE QUÉ ESTÁS ANALIZANDO. NO SE ASUMIRÁ EL CONTEXTO AUTOMÁTICAMENTE.</div>
               <div class="ai-audio-input">
+                <label class="ai-engineer-intro" for="aiMasteringStep">CADENA DE MASTERING · PASO ACTUAL</label>
+                <select id="aiMasteringStep" class="loud-select" aria-label="Paso actual de la cadena de mastering">
+                  <option value="prep" selected>1 · PREPARAR PREMASTER</option>
+                  <option value="eq">2 · EQ CORRECTIVA</option>
+                  <option value="compression">3 · COMPRESIÓN DE BUS</option>
+                  <option value="saturation">4 · SATURACIÓN ARMÓNICA (OPCIONAL)</option>
+                  <option value="clipper">5 · CLIPPER DE TRANSITORIOS (OPCIONAL)</option>
+                  <option value="limiter">6 · LIMITADOR FINAL</option>
+                  <option value="verify">7 · VERIFICACIÓN Y EXPORTACIÓN</option>
+                </select>
+                <label class="ai-engineer-intro" for="aiMasteringResult">RESULTADO DEL PASO</label>
+                <select id="aiMasteringResult" class="loud-select" aria-label="Resultado del paso de mastering">
+                  <option value="pending" selected>REALIZA UN SOLO AJUSTE Y COMPARA</option>
+                  <option value="better">MEJORÓ · CONFIRMAR ANTES DE AVANZAR</option>
+                  <option value="worse">EMPEORÓ · DESHACER EL ÚLTIMO CAMBIO</option>
+                  <option value="same">NO CAMBIÓ · NO ACUMULAR PROCESOS</option>
+                </select>
+                <div class="ai-engineer-intro">CADENA ORIENTATIVA, NO UNA RECETA OBLIGATORIA. OMITE CUALQUIER PROCESADOR QUE NO RESUELVA UN PROBLEMA REAL. COMPARA A VOLUMEN IGUALADO.</div>
+              </div>
+              <div class="ai-audio-input">
                 <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
                 <input id="aiAudioFile" type="file" accept="audio/*">
                 <div class="ai-file-name" id="aiAudioFileName">NINGÚN ARCHIVO CARGADO</div>
@@ -1411,6 +1431,10 @@
   var aiVocalEqConcern=aiVocalEqConcernSelect?aiVocalEqConcernSelect.value:'pending';
   var aiVocalCompConcernSelect=byId('aiVocalCompConcern');
   var aiVocalCompConcern=aiVocalCompConcernSelect?aiVocalCompConcernSelect.value:'pending';
+  var aiMasteringStepSelect=byId('aiMasteringStep');
+  var aiMasteringStep=aiMasteringStepSelect?aiMasteringStepSelect.value:'prep';
+  var aiMasteringResultSelect=byId('aiMasteringResult');
+  var aiMasteringResult=aiMasteringResultSelect?aiMasteringResultSelect.value:'pending';
   function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
     var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
@@ -2226,6 +2250,8 @@
       vocalSibilanceZone:aiVocalSibilanceZone,
       vocalEqConcern:aiVocalEqConcern,
       vocalCompConcern:aiVocalCompConcern,
+      masteringStep:aiMasteringStep,
+      masteringResult:aiMasteringResult,
       channels:stereoAvailable?2:1,
       peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
       maxSamplePeakDb:maxSamplePeakDb,
@@ -2370,6 +2396,24 @@
     notes.push('LUFS-I / LUFS-S y PLR se muestran como medidas complementarias; no se convierten en un objetivo universal ni se sustituyen por RMS.');
     return notes;
   }
+  // Cadena de mastering guiada: ofrece un único ajuste por etapa y permite omitir procesos innecesarios.
+  function buildAiMasteringChainGuidance(snapshot) {
+    if(!snapshot||snapshot.context!=='premaster')return [];
+    var steps={
+      prep:'PASO 1 · PREPARAR PREMASTER: desactiva limitadores, clipper y maximizadores del master bus. Conserva el balance aprobado, evita clipping y deja margen; como punto de partida práctico, picos alrededor de −6 a −3 dBFS pueden facilitar el trabajo, pero no son una norma ni hay que bajar la mezcla si ya está limpia. Exporta WAV sin normalización.',
+      eq:'PASO 2 · EQ CORRECTIVA: en Fruity Parametric EQ 2, escucha primero y corrige solo una resonancia o acumulación confirmada. Punto de partida: campana amplia Q 0.7–1.2 y recorte pequeño de 0.5–1.5 dB. Filtro pasa-altos solo si hay subgrave/rumble inútil confirmado; prueba 20–30 Hz con pendiente suave. No realces ni filtres por rutina; bypass y volumen igualado.',
+      compression:'PASO 3 · COMPRESIÓN DE BUS (OPCIONAL): si la mezcla realmente necesita cohesión, prueba ratio 1.5:1–2:1, ataque 20–30 ms, release 80–150 ms o Auto, knee suave y ajusta threshold para solo 0.5–2 dB de reducción en los golpes fuertes. Makeup para igualar volumen. Si pierde pegada o bombea, deshazlo; si ya está controlada, omite esta etapa.',
+      saturation:'PASO 4 · SATURACIÓN ARMÓNICA (OPCIONAL): no la insertes para alcanzar RMS. Solo si falta densidad/timbre y la escuchas como mejora, usa una saturación suave con Mix inicial 5–10% o drive mínimo, salida compensada. Compara bypass; si endurece voz/agudos, ensucia graves o eleva picos, retírala. No existe un valor universal entre plugins.',
+      clipper:'PASO 5 · CLIPPER (OPCIONAL): úsalo solo si hay transitorios aislados que obligan al limitador a trabajar demasiado. En Fruity Soft Clipper, aumenta el efecto muy poco a poco y empieza recortando como máximo alrededor de 1 dB de los picos; revisa kick, snare y consonantes. Si cambia el timbre o aparece aspereza, deshazlo. No es obligatorio.',
+      limiter:'PASO 6 · LIMITADOR FINAL: usa un limitador con True Peak y oversampling 4x–8x si está disponible. Ajusta ceiling a −1.0 dBTP como techo preventivo y sube input/gain en pasos de 0.5 dB, vigilando reducción y escucha. Si tu limitador no ofrece True Peak, deja margen adicional (p. ej. ceiling −1.5 dBFS) y vuelve a medir el archivo renderizado con LATIN METERS; el ceiling de muestra no garantiza el True Peak. Detente si hay bombeo, distorsión o pérdida de pegada, aunque no se alcance −9 a −7 dB RMS.',
+      verify:'PASO 7 · VERIFICACIÓN: renderiza la canción completa en WAV 24-bit a la frecuencia de sesión, sin normalización ni conversión con pérdida en esta etapa. Reanaliza el archivo renderizado completo: RMS AES17 objetivo −9 a −7 dB RMS, True Peak ≤ −1.0 dBTP, sin clipping de muestra; escucha principio, partes densas, transiciones y final. Revisa además una copia AAC/MP3 si será el formato de distribución. Si falla la escucha, no apruebes el máster por los números.'
+    };
+    var selected=steps[snapshot.masteringStep]||steps.prep;
+    if(snapshot.masteringResult==='worse')return ['COMPROBACIÓN DEL MASTERING · el último cambio empeoró el resultado. Deshaz únicamente ese cambio, vuelve a comparar a volumen igualado y no avances.'];
+    if(snapshot.masteringResult==='same')return ['COMPROBACIÓN DEL MASTERING · no hubo mejora clara. Vuelve al bypass/ajuste anterior o identifica mejor el problema; no acumules otro procesador todavía.'];
+    if(snapshot.masteringResult==='better')return ['COMPROBACIÓN DEL MASTERING · conserva solo este ajuste si la mejora se mantiene a volumen igualado y no aparecen artefactos. Escucha otra sección completa; después podrás seleccionar manualmente la siguiente etapa.'];
+    return [selected+' Después de hacer un solo cambio, selecciona MEJORÓ, EMPEORÓ o NO CAMBIÓ. No se aplican procesos automáticamente.'];
+  }
   function evaluateAiDiagnostics(snapshot) {
     var findings=[];
     var contextNotes={
@@ -2385,6 +2429,7 @@
     }
     if(snapshot.context==='premaster') {
       buildAiMasteringGuidance(snapshot).forEach(function(item){findings.push(item);});
+      buildAiMasteringChainGuidance(snapshot).forEach(function(item){findings.push(item);});
     }
     if(snapshot.context==='mix') {
       findings.push('COMPROBACIÓN DE INTEGRACIÓN · las métricas técnicas no determinan el balance perceptivo entre voz y beat. Escucha ambas señales juntas y utiliza una sola comprobación auditiva cada vez.');
@@ -2475,7 +2520,7 @@
       rows.push('VOZ · FACTOR DE CRESTA MÁX. '+fmt(snapshot.vocalRmsStats.maxCrestDb,' dB')+' · '+snapshot.vocalRmsStats.windows+' ventanas solapadas');
     }
     snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
-    if(snapshot.context==='premaster')rows.push('OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP');
+    if(snapshot.context==='premaster'){rows.push('OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP');rows.push('CADENA · '+snapshot.masteringStep.toUpperCase()+' · RESULTADO '+snapshot.masteringResult.toUpperCase());}
     rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
     if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
     if(!snapshot.readiness.integrated)rows.push('NOTA: LUFS integrado aún no disponible; resultado provisional.');
@@ -2522,6 +2567,14 @@
     aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect.value;
     renderAiMetricsSnapshot();
     renderAiDiagnostics();
+  });
+  [aiMasteringStepSelect,aiMasteringResultSelect].forEach(function(control){
+    if(control)control.addEventListener('change',function(){
+      aiMasteringStep=aiMasteringStepSelect?aiMasteringStepSelect.value:'prep';
+      aiMasteringResult=aiMasteringResultSelect?aiMasteringResultSelect.value:'pending';
+      renderAiMetricsSnapshot();
+      renderAiDiagnostics();
+    });
   });
   if(aiSignalContextSelect)aiSignalContextSelect.addEventListener('change',function(){
     aiSignalContext=aiSignalContextSelect.value;
