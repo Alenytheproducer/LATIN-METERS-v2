@@ -513,6 +513,22 @@
   .ai-engineer-note { margin-top:auto; padding-top:7px; border-top:1px solid rgba(255,255,255,.1); color:#B7A7C7; text-align:center; font-size:7px; line-height:1.45; letter-spacing:.45px; }
   .ai-engineer-footer { color:#34EE77; text-align:center; font-size:7px; font-weight:800; letter-spacing:1px; text-shadow:0 0 7px rgba(52,238,119,.28); }
 
+  .ai-coach-card { border:1px solid rgba(184,77,255,.55); border-radius:6px; padding:10px; background:linear-gradient(145deg,rgba(42,20,62,.42),rgba(0,0,0,.55)); box-shadow:inset 0 0 18px rgba(0,0,0,.45),0 0 10px rgba(184,77,255,.1); display:flex; flex-direction:column; gap:8px; }
+  .ai-coach-progress { display:flex; justify-content:space-between; align-items:center; color:#BDA0D8; font-size:7px; font-weight:800; letter-spacing:1px; }
+  .ai-coach-progress strong { color:#65F39A; font-size:8px; }
+  .ai-coach-title { color:#E9D8FF; text-align:center; font-size:11px; font-weight:900; letter-spacing:1px; }
+  .ai-coach-instruction { color:#D7D1E0; text-align:center; font-size:8px; line-height:1.6; white-space:pre-line; }
+  .ai-coach-guide { min-height:55px; padding:8px; border:1px solid rgba(52,238,119,.25); border-radius:4px; background:rgba(0,0,0,.3); color:#D9FBE5; font-size:8px; line-height:1.6; white-space:pre-line; }
+  .ai-coach-card label { color:#B9A6CE; font-size:7px; font-weight:800; letter-spacing:.8px; }
+  .ai-coach-card select { width:100%; }
+  .ai-coach-actions { display:flex; gap:6px; }
+  .ai-coach-actions button { flex:1; min-width:0; padding:8px 5px; border:1px solid rgba(52,238,119,.45); border-radius:3px; background:rgba(52,238,119,.08); color:#65F39A; font:800 7px sans-serif; letter-spacing:.5px; cursor:pointer; }
+  .ai-coach-actions button:disabled { opacity:.3; cursor:not-allowed; }
+  .ai-coach-actions .ai-coach-secondary { border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.035); color:#C8C1D0; }
+  .ai-coach-status { min-height:18px; color:#C78BFF; text-align:center; font-size:7px; line-height:1.5; }
+  .ai-diagnostic-toggle { padding:6px; border:1px solid rgba(255,255,255,.15); border-radius:3px; background:rgba(255,255,255,.035); color:#B9A6CE; font-size:7px; font-weight:800; letter-spacing:.7px; cursor:pointer; }
+  #aiDiagnosticReport[hidden] { display:none; }
+
   .tonal-panel {
     background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
     border: 1px solid #633699;
@@ -1181,6 +1197,33 @@
                 <option value="premaster">MASTER PREVIO</option>
               </select>
               <div class="ai-engineer-intro">ELIGE QUÉ ESTÁS ANALIZANDO. NO SE ASUMIRÁ EL CONTEXTO AUTOMÁTICAMENTE.</div>
+              <div class="ai-coach-card" id="aiCoachCard" aria-live="polite">
+                <div class="ai-coach-progress"><span>SESIÓN GUIADA</span><strong id="aiCoachProgress">PREPARANDO</strong></div>
+                <div class="ai-coach-title" id="aiCoachTitle">PRIMERO, VAMOS A DEFINIR LA TAREA</div>
+                <div class="ai-coach-instruction" id="aiCoachInstruction">Carga tu audio, selecciona qué estás trabajando y te indicaré una sola acción cada vez. No aparecerán los pasos futuros.</div>
+                <label for="aiCoachChoice" id="aiCoachChoiceLabel">¿QUÉ ESTÁS ESCUCHANDO?</label>
+                <select id="aiCoachChoice" class="loud-select" aria-label="Elección del paso actual">
+                  <option value="">SELECCIONA UNA OPCIÓN</option>
+                </select>
+                <div class="ai-coach-guide" id="aiCoachGuide">La recomendación concreta aparecerá aquí después de elegir el problema que escuchas.</div>
+                <label for="aiCoachResult">COMPROBACIÓN DESPUÉS DE HACER EL AJUSTE</label>
+                <select id="aiCoachResult" class="loud-select" aria-label="Resultado del ajuste">
+                  <option value="pending">TODAVÍA NO LO HE PROBADO</option>
+                  <option value="better">MEJORÓ</option>
+                  <option value="worse">EMPEORÓ</option>
+                  <option value="same">NO CAMBIÓ</option>
+                  <option value="help">NECESITO QUE ME EXPLIQUES</option>
+                </select>
+                <div class="ai-coach-actions">
+                  <button type="button" id="aiCoachConfirm">COMPROBAR RESULTADO</button>
+                  <button type="button" id="aiCoachNext" class="ai-coach-secondary" disabled>SIGUIENTE PASO</button>
+                </div>
+                <div class="ai-coach-actions">
+                  <button type="button" id="aiCoachSkip" class="ai-coach-secondary">NO NECESITA AJUSTE / OMITIR</button>
+                </div>
+                <div class="ai-coach-status" id="aiCoachStatus">EL SIGUIENTE PASO SE MOSTRARÁ SOLO CUANDO CONFIRMEMOS ESTE.</div>
+              </div>
+              <button type="button" class="ai-diagnostic-toggle" id="aiDiagnosticToggle">VER DIAGNÓSTICO TÉCNICO DETALLADO</button>
               <div class="ai-audio-input">
                 <label class="ai-engineer-intro" for="aiMasteringStep">CADENA DE MASTERING · PASO ACTUAL</label>
                 <select id="aiMasteringStep" class="loud-select" aria-label="Paso actual de la cadena de mastering">
@@ -3199,6 +3242,180 @@
   if(byId("testWave"))byId("testWave").addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
   if(testModeSelect)testModeSelect.addEventListener("change",function(){if(testActive){stopMic();startInternalTest();}});
   
+
+  // AI MIXING ENGINEER · coach secuencial: una sola tarea visible y validada antes de avanzar.
+  (function initAiSequentialCoach(){
+    var byIdLocal=function(id){return document.getElementById(id);};
+    var context=byIdLocal('aiSignalContext');
+    var choice=byIdLocal('aiCoachChoice');
+    var result=byIdLocal('aiCoachResult');
+    var title=byIdLocal('aiCoachTitle');
+    var instruction=byIdLocal('aiCoachInstruction');
+    var guide=byIdLocal('aiCoachGuide');
+    var progress=byIdLocal('aiCoachProgress');
+    var status=byIdLocal('aiCoachStatus');
+    var next=byIdLocal('aiCoachNext');
+    var confirm=byIdLocal('aiCoachConfirm');
+    var skip=byIdLocal('aiCoachSkip');
+    if(!context||!choice||!result||!guide)return;
+    var steps=[],index=0,validated=false,hasRecommendation=false;
+    var vocalSteps=[
+      {key:'cleanup',title:'LIMPIEZA DE VOZ',prompt:'Escucha los espacios entre frases. ¿Qué problema real escuchas?',target:'aiVocalCleanupConcern',options:[['breaths','Respiraciones demasiado altas'],['room-noise','Ruido constante entre frases'],['mouth-noise','Clicks / ruidos de boca'],['natural','Respiraciones y fondo naturales'],['uncertain','No estoy seguro']],match:'RESPIRACIONES Y RUIDO'},
+      {key:'plosive',title:'PLOSIVAS Y GRAVES',prompt:'Escucha las P y B en solo y con el beat. ¿Qué ocurre?',target:'aiVocalPlosiveConcern',options:[['plosives','Golpes de aire en P / B'],['low-rumble','Retumbo grave / proximidad'],['none','No escucho un problema'],['uncertain','No estoy seguro']],match:'PLOSIVAS'},
+      {key:'sibilance',title:'SIBILANCIA',prompt:'Escucha las eses y consonantes agudas. ¿Hay sibilancia molesta?',target:'aiVocalSibilanceCheck',options:[['confirmed','Sí, sibilancia molesta'],['not-sibilance','No, es consonante / aire / otro sonido']],match:'PASO'},
+      {key:'deesserMode',title:'MODO DEL DE-ESSER',prompt:'Solo si confirmaste sibilancia: elige el modo disponible en tu plugin.',target:'aiVocalDeesserMode',options:[['split','Split Band'],['wide','Wide Band']],match:'PASO ACTUAL'},
+      {key:'deesserZone',title:'ZONA DEL DE-ESSER',prompt:'Barre la zona y elige dónde molesta realmente la sibilancia.',target:'aiVocalSibilanceZone',options:[['low','5–7 kHz'],['high','7–9 kHz'],['broad','5–9 kHz · zona amplia']],match:'PASO ACTUAL'},
+      {key:'eq',title:'EQ DE VOZ',prompt:'Escucha la voz sin y con beat. ¿Qué problema tonal concreto percibes?',target:'aiVocalEqConcern',options:[['muddy','Embarro · 200–500 Hz'],['boxy','Cajoso · 300–700 Hz'],['nasal','Nasal · 700 Hz–1.5 kHz'],['harsh','Aspereza · 2–5 kHz'],['thin','Voz delgada · falta cuerpo'],['rumble','Retumbo continuo'],['none','No escucho problema tonal']],match:'EQ'},
+      {key:'compressor',title:'DINÁMICA VOCAL',prompt:'Escucha frases suaves y fuertes. ¿La dinámica necesita control?',target:'aiVocalCompConcern',options:[['uneven','Volumen irregular entre frases'],['peaks','Picos aislados'],['already-controlled','Ya está controlada'],['uncertain','No estoy seguro']],match:'COMPRESOR'}
+    ];
+    var mixSteps=[{key:'mix',title:'INTEGRACIÓN VOZ + BEAT',prompt:'Escucha una estrofa y un estribillo. ¿Qué problema principal percibes?',target:'aiVocalBeatConcern',options:[['buried','La voz queda enterrada'],['too-loud','La voz sobresale demasiado'],['masking','El beat tapa la claridad'],['low-end','Conflicto en los graves'],['space','La voz suena seca o muy lejana'],['balanced','La voz ya encaja bien'],['uncertain','No estoy seguro']],match:'PASO 1'}];
+    var masterSteps=[
+      {key:'prep',title:'PREPARAR PREMASTER',prompt:'Primero prepara una mezcla limpia antes de procesar el master.',target:'aiMasteringStep',value:'prep',options:[['prep','Preparar premaster']],match:'PREPARAR PREMASTER'},
+      {key:'eq',title:'EQ CORRECTIVA',prompt:'Solo corrige una resonancia o acumulación que hayas confirmado escuchando.',target:'aiMasteringStep',value:'eq',options:[['eq','EQ correctiva']],match:'EQ CORRECTIVA'},
+      {key:'compression',title:'COMPRESIÓN DE BUS',prompt:'Esta etapa es opcional. Si la mezcla ya está controlada, puedes omitirla.',target:'aiMasteringStep',value:'compression',options:[['compression','Compresión de bus']],match:'COMPRESIÓN DE BUS'},
+      {key:'saturation',title:'SATURACIÓN',prompt:'Etapa opcional: no la uses para perseguir el número RMS.',target:'aiMasteringStep',value:'saturation',options:[['saturation','Saturación armónica']],match:'SATURACIÓN ARMÓNICA'},
+      {key:'clipper',title:'CLIPPER',prompt:'Etapa opcional: solo si transitorios aislados hacen trabajar demasiado al limitador.',target:'aiMasteringStep',value:'clipper',options:[['clipper','Clipper de transitorios']],match:'CLIPPER'},
+      {key:'limiter',title:'LIMITADOR FINAL',prompt:'Ajusta el nivel gradualmente y detente si aparece distorsión, bombeo o pérdida de pegada.',target:'aiMasteringStep',value:'limiter',options:[['limiter','Limitador final']],match:'LIMITADOR FINAL'},
+      {key:'verify',title:'VERIFICACIÓN FINAL',prompt:'Renderiza la canción completa y vuelve a analizar el archivo exportado.',target:'aiMasteringStep',value:'verify',options:[['verify','Verificación y exportación']],match:'VERIFICACIÓN'}
+    ];
+    var beatSteps=[{key:'beat',title:'REVISIÓN DEL BEAT',prompt:'Escucha kick, bajo, melodías y transitorios por separado y después juntos. Este módulo todavía no tiene una guía de tratamiento específica para beat aislado.',target:null,options:[['listen','Ya hice la comprobación auditiva']],match:''}];
+    function setUnderlying(step,value){
+      if(!step.target)return;
+      var el=byIdLocal(step.target);if(!el)return;
+      el.value=value;
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function snapshotForCoach(){
+      try{return buildAiMetricsSnapshot();}catch(e){return null;}
+    }
+    function getGuide(step){
+      var snap=snapshotForCoach(),items=[];
+      if(step.key==='mix')items=buildAiVocalBeatGuidance(snap);
+      else if(['prep','eq','compression','saturation','clipper','limiter','verify'].indexOf(step.key)>=0)items=buildAiMasteringChainGuidance(snap);
+      else if(snap&&snap.context==='vocal')items=buildAiVocalReviewGuidance(snap);
+      var found=items.find(function(item){return step.match&&item.toUpperCase().indexOf(step.match.toUpperCase())>=0;});
+      if(found)return found;
+      if(step.key==='deesserMode'||step.key==='deesserZone'){
+        var v=byIdLocal('aiVocalSibilanceCheck');
+        if(!v||v.value!=='confirmed')return 'No se confirmó sibilancia molesta. No insertes un de-esser por rutina; puedes omitir esta comprobación.';
+      }
+      if(step.key==='beat')return 'No se recomienda ningún procesamiento automático para el beat aislado. Usa la escucha y conserva headroom; esta versión no interpreta timbre ni decide EQ por sí sola.';
+      return 'Escucha el fragmento y confirma el problema antes de procesar. Si no lo percibes claramente, no hagas ningún cambio.';
+    }
+    function render(){
+      var ctx=context.value;
+      if(ctx==='vocal')steps=vocalSteps.slice();
+      else if(ctx==='mix')steps=mixSteps.slice();
+      else if(ctx==='premaster')steps=masterSteps.slice();
+      else if(ctx==='beat')steps=beatSteps.slice();
+      else steps=[];
+      if(index>=steps.length)index=Math.max(0,steps.length-1);
+      var step=steps[index];
+      validated=false;hasRecommendation=false;next.disabled=true;result.value='pending';
+      if(!step){
+        progress.textContent='ESPERANDO CONTEXTO';
+        title.textContent='ELIGE TU ETAPA DE TRABAJO';
+        instruction.textContent='Selecciona VOZ AISLADA, BEAT, MEZCLA COMPLETA o MASTER PREVIO para iniciar una sesión guiada.';
+        choice.innerHTML='<option value="">SELECCIONA EL CONTEXTO ARRIBA</option>';
+        guide.textContent='Te mostraré una sola tarea cada vez.';
+        status.textContent='NO SE MOSTRARÁN PASOS FUTUROS.';
+        confirm.disabled=true;skip.disabled=true;return;
+      }
+      progress.textContent='PASO '+(index+1)+' DE '+steps.length;
+      title.textContent=step.title;
+      instruction.textContent=step.prompt;
+      choice.innerHTML='<option value="">ESCUCHA Y SELECCIONA</option>'+step.options.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join('');
+      if(step.value)choice.value=step.value;
+      guide.textContent='Primero escucha y selecciona lo que realmente percibes. La recomendación aparecerá aquí; no se aplicará ningún cambio automáticamente.';
+      status.textContent='CONFIRMA ESTE RESULTADO ANTES DE PEDIR EL SIGUIENTE PASO.';
+      confirm.disabled=false;skip.disabled=false;
+    }
+    function showRecommendation(){
+      var step=steps[index];if(!step)return;
+      if(!choice.value){status.textContent='Selecciona lo que escuchas antes de continuar.';return;}
+      var selected=step.options.find(function(o){return o[0]===choice.value;});
+      setUnderlying(step,choice.value);
+      if(step.key==='sibilance'&&choice.value==='not-sibilance'){
+        guide.textContent='No uses de-esser por este hallazgo. Conserva consonantes y aire natural. Seguiremos con la siguiente comprobación.';
+        hasRecommendation=true;return;
+      }
+      if(step.key==='sibilance'&&choice.value==='confirmed'){
+        guide.textContent='Sibilancia confirmada por escucha. El siguiente paso será configurar el de-esser, primero modo y luego frecuencia; no insertes otro proceso todavía.';
+        hasRecommendation=true;return;
+      }
+      if(step.key==='deesserMode'){
+        guide.textContent=choice.value==='split'?'DE-ESSER SPLIT BAND · reduce principalmente la banda detectada. Conserva el resto de la voz y ajusta threshold para 1–3 dB de reducción solo en las eses molestas.':'DE-ESSER WIDE BAND · atenúa la señal completa al detectar sibilancia. Vigila que no baje toda la palabra. Empieza con 1–3 dB de reducción.';
+        hasRecommendation=true;return;
+      }
+      if(step.key==='deesserZone'){
+        guide.textContent='DE-ESSER · '+(choice.value==='low'?'5–7 kHz':choice.value==='high'?'7–9 kHz':'5–9 kHz')+'. Usa Audition/Listen para localizar la zona y ajusta threshold para 1–3 dB de reducción. Evita ceceo y pérdida de consonantes.';
+        hasRecommendation=true;return;
+      }
+      var text=getGuide(step);
+      guide.textContent=text;
+      hasRecommendation=true;
+      if(selected&&['natural','none','already-controlled','balanced','not-sibilance'].indexOf(choice.value)>=0){
+        guide.textContent=text+' No añadas procesamiento por rutina; conserva el sonido si se mantiene natural.';
+      }
+    }
+    choice.addEventListener('change',function(){validated=false;hasRecommendation=false;next.disabled=true;result.value='pending';guide.textContent='Selección recibida. Pulsa «MOSTRAR RECOMENDACIÓN» para ver una sola instrucción concreta.';});
+    confirm.addEventListener('click',function(){
+      if(!hasRecommendation){showRecommendation();if(!hasRecommendation)return;}
+      var value=result.value;
+      if(value==='better'){
+        validated=true;next.disabled=false;status.textContent='MEJORA CONFIRMADA. Escucha otra sección; si se mantiene, puedes avanzar.';
+        guide.textContent+='\n\nVERIFICACIÓN: conserva este único cambio solo si también mejora otra sección a volumen igualado.';
+      }else if(value==='worse'){
+        validated=false;next.disabled=true;status.textContent='NO AVANZAMOS. Deshaz únicamente el último cambio y vuelve a escuchar.';
+        guide.textContent+='\n\nEMPEORÓ: deshaz el último ajuste, vuelve al estado anterior y no acumules otro proceso.';
+      }else if(value==='same'){
+        validated=false;next.disabled=true;status.textContent='SIN MEJORA CLARA. Vuelve al bypass/valor anterior; no apiles otro plugin.';
+        guide.textContent+='\n\nNO CAMBIÓ: vuelve al bypass o valor anterior y define mejor el problema antes de intentar otra cosa.';
+      }else if(value==='help'){
+        validated=false;next.disabled=true;status.textContent='PAUSA: no avanzamos hasta que quede claro qué debes hacer.';
+        guide.textContent+='\n\nDIME QUÉ PARTE NO QUEDÓ CLARA y te explico este mismo paso sin saltarlo.';
+      }else{
+        status.textContent='Primero realiza el ajuste indicado y después selecciona MEJORÓ, EMPEORÓ o NO CAMBIÓ.';
+      }
+    });
+    next.addEventListener('click',function(){
+      if(!validated)return;
+      if(steps[index]&&steps[index].key==='sibilance'&&choice.value==='not-sibilance'){
+        // La respuesta negativa no necesita de-esser: saltar sus dos subpasos.
+        index+=3;
+      }else if(steps[index]&&steps[index].key==='sibilance'&&choice.value==='confirmed'){
+        index++;
+      }else index++;
+      if(index>=steps.length){
+        progress.textContent='SESIÓN COMPLETADA';
+        title.textContent='COMPROBACIÓN TERMINADA';
+        instruction.textContent='Has completado las tareas guiadas de esta etapa. Escucha la sesión completa antes de cambiar de contexto.';
+        choice.innerHTML='<option value="">ETAPA COMPLETADA</option>';
+        guide.textContent='No añadas más procesamiento si el resultado ya está equilibrado y se mantiene en distintas secciones.';
+        next.disabled=true;confirm.disabled=true;skip.disabled=true;status.textContent='SESIÓN COMPLETADA · PUEDES ELEGIR OTRO CONTEXTO CUANDO QUIERAS.';
+      }else render();
+    });
+    skip.addEventListener('click',function(){
+      if(steps[index]&&steps[index].key==='sibilance'&&choice.value==='confirmed'){index+=3;}
+      else index++;
+      if(index>=steps.length){index=steps.length;progress.textContent='SESIÓN COMPLETADA';title.textContent='ETAPA COMPLETADA';instruction.textContent='No había otro ajuste necesario en esta etapa.';guide.textContent='Conserva la mezcla si el resultado es natural y consistente.';next.disabled=true;confirm.disabled=true;skip.disabled=true;status.textContent='SESIÓN COMPLETADA.';}
+      else render();
+    });
+    context.addEventListener('change',function(){index=0;render();});
+    var report=byIdLocal('aiDiagnosticReport'),toggle=byIdLocal('aiDiagnosticToggle');
+    if(report){report.hidden=true;}
+    if(toggle&&report)toggle.addEventListener('click',function(){report.hidden=!report.hidden;toggle.textContent=report.hidden?'VER DIAGNÓSTICO TÉCNICO DETALLADO':'OCULTAR DIAGNÓSTICO TÉCNICO';});
+    ['aiVocalCleanupConcern','aiVocalPlosiveConcern','aiVocalBeatConcern','aiVocalBeatResult','aiVocalSibilanceCheck','aiVocalDeesserMode','aiVocalSibilanceZone','aiVocalEqConcern','aiVocalCompConcern','aiMasteringStep','aiMasteringResult','aiMasteringListenCheck'].forEach(function(id){
+      var el=byIdLocal(id);if(!el)return;
+      var label=document.querySelector('label[for="'+id+'"]');
+      if(label)label.hidden=true;
+      el.hidden=true;
+      var node=el.nextElementSibling,guard=0;
+      while(node&&node.classList&&node.classList.contains('ai-engineer-intro')&&guard++<4){node.hidden=true;node=node.nextElementSibling;}
+    });
+    // Oculta también las etiquetas antiguas que preceden a cada selector, sin tocar carga de audio ni A/B.
+    render();
+  })();
   var rackUnit=document.querySelector('.rack-unit');
   var modeMini=byId('btnModeMini'),modeNorm=byId('btnModeNorm');
   var miniStay=byId('miniStayBtn'),miniToNorm=byId('miniToNormBtn');
