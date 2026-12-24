@@ -55,6 +55,16 @@ try{
   assert.equal(await page.locator('#aiVocalSibilanceCheck').count(),1,'manual sibilance confirmation control must be present');
   assert.equal(await page.locator('#aiVocalCleanupConcern').count(),1,'vocal cleanup concern control must be present');
   assert.equal(await page.locator('#aiVocalCleanupConcern').inputValue(),'pending','vocal cleanup must default to pending');
+  assert.equal(await page.locator('#aiVocalPlosiveConcern').count(),1,'manual plosive confirmation control must be present');
+  assert.equal(await page.locator('#aiVocalPlosiveConcern').inputValue(),'pending','plosive decision must default to pending');
+  await page.locator('#aiVocalPlosiveConcern').selectOption('plosives');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('2–6 dB'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/No uses un pasa-altos global/,'plosive coach should recommend localized edits');
+  await page.locator('#aiVocalPlosiveConcern').selectOption('low-rumble');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('80–150 Hz'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/2–4 dB/,'rumble coach should offer restrained dynamic EQ starting point');
+  await page.locator('#aiVocalPlosiveConcern').selectOption('none');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('No edites ni filtres por rutina'),null,{timeout:3000});
   await page.locator('#aiVocalCleanupConcern').selectOption('breaths');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('2–6 dB'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/clip gain\/automatización/,'breath coach should recommend localized gain edits');
