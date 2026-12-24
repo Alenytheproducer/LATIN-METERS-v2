@@ -2174,76 +2174,60 @@
     var ctx=miniWaveCtx,w=295,h=92,gw=267,mid=46,top=16,bot=76;
     var stepsPerFrame=2,historyLength=180;
     var zeroDbOffset=Math.min(mid-top,bot-mid);
-    var overHeadroomPx=Math.min(top-2,(h-2)-bot);
-    var maxLinearPlus5Db=Math.pow(10,5/20);
     if(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.length!==historyLength){
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
-    var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks||[0,0];
+    var hasAudioData=!!(leftTime&&leftTime.length);
+    var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
     for(var historyStep=0;historyStep<stepsPerFrame;historyStep++){
+      var signedSample=0;
+      if(hasAudioData){
+        var sampleStart=Math.floor(leftTime.length*historyStep/stepsPerFrame);
+        var sampleEnd=Math.floor(leftTime.length*(historyStep+1)/stepsPerFrame);
+        var strongestAbs=0;
+        for(var sampleIndex=sampleStart;sampleIndex<sampleEnd;sampleIndex++){
+          var leftSample=leftTime[sampleIndex]||0;
+          var rightSample=hasRightChannel?(rightTime[sampleIndex]||0):leftSample;
+          if(Math.abs(leftSample)>strongestAbs){
+            strongestAbs=Math.abs(leftSample);
+            signedSample=leftSample;
+          }
+          if(Math.abs(rightSample)>strongestAbs){
+            strongestAbs=Math.abs(rightSample);
+            signedSample=rightSample;
+          }
+        }
+      }
       miniWaveHistory.shift();
-      miniWaveHistory.push(subBlockPeaks[historyStep]||0);
+      miniWaveHistory.push(signedSample);
     }
-    drawMiniWave.pendingSubBlockPeaks=[0,0];
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle='#08090C';
     ctx.fillRect(0,0,w,h);
     var xScale=gw/(historyLength-1);
     function pointFor(index){
-      var segmentAmp=miniWaveHistory[index]||0;
-      var ampPx=segmentAmp<=1
-        ?segmentAmp*zeroDbOffset
-        :zeroDbOffset+Math.min(1,(segmentAmp-1)/(maxLinearPlus5Db-1))*overHeadroomPx;
-      return {x:index*xScale,topY:mid-ampPx,botY:mid+ampPx,amp:segmentAmp};
+      var val=miniWaveHistory[index]||0;
+      return {x:index*xScale,y:mid-val*zeroDbOffset,val:val};
     }
-    function drawActiveSegments(redOnly){
+    function drawWave(color){
+      ctx.strokeStyle=color;
+      ctx.lineWidth=color==='#ffffff'?1.35:1.35;
+      ctx.lineJoin='round';
+      ctx.lineCap='butt';
       for(var p=0;p<historyLength-1;p++){
         var first=pointFor(p),second=pointFor(p+1);
-        if(first.amp<=0.002||second.amp<=0.002)continue;
+        if(Math.abs(first.val)<=0.002&&Math.abs(second.val)<=0.002)continue;
         ctx.beginPath();
-        ctx.moveTo(first.x,first.topY);
-        ctx.lineTo(second.x,second.topY);
-        ctx.lineTo(second.x,second.botY);
-        ctx.lineTo(first.x,first.botY);
-        ctx.closePath();
-        if(!redOnly){
-          var gradient=ctx.createLinearGradient(0,top,0,bot);
-          gradient.addColorStop(0,'rgba(200, 107, 255, 0.42)');
-          gradient.addColorStop(0.5,'rgba(200, 107, 255, 0.0)');
-          gradient.addColorStop(1,'rgba(200, 107, 255, 0.42)');
-          ctx.fillStyle=gradient;
-          ctx.fill();
-          ctx.strokeStyle='#ffffff';
-          ctx.lineWidth=1.25;
-          ctx.beginPath();
-          ctx.moveTo(first.x,first.topY);
-          ctx.lineTo(second.x,second.topY);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(first.x,first.botY);
-          ctx.lineTo(second.x,second.botY);
-          ctx.stroke();
-        }else{
-          ctx.fillStyle='#ff2a55';
-          ctx.fill();
-          ctx.strokeStyle='#ff2a55';
-          ctx.lineWidth=1.25;
-          ctx.beginPath();
-          ctx.moveTo(first.x,first.topY);
-          ctx.lineTo(second.x,second.topY);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(first.x,first.botY);
-          ctx.lineTo(second.x,second.botY);
-          ctx.stroke();
-        }
+        ctx.moveTo(first.x,first.y);
+        ctx.lineTo(second.x,second.y);
+        ctx.stroke();
       }
     }
     ctx.save();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawActiveSegments(false);
+    drawWave('#ffffff');
     ctx.restore();
     ctx.save();
     ctx.beginPath();
@@ -2252,7 +2236,7 @@
     ctx.clip();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawActiveSegments(true);
+    drawWave('#ff2a55');
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.2)';
