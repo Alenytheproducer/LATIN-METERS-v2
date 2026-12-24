@@ -1,6 +1,11 @@
 name: SPECTRUM browser diagnostics
 
 on:
+  pull_request:
+    paths:
+      - 'preview/spectrum-diagnostics.html'
+      - 'tests/spectrum-diagnostics.mjs'
+      - '.github/workflows/spectrum-diagnostics.yml'
   push:
     branches: [main]
     paths:
