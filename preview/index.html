@@ -1890,7 +1890,7 @@
   function applyGenreLimitAlerts(lufsVal,samplePeakDb,rmsVal,plrVal){
     var limits=window.activeMeterLimits;
     if(!limits)return;
-    var signalActive=leftRms>1e-7||rightRms>1e-7;
+    var signalActive=Number.isFinite(rmsDb)&&rmsDb>-70;
     if(!signalActive){
       ['rmsReadout','lufsReadout','peakReadout','truePeakReadout','plrReadout','miniLufsVal','miniPeakVal','miniRmsVal','miniPlrVal'].forEach(function(id){
         var el=byId(id);
@@ -1919,7 +1919,7 @@
     var el=byId('mini-mix-status');
     if(!el)return;
     var limits=window.activeMeterLimits;
-    var signalActive=leftRms>1e-7||rightRms>1e-7;
+    var signalActive=Number.isFinite(rmsVal)&&rmsVal>-70;
     var modeLabel=byId('gbModeLabel');
     var stageMatch=modeLabel&&modeLabel.textContent.match(/\[(MASTER|MIX)\]/);
     var stage=stageMatch?stageMatch[1]:'MASTER';
@@ -1981,7 +1981,7 @@
   }
   function setText(id,value){var el=byId(id);if(el)el.textContent=value;}
   function rmsRangeBarColor(rmsDb){
-    var signalActive=leftRms>1e-7||rightRms>1e-7;
+    var signalActive=Number.isFinite(rmsVal)&&rmsVal>-70;
     if(!signalActive)return '#555966';
     var limits=window.activeMeterLimits;
     if(!Number.isFinite(rmsDb)||!limits||!Number.isFinite(limits.rmsMin)||!Number.isFinite(limits.rmsMax))return '#34EE77';
@@ -2482,7 +2482,7 @@
     var samplePeakDb=peakMax;
     var currentRmsDb=rmsDisplayDb;
     var audioPaused=!!((fileActive&&audioFilePlayer&&audioFilePlayer.paused)||(audioContext&&audioContext.state!=='running'));
-    var noSignal=currentRmsDb<=-70&&samplePeakDb<=-70;
+    var noSignal=!Number.isFinite(currentRmsDb)||currentRmsDb<=-70;
     setLoudnessIdleState(audioPaused||noSignal);
     var phaseColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var phaseGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
