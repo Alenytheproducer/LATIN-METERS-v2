@@ -2180,7 +2180,8 @@
       var overRatio=Math.min(overDb/5.0,1.0);
       return mid+sign*(usableHalfH+overRatio*overMargin);
     }
-    var hasSignal=!(leftRms<1e-6&&rightRms<1e-6);
+    var currentRmsAmp=Math.max(leftRms,rightRms);
+    var hasSignal=db(currentRmsAmp)>-70;
     if(!drawMiniWave.miniWaveHistory){
       drawMiniWave.miniWaveHistory=new Array(gw).fill(0);
     }
@@ -2600,7 +2601,7 @@
       waveMinHistory[259+waveWindow]=minVal;
     }
     waveHistoryCount=Math.min(267,waveHistoryCount+8);
-    updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
+    updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawTonal();
   }
   function resetMeters(preserveSpectrum) {
     // Reset instantaneous peak and RMS state together with accumulated measurements.
@@ -2666,6 +2667,7 @@
   function releaseSpectrumLoop(){
     if(!spectrumReleaseActive){spectrumReleaseFrameId=0;return;}
     drawSpectrum();
+    drawMiniWave();
     var now=Date.now(),dt=meterReleaseLastTime?Math.min(0.1,(now-meterReleaseLastTime)/1000):1/60;
     meterReleaseLastTime=now;
     tonalReleaseElapsed+=dt;
@@ -2686,11 +2688,12 @@
     paintMiniBar(byId('miniBarL'),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));paintMiniBar(byId('miniBarR'),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));
     setLoudnessIdleState(true);
     var analyzerSettled=(!analyzerSmoothValues||analyzerSmoothValues.every(function(v){return v<=-80;}))&&(!analyzerPeakValues||analyzerPeakValues.every(function(v){return v<=-80;}));
-    if(tonalSettled&&meterSmoothL===0&&meterSmoothR===0&&analyzerSettled&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;})))spectrumReleaseActive=false;
+    if(tonalSettled&&meterSmoothL===0&&meterSmoothR===0&&analyzerSettled&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;}))&&(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.every(function(v){return v===0;})))spectrumReleaseActive=false;
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);else spectrumReleaseFrameId=0;
   }
   function loop() {
     processAudio();
+    drawMiniWave();
     frameId=requestAnimationFrame(loop);
   }
   if(audioFilePlayer)audioFilePlayer.addEventListener('ended',function(){spectrumReleaseActive=true;});
