@@ -474,45 +474,6 @@
     transform: translateX(-50%);
   }
 
-
-  /* AI MIXING ENGINEER: ocupa el espacio del antiguo panel TONAL BALANCE */
-
-  .ai-audio-input { display:flex; flex-direction:column; gap:5px; padding:7px; border:1px solid rgba(184,77,255,.28); border-radius:4px; background:rgba(0,0,0,.22); }
-  .ai-file-label { display:block; padding:7px 5px; border:1px dashed rgba(199,139,255,.55); border-radius:3px; color:#D8B5FF; text-align:center; font-size:8px; font-weight:800; letter-spacing:.65px; cursor:pointer; }
-  #aiAudioFile { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
-  .ai-file-name { overflow:hidden; color:#96909F; text-align:center; text-overflow:ellipsis; white-space:nowrap; font-size:7px; }
-  .ai-audio-actions { display:flex; gap:5px; }
-  .ai-audio-actions button { flex:1; min-width:0; padding:7px 4px; border:1px solid rgba(52,238,119,.45); border-radius:3px; background:rgba(52,238,119,.08); color:#65F39A; font:800 7px sans-serif; letter-spacing:.5px; cursor:pointer; }
-  .ai-audio-actions button:disabled { opacity:.35; cursor:not-allowed; }
-  .ai-audio-actions #aiAudioStop { border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.04); color:#B8B3C0; }
-
-  .ai-engineer-panel {
-    min-width: 0;
-    background: radial-gradient(circle at 50% 0%, #15101D 0%, #09090C 76%);
-    border: 1px solid #633699;
-    border-radius: 8px;
-    box-shadow: inset 0 2px 16px rgba(0,0,0,.95), 0 0 12px rgba(184,77,255,.18);
-    padding: 10px 10px 9px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    color: #E8E5EF;
-  }
-  .ai-engineer-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-  .ai-engineer-version { color:#C78BFF; border:1px solid rgba(184,77,255,.45); border-radius:3px; padding:3px 5px; font-size:7px; font-weight:800; letter-spacing:1px; white-space:nowrap; }
-  .ai-engineer-status { display:flex; align-items:center; justify-content:center; gap:7px; padding:6px 5px; border:1px solid rgba(245,158,11,.42); border-radius:4px; background:rgba(245,158,11,.07); color:#F5B94C; font-size:8px; font-weight:800; letter-spacing:1px; }
-  .ai-status-dot { width:6px; height:6px; border-radius:50%; background:#F5B94C; box-shadow:0 0 7px #F5B94C; }
-  .ai-engineer-intro { color:#B9A6CE; text-align:center; font-size:8px; font-weight:800; letter-spacing:1.15px; white-space:pre-line; line-height:1.55; }
-  .ai-diagnostic-report { padding:7px 8px; border:1px solid rgba(52,238,119,.22); border-radius:4px; background:rgba(0,0,0,.24); color:#D7D1E0; font-size:8px; line-height:1.55; white-space:pre-line; }
-  .ai-engineer-workflow { display:flex; flex-direction:column; gap:6px; }
-  .ai-workflow-step { display:flex; align-items:center; gap:8px; min-height:39px; padding:6px 7px; border:1px solid rgba(255,255,255,.09); border-radius:4px; background:rgba(255,255,255,.025); }
-  .ai-step-current { border-color:rgba(184,77,255,.52); background:rgba(184,77,255,.075); }
-  .ai-step-number { flex:0 0 23px; height:23px; display:grid; place-items:center; border:1px solid rgba(184,77,255,.55); border-radius:3px; color:#D49AFF; font-size:9px; font-weight:900; }
-  .ai-workflow-step strong { display:block; color:#E9D8FF; font-size:8px; letter-spacing:.65px; }
-  .ai-workflow-step small { display:block; margin-top:3px; color:#9993A3; font-size:7px; line-height:1.35; }
-  .ai-engineer-note { margin-top:auto; padding-top:7px; border-top:1px solid rgba(255,255,255,.1); color:#B7A7C7; text-align:center; font-size:7px; line-height:1.45; letter-spacing:.45px; }
-  .ai-engineer-footer { color:#34EE77; text-align:center; font-size:7px; font-weight:800; letter-spacing:1px; text-shadow:0 0 7px rgba(52,238,119,.28); }
-
   .tonal-panel {
     background: radial-gradient(circle at 50% 0%, #13111A 0%, #09090C 100%);
     border: 1px solid #633699;
@@ -1164,173 +1125,42 @@
                 <div class="spec-footer">PHASE</div>
               </div>
             </div>
-                        <section class="ai-engineer-panel" aria-labelledby="aiEngineerTitle">
-              <div class="ai-engineer-heading">
-                <div class="spec-title" id="aiEngineerTitle">AI MIXING ENGINEER</div>
-                <span class="ai-engineer-version">AI COACH</span>
-              </div>
-              <div class="ai-engineer-status" id="aiAudioStatus"><span class="ai-status-dot"></span>ESPERANDO AUDIO</div>
-              <div id="aiMetricsSnapshot" class="ai-engineer-intro" aria-live="polite">MEDICIONES OBJETIVAS · ESPERANDO SEÑAL</div>
-              <div id="aiDiagnosticReport" class="ai-diagnostic-report" aria-live="polite">DIAGNÓSTICO · PENDIENTE DE AUDIO</div>
-              <label class="ai-engineer-intro" for="aiSignalContext">CONTEXTO DE LA SEÑAL</label>
-              <select id="aiSignalContext" class="loud-select" aria-label="Contexto de la señal">
-                <option value="unknown" selected>SELECCIONA UNA ETAPA</option>
-                <option value="vocal">VOZ AISLADA</option>
-                <option value="beat">BEAT / INSTRUMENTAL</option>
-                <option value="mix">MEZCLA COMPLETA</option>
-                <option value="premaster">MASTER PREVIO</option>
-              </select>
-              <div class="ai-engineer-intro">ELIGE QUÉ ESTÁS ANALIZANDO. NO SE ASUMIRÁ EL CONTEXTO AUTOMÁTICAMENTE.</div>
-              <div class="ai-audio-input">
-                <label class="ai-engineer-intro" for="aiMasteringStep">CADENA DE MASTERING · PASO ACTUAL</label>
-                <select id="aiMasteringStep" class="loud-select" aria-label="Paso actual de la cadena de mastering">
-                  <option value="prep" selected>1 · PREPARAR PREMASTER</option>
-                  <option value="eq">2 · EQ CORRECTIVA</option>
-                  <option value="compression">3 · COMPRESIÓN DE BUS</option>
-                  <option value="saturation">4 · SATURACIÓN ARMÓNICA (OPCIONAL)</option>
-                  <option value="clipper">5 · CLIPPER DE TRANSITORIOS (OPCIONAL)</option>
-                  <option value="limiter">6 · LIMITADOR FINAL</option>
-                  <option value="verify">7 · VERIFICACIÓN Y EXPORTACIÓN</option>
-                </select>
-                <label class="ai-engineer-intro" for="aiMasteringResult">RESULTADO DEL PASO</label>
-                <select id="aiMasteringResult" class="loud-select" aria-label="Resultado del paso de mastering">
-                  <option value="pending" selected>REALIZA UN SOLO AJUSTE Y COMPARA</option>
-                  <option value="better">MEJORÓ · CONFIRMAR ANTES DE AVANZAR</option>
-                  <option value="worse">EMPEORÓ · DESHACER EL ÚLTIMO CAMBIO</option>
-                  <option value="same">NO CAMBIÓ · NO ACUMULAR PROCESOS</option>
-                </select>
-                <label class="ai-engineer-intro" for="aiMasteringListenCheck">COMPROBACIÓN AUDITIVA DEL MÁSTER</label>
-                <select id="aiMasteringListenCheck" class="loud-select" aria-label="Resultado de la comprobación auditiva del máster">
-                  <option value="pending" selected>NO COMPROBADO TODAVÍA</option>
-                  <option value="clean">SIN ARTEFACTOS AUDIBLES DETECTADOS</option>
-                  <option value="distortion">DISTORSIÓN / ASPEREZA</option>
-                  <option value="pumping">BOMBEO / NIVEL INESTABLE</option>
-                  <option value="punch-loss">PÉRDIDA DE PEGADA</option>
-                  <option value="harsh">AGUDOS DUROS / FATIGA</option>
-                  <option value="bass">GRAVES SUCIOS / DISTORSIONADOS</option>
-                </select>
-                <div class="ai-engineer-intro">ESTA COMPROBACIÓN ES MANUAL. EL MEDIDOR NO ESCUCHA NI CERTIFICA AUSENCIA DE DISTORSIÓN.</div>
-                <div class="ai-engineer-intro">CADENA ORIENTATIVA, NO UNA RECETA OBLIGATORIA. OMITE CUALQUIER PROCESADOR QUE NO RESUELVA UN PROBLEMA REAL. COMPARA A VOLUMEN IGUALADO.</div>
-              </div>
-              <div class="ai-audio-input">
-                <div class="ai-engineer-intro">REFERENCIA A/B · CARGA UNA REFERENCIA COMERCIAL Y USA EL AUDIO PRINCIPAL COMO TU PREMASTER. EL ANÁLISIS SE HACE LOCALMENTE EN EL NAVEGADOR.</div>
-                <label class="ai-file-label" for="aiReferenceFile">CARGAR REFERENCIA WAV / MP3</label>
-                <input id="aiReferenceFile" type="file" accept="audio/*">
-                <div class="ai-file-name" id="aiReferenceFileName">NINGUNA REFERENCIA CARGADA</div>
-                <div class="ai-audio-actions"><button id="aiReferenceCompare" type="button" disabled>CALCULAR A/B · IGUALAR LUFS</button></div>
-                <div id="aiReferenceComparison" class="ai-engineer-intro" aria-live="polite">A/B PENDIENTE · CARGA TU PREMASTER Y UNA REFERENCIA. PARA MAYOR PRECISIÓN, COMPARA FRAGMENTOS EQUIVALENTES.</div>
-                <div id="aiTonalEqGuidance" class="ai-engineer-intro" aria-live="polite">GUÍA EQ PENDIENTE · PRIMERO CALCULA LA COMPARACIÓN TONAL.</div>
-                <div class="ai-engineer-intro">GUÍA PARA FRUITY PARAMETRIC EQ 2 · SOLO UN AJUSTE A LA VEZ. LA DIFERENCIA ESPECTRAL NO DEMUESTRA POR SÍ SOLA UN PROBLEMA AUDIBLE. CONFIRMA ESCUCHANDO, USA BYPASS A VOLUMEN IGUALADO Y NO COPIES UNA CURVA COMPLETA.</div>
-                <div class="ai-engineer-intro">LA CORRECCIÓN DE GANANCIA ES SOLO PARA MONITOREO A/B. NO MODIFICA NI EXPORTA TUS ARCHIVOS. ATENÚA LA VERSIÓN MÁS FUERTE; NO LA SUBAS.</div>
-              </div>
-              <div class="ai-audio-input">
-                <label class="ai-file-label" for="aiAudioFile">SELECCIONAR AUDIO WAV / MP3</label>
-                <input id="aiAudioFile" type="file" accept="audio/*">
-                <div class="ai-file-name" id="aiAudioFileName">NINGÚN ARCHIVO CARGADO</div>
-                <div class="ai-audio-actions">
-                  <button id="aiAudioPlay" type="button" disabled>ANALIZAR AUDIO</button>
-                  <button id="aiAudioStop" type="button" disabled>DETENER</button>
+                        <div class="tonal-panel">
+              <div class="spec-title">TONAL BALANCE</div>
+              <div class="tonal-status-box" id="tonalStatus">SIN SEÑAL</div>
+              <div class="tonal-reference-note" id="tonalReferenceNote">PERFIL: REGGAETÓN · ±3 dB AVISO · ±6 dB DESVÍO</div>
+              <div class="tonal-grid">
+                <canvas id="tonalCurveCanvas" class="tonal-curve-background" aria-hidden="true"></canvas>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">SUB</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem0"></div>
+                    <div class="tonal-cap" id="tCap0"></div>
+                  </div>
                 </div>
-                <div class="ai-audio-actions"><button id="aiVocalCalibrate" type="button" disabled>CALIBRAR PAUSA · 1,5 S</button></div>
-                <div id="aiVocalCalibrationStatus" class="ai-engineer-intro" aria-live="polite">VOZ: CALIBRACIÓN DE FONDO PENDIENTE</div>
-                <label class="ai-engineer-intro" for="aiVocalCleanupConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ QUIERES LIMPIAR?</label>
-                <select id="aiVocalCleanupConcern" class="loud-select" aria-label="Problema de respiraciones o ruido vocal">
-                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
-                  <option value="breaths">RESPIRACIONES DEMASIADO ALTAS</option>
-                  <option value="room-noise">RUIDO CONSTANTE ENTRE FRASES</option>
-                  <option value="mouth-noise">CLICKS / RUIDOS DE BOCA AISLADOS</option>
-                  <option value="natural">RESPIRACIONES Y FONDO NATURALES · NO LIMPIAR</option>
-                  <option value="uncertain">NO ESTOY SEGURO</option>
-                </select>
-                <div class="ai-engineer-intro">EL PISO DE FONDO CALIBRADO Y LOS TRAMOS BAJOS SON SOLO REFERENCIAS DE NIVEL. NO IDENTIFICAN RESPIRACIONES NI RUIDO. CONFIRMA ESCUCHANDO ANTES DE EDITAR.</div>
-                <label class="ai-engineer-intro" for="aiVocalPlosiveConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ OCURRE EN P / B?</label>
-                <select id="aiVocalPlosiveConcern" class="loud-select" aria-label="Problema de plosivas vocales">
-                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
-                  <option value="plosives">GOLPES DE AIRE EN P / B</option>
-                  <option value="low-rumble">RETUMBO GRAVE / EFECTO DE PROXIMIDAD</option>
-                  <option value="none">NO ESCUCHO UN PROBLEMA</option>
-                  <option value="uncertain">NO ESTOY SEGURO</option>
-                </select>
-                <div class="ai-engineer-intro">EL ANALIZADOR NO IDENTIFICA FONEMAS NI CONFIRMA PLOSIVAS. LOCALIZA EL EVENTO ESCUCHANDO EN SOLO Y CON EL BEAT; NO APLIQUES UN FILTRO GLOBAL POR RUTINA.</div>
-                <label class="ai-engineer-intro" for="aiVocalBeatConcern">INTEGRACIÓN VOZ + BEAT · ¿QUÉ ESCUCHAS?</label>
-                <select id="aiVocalBeatConcern" class="loud-select" aria-label="Problema de integración de voz y beat">
-                  <option value="pending" selected>ESCUCHA VOZ + BEAT Y SELECCIONA</option>
-                  <option value="buried">LA VOZ QUEDA ENTERRADA</option>
-                  <option value="too-loud">LA VOZ SOBRESALE DEMASIADO</option>
-                  <option value="masking">EL BEAT TAPA LA CLARIDAD DE LA VOZ</option>
-                  <option value="low-end">VOZ Y BEAT SE PELEAN EN LOS GRAVES</option>
-                  <option value="space">LA VOZ SUENA PEGADA / SECA O MUY LEJOS</option>
-                  <option value="balanced">LA VOZ YA ENCAJA BIEN</option>
-                  <option value="uncertain">NO ESTOY SEGURO</option>
-                </select>
-                <label class="ai-engineer-intro" for="aiVocalBeatResult">COMPROBACIÓN DEL PASO ACTUAL</label>
-                <select id="aiVocalBeatResult" class="loud-select" aria-label="Resultado del ajuste de integración">
-                  <option value="pending" selected>PRIMERO REALIZA UN SOLO AJUSTE</option>
-                  <option value="better">MEJORÓ · SEGUIR COMPROBANDO</option>
-                  <option value="worse">EMPEORÓ · DESHACER EL AJUSTE</option>
-                  <option value="same">NO CAMBIÓ · REVISAR EL AJUSTE</option>
-                </select>
-                <div class="ai-engineer-intro">COMPARA A VOLUMEN PERCIBIDO IGUALADO. NO CAMBIES FADER, EQ, COMPRESIÓN Y EFECTOS A LA VEZ. LAS RECOMENDACIONES SON PUNTOS DE PARTIDA, NO VALORES UNIVERSALES.</div>
-                <label class="ai-engineer-intro" for="aiVocalSibilanceCheck">COMPROBACIÓN AUDITIVA · ¿ES UNA SIBILANCIA MOLESTA?</label>
-                <select id="aiVocalSibilanceCheck" class="loud-select" aria-label="Confirmación auditiva de sibilancia">
-                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
-                  <option value="confirmed">SÍ · SIBILANCIA MOLESTA CONFIRMADA</option>
-                  <option value="not-sibilance">NO · ES CONSONANTE / AIRE / OTRO SONIDO</option>
-                </select>
-                <div class="ai-engineer-intro">ESTA CONFIRMACIÓN LA HACES ESCUCHANDO LA TOMA; EL ANALIZADOR NO IDENTIFICA SIBILANCIAS POR SÍ SOLO.</div>
-                <label class="ai-engineer-intro" for="aiVocalDeesserMode">DE-ESSER · MODO DE TRABAJO</label>
-                <select id="aiVocalDeesserMode" class="loud-select" aria-label="Modo de de-esser">
-                  <option value="pending" selected>SELECCIONA EL MODO DEL PLUGIN</option>
-                  <option value="split">SPLIT BAND · SOLO REDUCE LA BANDA DETECTADA</option>
-                  <option value="wide">WIDE BAND · REDUCE LA SEÑAL COMPLETA</option>
-                </select>
-                <label class="ai-engineer-intro" for="aiVocalSibilanceZone">DE-ESSER · ZONA QUE ESCUCHAS</label>
-                <select id="aiVocalSibilanceZone" class="loud-select" aria-label="Zona de sibilancia escuchada">
-                  <option value="pending" selected>BARRE Y CONFIRMA LA ZONA</option>
-                  <option value="low">APROX. 5–7 kHz · S / SIBILANCIA MÁS BAJA</option>
-                  <option value="high">APROX. 7–9 kHz · SIBILANCIA MÁS ALTA</option>
-                  <option value="broad">NO ESTÁ CLARA · REVISAR 5–9 kHz</option>
-                </select>
-                <div class="ai-engineer-intro">LA FRECUENCIA ES ORIENTATIVA: USA EL CONTROL DE AUDICIÓN DEL PLUGIN SI EXISTE. AJUSTA EL THRESHOLD PARA REDUCIR SOLO LAS ESES MOLESTAS, NO TODAS LAS CONSONANTES.</div>
-                <label class="ai-engineer-intro" for="aiVocalEqConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ PROBLEMA TONAL ESCUCHAS?</label>
-                <select id="aiVocalEqConcern" class="loud-select" aria-label="Problema tonal vocal confirmado">
-                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
-                  <option value="muddy">EMBARRO / EXCESO DE CUERPO</option>
-                  <option value="boxy">SONIDO CAJOSO</option>
-                  <option value="nasal">SONIDO NASAL</option>
-                  <option value="harsh">DUREZA / ASPEREZA</option>
-                  <option value="thin">VOZ DEMASIADO DELGADA</option>
-                  <option value="rumble">RUMBLE / RETUMBO INDESEADO</option>
-                  <option value="none">NO ESCUCHO UN PROBLEMA TONAL</option>
-                </select>
-                <div class="ai-engineer-intro">SELECCIONA SOLO DESPUÉS DE ESCUCHAR LA VOZ EN CONTEXTO. LOS RANGOS SON PUNTOS DE PARTIDA; NO SON UN ANÁLISIS AUTOMÁTICO DEL TIMBRE.</div>
-                <label class="ai-engineer-intro" for="aiVocalCompConcern">COMPROBACIÓN AUDITIVA · ¿NECESITA CONTROL DE DINÁMICA?</label>
-                <select id="aiVocalCompConcern" class="loud-select" aria-label="Necesidad de compresión vocal confirmada">
-                  <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
-                  <option value="uneven">SÍ · FRASES / PALABRAS MUY DESIGUALES</option>
-                  <option value="peaks">SÍ · PICOS AISLADOS DEMASIADO ALTOS</option>
-                  <option value="already-controlled">NO · LA DINÁMICA YA ESTÁ CONTROLADA</option>
-                  <option value="uncertain">NO ESTOY SEGURO</option>
-                </select>
-                <div class="ai-engineer-intro">LA COMPRESIÓN NO ES OBLIGATORIA. ESCUCHA LA INTERPRETACIÓN COMPLETA Y CONSERVA SUS MATICES.</div>
-              </div>
-              <div class="ai-engineer-workflow">
-                <div class="ai-workflow-step ai-step-current">
-                  <span class="ai-step-number">01</span>
-                  <div><strong>ESCUCHAR Y ANALIZAR</strong><small>Recibir audio real desde archivo o FL Studio.</small></div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">LOW-MID</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem1"></div>
+                    <div class="tonal-cap" id="tCap1"></div>
+                  </div>
                 </div>
-                <div class="ai-workflow-step">
-                  <span class="ai-step-number">02</span>
-                  <div><strong>DIAGNÓSTICO</strong><small>Detectar problemas y explicar qué conviene corregir.</small></div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">HIGH-MID</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem2"></div>
+                    <div class="tonal-cap" id="tCap2"></div>
+                  </div>
                 </div>
-                <div class="ai-workflow-step">
-                  <span class="ai-step-number">03</span>
-                  <div><strong>AJUSTE GUIADO</strong><small>Valores concretos para tus plugins y verificación del resultado.</small></div>
+                <div class="tonal-ch">
+                  <div class="tonal-ch-lbl">AIR</div>
+                  <div class="tonal-rail">
+                    <div class="tonal-purp-stem" id="tStem3"></div>
+                    <div class="tonal-cap" id="tCap3"></div>
+                  </div>
                 </div>
               </div>
-              <div class="ai-engineer-note">FLUJO: UNA TAREA A LA VEZ · NO AVANZA SIN COMPROBAR EL RESULTADO</div>
-              <div class="ai-engineer-footer">VOZ · BEAT · MEZCLA · MASTERING</div>
-            </section>
+            </div>
           </div>
         </div>
       </div>
@@ -1428,95 +1258,6 @@
 (function() {
   'use strict';
 
-  var aiAudioFile = byId('aiAudioFile');
-  var aiAudioPlay = byId('aiAudioPlay');
-  var aiAudioStop = byId('aiAudioStop');
-  var aiAudioBuffer = null, aiAudioSource = null, aiAudioFileLabel = '';
-  var aiReferenceBuffer=null, aiReferenceFileLabel='';
-  var aiAudioFileName = byId('aiAudioFileName'), aiAudioStatus = byId('aiAudioStatus');
-  var aiSignalContextSelect = byId('aiSignalContext');
-  var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
-  var aiVocalCleanupConcernSelect=byId('aiVocalCleanupConcern');
-  var aiVocalCleanupConcern=aiVocalCleanupConcernSelect?aiVocalCleanupConcernSelect.value:'pending';
-  var aiVocalPlosiveConcernSelect=byId('aiVocalPlosiveConcern');
-  var aiVocalPlosiveConcern=aiVocalPlosiveConcernSelect?aiVocalPlosiveConcernSelect.value:'pending';
-  var aiVocalBeatConcernSelect=byId('aiVocalBeatConcern');
-  var aiVocalBeatConcern=aiVocalBeatConcernSelect?aiVocalBeatConcernSelect.value:'pending';
-  var aiVocalBeatResultSelect=byId('aiVocalBeatResult');
-  var aiVocalBeatResult=aiVocalBeatResultSelect?aiVocalBeatResultSelect.value:'pending';
-  var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
-  var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
-  var aiVocalDeesserModeSelect=byId('aiVocalDeesserMode');
-  var aiVocalDeesserMode=aiVocalDeesserModeSelect?aiVocalDeesserModeSelect.value:'pending';
-  var aiVocalSibilanceZoneSelect=byId('aiVocalSibilanceZone');
-  var aiVocalSibilanceZone=aiVocalSibilanceZoneSelect?aiVocalSibilanceZoneSelect.value:'pending';
-  var aiVocalEqConcernSelect=byId('aiVocalEqConcern');
-  var aiVocalEqConcern=aiVocalEqConcernSelect?aiVocalEqConcernSelect.value:'pending';
-  var aiVocalCompConcernSelect=byId('aiVocalCompConcern');
-  var aiVocalCompConcern=aiVocalCompConcernSelect?aiVocalCompConcernSelect.value:'pending';
-  var aiMasteringStepSelect=byId('aiMasteringStep');
-  var aiMasteringStep=aiMasteringStepSelect?aiMasteringStepSelect.value:'prep';
-  var aiMasteringResultSelect=byId('aiMasteringResult');
-  var aiMasteringResult=aiMasteringResultSelect?aiMasteringResultSelect.value:'pending';
-  var aiMasteringListenCheckSelect=byId('aiMasteringListenCheck');
-  var aiMasteringListenCheck=aiMasteringListenCheckSelect?aiMasteringListenCheckSelect.value:'pending';
-  function setAiAudioStatus(message){if(aiAudioStatus){aiAudioStatus.lastChild.textContent=message;}}
-  var aiReferenceFile=byId('aiReferenceFile');
-  var aiReferenceFileName=byId('aiReferenceFileName');
-  var aiReferenceCompareButton=byId('aiReferenceCompare');
-  var aiReferenceComparison=byId('aiReferenceComparison');
-  if(aiReferenceFile)aiReferenceFile.addEventListener('change',async function(){
-    var file=aiReferenceFile.files&&aiReferenceFile.files[0];if(!file)return;
-    if(!/^audio\//i.test(file.type)&&! /\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){if(aiReferenceComparison)aiReferenceComparison.textContent='FORMATO DE REFERENCIA NO RECONOCIDO.';return;}
-    aiReferenceBuffer=null;aiReferenceFileLabel=file.name;
-    if(aiReferenceFileName)aiReferenceFileName.textContent=file.name;
-    if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=true;
-    if(aiReferenceComparison)aiReferenceComparison.textContent='DECODIFICANDO REFERENCIA…';
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;var decoder=new AC();
-      aiReferenceBuffer=await decoder.decodeAudioData(await file.arrayBuffer());await decoder.close();
-      if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=!aiAudioBuffer;
-      if(aiReferenceComparison)aiReferenceComparison.textContent='REFERENCIA CARGADA · '+aiReferenceFileLabel+' · '+(aiAudioBuffer?'LISTA PARA COMPARAR':'CARGA TAMBIÉN TU PREMASTER');
-    }catch(err){aiReferenceBuffer=null;if(aiReferenceComparison)aiReferenceComparison.textContent='NO SE PUDO DECODIFICAR LA REFERENCIA.';}
-  });
-  if(aiReferenceCompareButton)aiReferenceCompareButton.addEventListener('click',function(){
-    if(!aiAudioBuffer||!aiReferenceBuffer){if(aiReferenceComparison)aiReferenceComparison.textContent='CARGA TU PREMASTER Y UNA REFERENCIA ANTES DE COMPARAR.';return;}
-    if(aiReferenceComparison)aiReferenceComparison.textContent='ANALIZANDO LOUDNESS INTEGRADO DE AMBOS ARCHIVOS…';
-    try{
-      var reference=measureAiBufferLoudness(aiReferenceBuffer);
-      var mix=measureAiBufferLoudness(aiAudioBuffer);
-      var result=buildAiReferenceComparison(reference,mix);
-      if(!result){if(aiReferenceComparison)aiReferenceComparison.textContent='NO HAY DATOS SUFICIENTES: USA ARCHIVOS O FRAGMENTOS DE AL MENOS 400 ms Y REVISA QUE TENGAN SEÑAL.';return;}
-      var tonalReference=measureAiBufferSpectrum(aiReferenceBuffer);
-      var tonalMix=measureAiBufferSpectrum(aiAudioBuffer);
-      var tonalBands=buildAiTonalReferenceComparison(tonalReference,tonalMix,result.referenceGainDb,result.mixGainDb);
-      var tonalGuidance=buildAiTonalComparisonGuidance(tonalBands);
-      var tonalEqGuidance=buildAiTonalEqGuidance(tonalBands);
-      var eqOutput=document.getElementById('aiTonalEqGuidance');
-      if(eqOutput)eqOutput.textContent=tonalEqGuidance;
-      var gainText=function(value){return Math.abs(value)<0.05?'0.0 dB (sin ajuste)':value.toFixed(1)+' dB';};
-      var status=result.matched?'NIVEL YA IGUALADO (DIFERENCIA ≤0.2 LU).':'NIVEL DISTINTO · ATENÚA SOLO PARA MONITOREO:';
-      var tonalText=tonalGuidance.map(function(line){return ' • '+line;}).join(' | ');
-      if(aiReferenceComparison)aiReferenceComparison.textContent='REFERENCIA · '+aiReferenceFileLabel+' · '+result.referenceLufs.toFixed(1)+' LUFS-I | PREMASTER · '+aiAudioFileLabel+' · '+result.mixLufs.toFixed(1)+' LUFS-I | DIFERENCIA PREMASTER − REFERENCIA · '+(result.differenceLu>=0?'+':'')+result.differenceLu.toFixed(1)+' LU. '+status+' GANANCIA REFERENCIA: '+gainText(result.referenceGainDb)+' · GANANCIA PREMASTER: '+gainText(result.mixGainDb)+'. OBJETIVO DE MONITOREO: '+result.matchedTargetLufs.toFixed(1)+' LUFS-I. ANÁLISIS TONAL · '+(tonalReference&&tonalMix&&tonalReference.ready&&tonalMix.ready?'VENTANAS '+tonalReference.windows+' / '+tonalMix.windows+' · FFT '+tonalReference.fftSize+' · ':'NO DISPONIBLE · ')+tonalText+' COMPARA TONO, GRAVES, VOZ, DINÁMICA Y ESTÉREO A NIVEL IGUALADO; NO ES UNA PUNTUACIÓN DE CALIDAD.';
-    }catch(err){if(aiReferenceComparison)aiReferenceComparison.textContent='ERROR AL ANALIZAR LA COMPARACIÓN. REVISA LOS ARCHIVOS E INTÉNTALO DE NUEVO.';}
-  });
-  if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
-    var file=aiAudioFile.files&&aiAudioFile.files[0];if(!file)return;
-    if(!/^audio\//i.test(file.type)&&! /\.(wav|mp3|aiff?|flac|ogg|m4a)$/i.test(file.name)){setAiAudioStatus('FORMATO NO RECONOCIDO');return;}
-    aiAudioBuffer=null;aiAudioFileLabel=file.name; if(aiAudioFileName)aiAudioFileName.textContent=file.name;
-    if(aiAudioPlay)aiAudioPlay.disabled=true; if(aiAudioStop)aiAudioStop.disabled=true;
-    setAiAudioStatus('LEYENDO ARCHIVO…');
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;var decoder=new AC();
-      var decoded=await decoder.decodeAudioData(await file.arrayBuffer());
-      aiAudioBuffer=decoded;await decoder.close();
-      if(aiAudioPlay)aiAudioPlay.disabled=false;
-      if(aiReferenceCompareButton)aiReferenceCompareButton.disabled=!aiReferenceBuffer;
-      setAiAudioStatus('AUDIO LISTO · '+decoded.numberOfChannels+' CANAL(ES)');
-    }catch(err){aiAudioBuffer=null;setAiAudioStatus('NO SE PUDO DECODIFICAR');if(aiAudioFileName)aiAudioFileName.textContent='FORMATO O ARCHIVO NO VÁLIDO';}
-  });
-  if(aiAudioPlay)aiAudioPlay.addEventListener('click',startAiFileAnalysis);
-  if(aiAudioStop)aiAudioStop.addEventListener('click',function(){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS DETENIDO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;});
   var micButton = document.getElementById('micToggleBtn');
   var micStatus = document.getElementById('micStatus');
   var testButton = document.getElementById('testSignalBtn');
@@ -1553,15 +1294,7 @@
   var lraHistPower=new Float64Array(lraHistCount.length), lraHistTotal=0,lraHistPowerTotal=0,lraHistMaxIndex=-1;
   var meterSmoothL = 0, meterSmoothR = 0, meterLastTime = 0;
   var tonalDisplayDeviations=[0,0,0,0],tonalReleaseValues=[0,0,0,0],tonalReleaseStartValues=[0,0,0,0],tonalReleaseDuration=0,tonalReleaseElapsed=0;
-  var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120, maxSamplePeakDb = -120;
-  // Ventanas RMS solapadas observadas durante VOZ AISLADA; estadísticas descriptivas, no detector de voz.
-  var aiVocalRmsStats = {min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
-  // Textura espectral descriptiva: no identifica por sí sola respiración, ruido ni voz.
-  var aiVocalTextureStats = {sum:0,count:0,broadband:0,tonal:0,highBandRatioSum:0,highBandRatioCount:0,centroidSum:0,rolloffSum:0,zcrSum:0,eventWindows:0};
-  var aiVocalBroadbandTracking = {active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0,profileCounts:{highFrequency:0,midLow:0,mixed:0,unspecified:0}};
-  var aiVocalCalibration = {active:false,start:0,values:[],noiseFloorDb:null,thresholdDb:null,lowActive:false,lowStartTime:0,lowCounted:false,lowDuration:0,lowSegments:0,analyzedDuration:0,lastTime:0};
-  var aiVocalCalibrateButton=byId('aiVocalCalibrate'),aiVocalCalibrationStatus=byId('aiVocalCalibrationStatus');
-  function setAiVocalCalibrationStatus(message){if(aiVocalCalibrationStatus)aiVocalCalibrationStatus.textContent=message;}
+  var leftPeakDb = -120, rightPeakDb = -120, truePeakDb = -120;
   var integratedLufs = null, momentaryLufs = null, shortTermLufs = null, maxMomentaryLufs = null, maxShortTermLufs = null, lraValue = null, plrDb = null, maxTruePeakDb = -120, correlation = null, correlationSmooth = null;
   var integratedUpdateHops = 0;
   var loudnessElapsedSamples = 0;
@@ -1573,8 +1306,6 @@
   var shortEnergyRing = null, shortEnergyWrite = 0, shortEnergyCount = 0, shortEnergySum = 0;
   var blockSamples = 0, hopSamples = 0, maxHopSamples = 0, shortBlockSamples = 0;
   var truePeakBufferL = null, truePeakBufferR = null;
-  // RMS de programa completo: promedio de potencia por frame, canales normalizados.
-  var aiProgramRmsSumSquares=0, aiProgramRmsSamples=0;
 
   function byId(id) { return document.getElementById(id); }
   function db(value) { return value > 0 ? 20 * Math.log10(value) : -120; }
@@ -1656,151 +1387,6 @@
       sum += y*y;
     }
     return sum / Math.max(1,data.length);
-  }
-  // Integrated loudness approximation for file-based A/B, using BS.1770 K-weighting,
-  // 400 ms blocks, 100 ms hops, -70 LUFS absolute gate and -10 LU relative gate.
-  function measureAiBufferLoudness(buffer) {
-    if(!buffer||!Number.isFinite(buffer.sampleRate)||buffer.sampleRate<8000)return null;
-    var channels=Math.min(2,Math.max(1,buffer.numberOfChannels||1));
-    var length=Number(buffer.length)||0,rate=buffer.sampleRate;
-    var blockSize=Math.max(1,Math.round(rate*0.4)),hopSize=Math.max(1,Math.round(rate*0.1));
-    if(length<blockSize)return {ready:false,duration:length/rate,integratedLufs:null,programRmsDbfs:null,peakDbfs:null};
-    var left=buffer.getChannelData(0),right=channels>1?buffer.getChannelData(1):null;
-    var filters=makeKFilters(rate),ring=new Float64Array(blockSize),write=0,count=0,sum=0;
-    var sumSquares=0,sampleCount=0,peak=0,blocks=[];
-    for(var i=0;i<length;i++){
-      var l=left[i]||0,r=right?(right[i]||0):0;
-      peak=Math.max(peak,Math.abs(l),Math.abs(r));
-      sumSquares+=(l*l+(right?r*r:0))/(right?2:1);sampleCount++;
-      var yl=filterSample(filters.lHp,filterSample(filters.lShelf,l));
-      var energy=yl*yl;
-      if(right){var yr=filterSample(filters.rHp,filterSample(filters.rShelf,r));energy+=yr*yr;}
-      if(count===blockSize)sum-=ring[write];else count++;
-      ring[write]=energy;sum+=energy;write=(write+1)%blockSize;
-      if(count===blockSize&&(i+1-blockSize)%hopSize===0){
-        var power=sum/blockSize,level=power>0?-0.691+10*Math.log10(power):-120;
-        if(level>=-70)blocks.push(power);
-      }
-    }
-    if(!blocks.length)return {ready:false,duration:length/rate,integratedLufs:null,programRmsDbfs:rmsAes17Db(Math.sqrt(sumSquares/Math.max(1,sampleCount))),peakDbfs:db(peak)};
-    var preliminary=blocks.reduce(function(a,b){return a+b;},0)/blocks.length;
-    var relativeGate=-0.691+10*Math.log10(preliminary)-10;
-    var gate=Math.max(-70,relativeGate),gatedPower=0,gatedCount=0;
-    blocks.forEach(function(power){if(-0.691+10*Math.log10(power)>=gate){gatedPower+=power;gatedCount++;}});
-    var integrated=gatedCount&&gatedPower>0?-0.691+10*Math.log10(gatedPower/gatedCount):null;
-    return {ready:integrated!==null,duration:length/rate,integratedLufs:integrated,programRmsDbfs:rmsAes17Db(Math.sqrt(sumSquares/Math.max(1,sampleCount))),peakDbfs:db(peak),blocks:blocks.length};
-  }
-  function buildAiReferenceComparison(reference,mix) {
-    if(!reference||!mix||!reference.ready||!mix.ready||reference.integratedLufs===null||mix.integratedLufs===null)return null;
-    var target=Math.min(reference.integratedLufs,mix.integratedLufs);
-    return {
-      referenceLufs:reference.integratedLufs,
-      mixLufs:mix.integratedLufs,
-      differenceLu:mix.integratedLufs-reference.integratedLufs,
-      referenceGainDb:target-reference.integratedLufs,
-      mixGainDb:target-mix.integratedLufs,
-      matchedTargetLufs:target,
-      matched:Math.abs(mix.integratedLufs-reference.integratedLufs)<=0.2
-    };
-  }
-  // FFT espectral por ventanas Hann; compara energía media por bin en bandas fijas.
-  // Se muestrean hasta 300 ventanas repartidas por el archivo para limitar coste en navegador.
-  function measureAiBufferSpectrum(buffer) {
-    if(!buffer||!Number.isFinite(buffer.sampleRate)||buffer.sampleRate<8000)return null;
-    var size=8192,half=size/2,hop=size/2,rate=buffer.sampleRate,length=buffer.length||0;
-    if(length<size)return {ready:false,bands:[]};
-    var bands=[
-      {key:'SUB',label:'SUB 20–60 Hz',low:20,high:60},
-      {key:'BASS',label:'BASS 60–120 Hz',low:60,high:120},
-      {key:'LOW-MID',label:'LOW-MID 120–500 Hz',low:120,high:500},
-      {key:'MID',label:'MID 500 Hz–2 kHz',low:500,high:2000},
-      {key:'HIGH-MID',label:'HIGH-MID 2–8 kHz',low:2000,high:8000},
-      {key:'AIR',label:'AIR 8–20 kHz',low:8000,high:20000}
-    ];
-    var channels=Math.min(2,Math.max(1,buffer.numberOfChannels||1));
-    var data=[];for(var c=0;c<channels;c++)data.push(buffer.getChannelData(c));
-    var windowFn=new Float64Array(size);
-    for(var n=0;n<size;n++)windowFn[n]=0.5-0.5*Math.cos(2*Math.PI*n/(size-1));
-    var real=new Float64Array(size),imag=new Float64Array(size),bitReverse=new Uint32Array(size);
-    for(var i=1,j=0;i<size;i++){var bit=size>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;bitReverse[i]=j;}
-    var totals=bands.map(()=>0),counts=bands.map(()=>0);
-    var windows=Math.min(300,Math.floor((length-size)/hop)+1);
-    for(var w=0;w<windows;w++){
-      var frame=Math.floor(w*(Math.max(0,length-size))/(Math.max(1,windows-1))/hop)*hop;
-      for(var ch=0;ch<channels;ch++){
-        var source=data[ch];
-        for(var n=0;n<size;n++){real[bitReverse[n]]=(source[frame+n]||0)*windowFn[n];imag[bitReverse[n]]=0;}
-        for(var span=2;span<=size;span<<=1){
-          var angle=-2*Math.PI/span,stepR=Math.cos(angle),stepI=Math.sin(angle),halfSpan=span>>1;
-          for(var base=0;base<size;base+=span){
-            var wr=1,wi=0;
-            for(var k=0;k<halfSpan;k++){
-              var even=base+k,odd=even+halfSpan;
-              var tr=wr*real[odd]-wi*imag[odd],ti=wr*imag[odd]+wi*real[odd];
-              real[odd]=real[even]-tr;imag[odd]=imag[even]-ti;
-              real[even]+=tr;imag[even]+=ti;
-              var nextWr=wr*stepR-wi*stepI;wi=wr*stepI+wi*stepR;wr=nextWr;
-            }
-          }
-        }
-        for(var b=0;b<bands.length;b++){
-          var first=Math.max(1,Math.ceil(bands[b].low*size/rate));
-          var last=Math.min(half,Math.floor(bands[b].high*size/rate));
-          for(var bin=first;bin<=last;bin++){
-            totals[b]+=(real[bin]*real[bin]+imag[bin]*imag[bin])/(size*size);
-            counts[b]++;
-          }
-        }
-      }
-    }
-    return {ready:windows>0,bands:bands.map(function(band,index){
-      var power=counts[index]?totals[index]/counts[index]:0;
-      return {key:band.key,label:band.label,db:power>1e-24?10*Math.log10(power):null};
-    }),windows:windows,fftSize:size};
-  }
-  function buildAiTonalReferenceComparison(reference,mix,referenceGainDb,mixGainDb) {
-    if(!reference||!mix||!reference.ready||!mix.ready)return null;
-    return reference.bands.map(function(refBand,index){
-      var mixBand=mix.bands[index];
-      if(!mixBand||refBand.db===null||mixBand.db===null)return {key:refBand.key,label:refBand.label,referenceDb:refBand.db,mixDb:mixBand?mixBand.db:null,differenceDb:null,status:'unavailable'};
-      var referenceMatched=refBand.db+referenceGainDb,mixMatched=mixBand.db+mixGainDb;
-      var difference=mixMatched-referenceMatched;
-      return {key:refBand.key,label:refBand.label,referenceDb:referenceMatched,mixDb:mixMatched,differenceDb:difference,status:difference>=3?'above-reference':difference<=-3?'below-reference':'similar'};
-    });
-  }
-  function buildAiTonalComparisonGuidance(bands) {
-    if(!bands||!bands.length)return ['COMPARACIÓN TONAL NO DISPONIBLE · se necesitan archivos con al menos una ventana FFT completa.'];
-    var findings=[];
-    bands.forEach(function(band){
-      if(band.differenceDb===null){findings.push(band.label+' · sin datos suficientes para comparar.');return;}
-      if(band.status==='above-reference')findings.push(band.label+' · '+(band.differenceDb>=0?'+':'')+band.differenceDb.toFixed(1)+' dB respecto a la referencia: escucha si esta zona realmente sobra antes de ecualizar.');
-      else if(band.status==='below-reference')findings.push(band.label+' · '+band.differenceDb.toFixed(1)+' dB respecto a la referencia: escucha si falta cuerpo o presencia antes de realzar.');
-      else findings.push(band.label+' · diferencia '+(band.differenceDb>=0?'+':'')+band.differenceDb.toFixed(1)+' dB: sin desviación tonal amplia mayor de 3 dB.');
-    });
-    findings.push('LECTURA ORIENTATIVA · compara fragmentos equivalentes y arreglos similares. Diferencias de instrumentación, voz, tonalidad y sección cambian el espectro; no son objetivos de EQ ni una puntuación de calidad.');
-    return findings;
-  }
-  function buildAiTonalEqGuidance(bands) {
-    if(!bands||!bands.length)return 'GUÍA EQ NO DISPONIBLE · primero calcula una comparación tonal válida.';
-    var configs={
-      SUB:{frequency:40,range:'30–50 Hz',shape:'campana amplia o low shelf suave',bw:'1.0–1.5 octavas'},
-      BASS:{frequency:85,range:'70–100 Hz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
-      'LOW-MID':{frequency:250,range:'180–350 Hz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
-      MID:{frequency:1000,range:'800 Hz–1.5 kHz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
-      'HIGH-MID':{frequency:4000,range:'3–5 kHz',shape:'campana amplia',bw:'1.0–1.5 octavas'},
-      AIR:{frequency:12000,range:'10–14 kHz',shape:'high shelf suave',bw:'ancho / suave'}
-    };
-    var usable=bands.filter(function(band){return band&&band.differenceDb!==null&&Number.isFinite(band.differenceDb)&&configs[band.key];});
-    if(!usable.length)return 'GUÍA EQ NO DISPONIBLE · faltan datos en las bandas; no inventaremos ajustes.';
-    usable.sort(function(a,b){return Math.abs(b.differenceDb)-Math.abs(a.differenceDb);});
-    var strongest=usable[0],config=configs[strongest.key];
-    if(Math.abs(strongest.differenceDb)<3)return 'SIN AJUSTE TONAL SUGERIDO · ninguna banda supera ±3 dB frente a esta referencia. No ecualices por rutina; escucha y conserva el balance si funciona.';
-    var above=strongest.differenceDb>0;
-    var amount=above?(strongest.key==='SUB'?'-0.5 a -1.0 dB':'-0.5 a -1.5 dB'):(strongest.key==='SUB'?'+0.3 a +0.5 dB':'+0.5 a +1.0 dB');
-    var action=above?'RECORTE INICIAL':'REALCE INICIAL';
-    var caution=above?'Si al escuchar confirmas exceso en esta zona, prueba un recorte pequeño.':'Si al escuchar confirmas que falta esta zona en tu mezcla, prueba un realce pequeño; comprueba headroom y no fuerces subgrave.';
-    if(strongest.key==='SUB'&&!above)caution+=' Antes de realzar 30–50 Hz, verifica kick, bajo y reproducción en un sistema que reproduzca subgrave; puede ser una diferencia de arreglo.';
-    return 'PRIMERA BANDA A REVISAR · '+strongest.label+' ('+(strongest.differenceDb>=0?'+':'')+strongest.differenceDb.toFixed(1)+' dB frente a referencia). '+caution+' En Fruity Parametric EQ 2: '+config.shape+', frecuencia inicial '+config.frequency+' Hz (zona de escucha '+config.range+'), '+action+' '+amount+', BW '+config.bw+'. Es un punto de partida, no un ajuste automático. Haz solo este cambio, iguala volumen con bypass y comprueba otra sección. Si no mejora claramente, deshazlo. Después vuelve a comparar; no ajustes las seis bandas a la vez.';
   }
   function addIntegratedBlock(power) {
     if(!(power>0)||!isFinite(power))return;
@@ -2335,7 +1921,6 @@
     }
   }
   function setupLoudnessProcessor() {
-    aiProgramRmsSumSquares=0;aiProgramRmsSamples=0;
     blockSamples=Math.max(1,Math.round(sampleRate*0.4));
     hopSamples=Math.max(1,Math.round(sampleRate*0.1));
     maxHopSamples=Math.max(1,Math.round(sampleRate*0.01));
@@ -2367,9 +1952,6 @@
       var output=event.outputBuffer;
       for(var o=0;o<output.numberOfChannels;o++)output.getChannelData(o).fill(0);
       for(var i=0;i<l.length;i++) {
-        var framePower=l[i]*l[i];
-        if(r)framePower=(framePower+r[i]*r[i])*0.5;
-        aiProgramRmsSumSquares+=framePower;aiProgramRmsSamples++;
         var yl=filterSample(kFilters.lHp,filterSample(kFilters.lShelf,l[i]));
         var energy=yl*yl;
         if(r) {
@@ -2423,524 +2005,12 @@
     loudnessProcessor.connect(silentGain);
     silentGain.connect(audioContext.destination);
   }
-  // Snapshot objetivo para AI MIXING ENGINEER. No aplica objetivos comerciales ni juicios de calidad.
-  var aiSnapshotLastRender=0;
-  function buildAiMetricsSnapshot() {
-    var seconds=sampleRate>0?loudnessElapsedSamples/sampleRate:0;
-    var bands=[
-      {name:'SUB 20–60 Hz',low:20,high:60},
-      {name:'BASS 60–120 Hz',low:60,high:120},
-      {name:'LOW-MID 120–500 Hz',low:120,high:500},
-      {name:'MID 500 Hz–2 kHz',low:500,high:2000},
-      {name:'HIGH-MID 2–8 kHz',low:2000,high:8000},
-      {name:'AIR 8–20 kHz',low:8000,high:20000}
-    ];
-    var spectrumSource=leftFreq&&leftFreq.length?leftFreq:null;
-    var spectrum=bands.map(function(band){
-      if(!spectrumSource||!leftAnalyser)return {name:band.name,db:null,status:'unavailable'};
-      var first=Math.max(1,Math.ceil(band.low/sampleRate*leftAnalyser.fftSize));
-      var last=Math.min(spectrumSource.length-1,Math.floor(band.high/sampleRate*leftAnalyser.fftSize));
-      var power=0,count=0;
-      for(var i=first;i<=last;i++){
-        var value=spectrumSource[i];
-        if(isFinite(value)&&value>-119){power+=Math.pow(10,value/10);count++;}
-      }
-      return {name:band.name,db:count?10*Math.log10(power/count):null,status:count?'measured':'below-floor'};
-    });
-    var rmsCombined=stereoAvailable?Math.sqrt((leftRms*leftRms+rightRms*rightRms)/2):leftRms;
-    return {
-      durationSeconds:seconds,
-      context:aiSignalContext,
-      vocalCleanupConcern:aiVocalCleanupConcern,
-      vocalPlosiveConcern:aiVocalPlosiveConcern,
-      vocalBeatConcern:aiVocalBeatConcern,
-      vocalBeatResult:aiVocalBeatResult,
-      vocalSibilanceCheck:aiVocalSibilanceCheck,
-      vocalDeesserMode:aiVocalDeesserMode,
-      vocalSibilanceZone:aiVocalSibilanceZone,
-      vocalEqConcern:aiVocalEqConcern,
-      vocalCompConcern:aiVocalCompConcern,
-      masteringStep:aiMasteringStep,
-      masteringResult:aiMasteringResult,
-      masteringListenCheck:aiMasteringListenCheck,
-      channels:stereoAvailable?2:1,
-      peakDbfs:Math.max(leftPeakDb,stereoAvailable?rightPeakDb:leftPeakDb),
-      maxSamplePeakDb:maxSamplePeakDb,
-      truePeakDbtp:maxTruePeakDb>-119.9?maxTruePeakDb:null,
-      rmsDbfs:rmsCombined>0?rmsAes17Db(rmsCombined):null,
-      programRmsDbfs:aiProgramRmsSamples>0?calculateAiProgramRmsDb(aiProgramRmsSumSquares,aiProgramRmsSamples):null,
-      integratedLufs:integratedLufs,
-      shortTermLufs:shortTermLufs,
-      plrDb:plrDb,
-      correlation:stereoAvailable?correlation:null,
-      spectrum:spectrum,
-      vocalCalibration:aiVocalCalibration.noiseFloorDb===null?null:{noiseFloorDb:aiVocalCalibration.noiseFloorDb,thresholdDb:aiVocalCalibration.thresholdDb,lowSegments:aiVocalCalibration.lowSegments,lowDuration:aiVocalCalibration.lowDuration,analyzedDuration:aiVocalCalibration.analyzedDuration,lowPercent:aiVocalCalibration.analyzedDuration>0?100*aiVocalCalibration.lowDuration/aiVocalCalibration.analyzedDuration:null},
-      vocalSpectralTexture:aiVocalTextureStats.count?{averageFlatness:aiVocalTextureStats.sum/aiVocalTextureStats.count,broadbandPercent:100*aiVocalTextureStats.broadband/aiVocalTextureStats.count,tonalPercent:100*aiVocalTextureStats.tonal/aiVocalTextureStats.count,averageHighBandPercent:aiVocalTextureStats.highBandRatioCount?100*aiVocalTextureStats.highBandRatioSum/aiVocalTextureStats.highBandRatioCount:null,averageCentroidHz:aiVocalTextureStats.eventWindows?aiVocalTextureStats.centroidSum/aiVocalTextureStats.eventWindows:null,averageRolloff85Hz:aiVocalTextureStats.eventWindows?aiVocalTextureStats.rolloffSum/aiVocalTextureStats.eventWindows:null,averageZeroCrossingRate:aiVocalTextureStats.eventWindows?aiVocalTextureStats.zcrSum/aiVocalTextureStats.eventWindows:null,windows:aiVocalTextureStats.count}:null,
-      vocalBroadbandCandidates:aiVocalCalibration.noiseFloorDb===null?null:{segments:aiVocalBroadbandTracking.segments,duration:aiVocalBroadbandTracking.duration,profiles:aiVocalBroadbandTracking.profileCounts},
-      vocalRmsStats:aiVocalRmsStats.count?{
-        minDbfs:db(aiVocalRmsStats.min),
-        averageDbfs:db(aiVocalRmsStats.sum/aiVocalRmsStats.count),
-        maxDbfs:db(aiVocalRmsStats.max),
-        maxCrestDb:aiVocalRmsStats.maxCrestDb,
-        windows:aiVocalRmsStats.count
-      }:null,
-      readiness:{
-        momentary:seconds>=0.4,
-        shortTerm:seconds>=3,
-        integrated:integratedLufs!==null,
-        stereo:stereoAvailable&&correlation!==null
-      }
-    };
-  }
-  // RMS de programa completo con convención AES17: una senoide a escala completa lee 0 dBFS.
-  function calculateAiProgramRmsDb(sumSquares,sampleCount) {
-    if(!(sumSquares>0)||!(sampleCount>0)||!isFinite(sumSquares)||!isFinite(sampleCount))return -120;
-    return rmsAes17Db(Math.sqrt(sumSquares/sampleCount));
-  }
-  // Convierte perfiles medidos en una siguiente comprobación auditiva, no en un diagnóstico automático.
-  function buildAiVocalReviewGuidance(snapshot) {
-    if(!snapshot||snapshot.context!=='vocal')return [];
-    var events=snapshot.vocalBroadbandCandidates;
-    var p=events&&events.profiles?events.profiles:{highFrequency:0,midLow:0,mixed:0,unspecified:0};
-    var guidance=[];
-    if(events&&events.segments>0){
-      if(p.highFrequency>0){
-        if(snapshot.vocalSibilanceCheck==='confirmed'){
-          var zone=snapshot.vocalSibilanceZone;
-          var zoneText=zone==='low'?'empieza explorando 5–7 kHz':(zone==='high'?'empieza explorando 7–9 kHz':'barre 5–9 kHz y localiza la zona molesta');
-          var mode=snapshot.vocalDeesserMode;
-          var modeText=mode==='split'?'Split Band: reduce principalmente la banda detectada; suele conservar mejor el cuerpo fuera de esa zona.':(mode==='wide'?'Wide Band: atenúa la señal completa cuando detecta sibilancia; vigila que no baje toda la palabra.':'elige Split Band o Wide Band según tu plugin y compara ambos si están disponibles');
-          guidance.push('PASO ACTUAL · DE-ESSER AVANZADO: '+zoneText+'. '+modeText+' Ajusta el threshold para obtener aproximadamente 1–3 dB de reducción en las eses molestas; empieza con Range/Amount limitado a 1–3 dB si el plugin lo permite. Usa Audition/Listen para aislar la detección y asegúrate de que no se lleve vocales ni consonantes útiles. Evita un sonido ceceante o apagado. Compara bypass a volumen igualado y cambia una cosa cada vez.');
-        }
-        else if(snapshot.vocalSibilanceCheck==='not-sibilance')guidance.push('COMPROBACIÓN AUDITIVA: indicaste que esos eventos no son sibilancia molesta. No uses de-esser por este hallazgo; conserva consonantes y aire natural. Investiga otra causa solo si escuchas un problema concreto.');
-        else guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en contexto. El perfil no demuestra que sean sibilancias; pueden ser consonantes, aire, ruido o efectos. Confirma abajo qué escuchas antes de elegir un plugin.');
-      }
-      if(p.midLow>0)guidance.push('REVISA '+p.midLow+' evento(s) de perfil medio/grave: escucha si son respiración, plosivas, ruido de sala o parte de la voz. No apliques puerta ni filtro automáticamente.');
-      if(p.mixed>0)guidance.push('REVISA '+p.mixed+' evento(s) de perfil mixto: compara el fragmento con el efecto insertado y en bypass.');
-      if(p.unspecified>0)guidance.push('HAY '+p.unspecified+' evento(s) sin perfil fiable: requieren escucha manual; no se propone tratamiento automático.');
-    } else if(events&&events.segments===0) {
-      guidance.push('GUÍA VOCAL: todavía no hay eventos de banda ancha sostenidos sobre el umbral. No se justifica recomendar de-esser ni reducción de ruido a partir de estos datos.');
-    } else if(!events||!events.profiles) {
-      guidance.push('GUÍA VOCAL: calibra el fondo y analiza una toma aislada; los perfiles de eventos todavía no están disponibles.');
-    }
-    var cleanup=snapshot.vocalCleanupConcern;
-    var cleanupGuidance={
-      breaths:'RESPIRACIONES · No uses una puerta para borrar cada inhalación. Baja solo las respiraciones que distraigan con clip gain/automatización, como punto de partida 2–6 dB; conserva las inhalaciones que formen parte de la interpretación y usa fades cortos para evitar cortes.',
-      'room-noise':'RUIDO CONSTANTE · Si confirmaste un ruido estable entre frases, prueba primero una reducción de ruido moderada de 3–6 dB como máximo inicial, escuchando artefactos. Alternativa: expansor suave 1.5:1–2:1, Range 3–6 dB, Attack 5–10 ms, Hold 80–150 ms y Release 150–300 ms. Ajusta threshold por debajo de las palabras suaves y por encima del fondo medido; no uses el piso calibrado como umbral automático.',
-      'mouth-noise':'CLICKS / RUIDOS DE BOCA · Edita solo los eventos audibles con clip gain, cortes con fades o una herramienta de reparación puntual. No apliques una puerta global ni reducción fuerte a toda la voz.',
-      natural:'LIMPIEZA VOCAL · Indicaste que respiraciones y fondo son naturales. No limpies por rutina; conserva el carácter y la continuidad de la interpretación.',
-      uncertain:'LIMPIEZA VOCAL · Aún no está clara la causa. Escucha los espacios entre frases en contexto y en solo; compara con el original antes de elegir edición, expansor o reducción de ruido.'
-    };
-    if(cleanupGuidance[cleanup])guidance.push(cleanupGuidance[cleanup]+' Haz un cambio localizado, compara con bypass/original a volumen igualado y comprueba que no se corten finales de palabras, respiraciones útiles ni colas.');
-    else guidance.push('RESPIRACIONES Y RUIDO · Escucha los espacios entre frases y selecciona solo el problema que realmente oyes. La medición de nivel bajo no distingue respiración, ruido de sala ni silencio.');
-    var plosive=snapshot.vocalPlosiveConcern;
-    var plosiveGuidance={
-      plosives:'PLOSIVAS P / B · Localiza cada golpe de aire en la forma de onda y en escucha. Empieza con clip gain o automatización local de 2–6 dB solo durante el golpe, con fades suaves; conserva el ataque de la consonante y el cuerpo de la palabra. No uses un pasa-altos global para corregir eventos aislados.',
-      'low-rumble':'RUMBLE / PROXIMIDAD · Confirma que el grave molesta durante palabras concretas y no es la fundamental de la voz. Si es un evento localizado, automatiza una atenuación dinámica suave; como punto de partida puedes probar una banda dinámica alrededor de 80–150 Hz con 2–4 dB de reducción solo cuando aparece el retumbo. Un HPF suave de 70–100 Hz y 12 dB/octava solo si el problema es realmente continuo y la voz conserva su cuerpo; adapta el corte al registro.',
-      none:'PLOSIVAS · Indicaste que no escuchas golpes de aire ni retumbo molesto. No edites ni filtres por rutina; conserva el cuerpo y la articulación natural.',
-      uncertain:'PLOSIVAS · Aún no está clara la causa. Escucha las P y B en solo y con el beat, compara con el original y localiza el instante antes de tocar clip gain, EQ o filtros.'
-    };
-    if(plosiveGuidance[plosive])guidance.push(plosiveGuidance[plosive]+' Haz un solo cambio localizado, compara bypass/original a volumen igualado y comprueba que la consonante siga natural y que la voz no pierda cuerpo.');
-    else guidance.push('PLOSIVAS · Escucha consonantes P y B y selecciona si hay golpes de aire o retumbo. El espectro no identifica plosivas automáticamente; no se recomienda ningún filtro sin confirmación auditiva.');
-    var comp=snapshot.vocalCompConcern;
-    var compGuidance={
-      uneven:'COMPRESOR VOCAL · PUNTO DE PARTIDA: ratio 2:1–3:1, ataque 10–30 ms y release 50–120 ms. Si tu plugin permite knee, empieza suave. Baja el threshold hasta observar aproximadamente 2–4 dB de gain reduction solo en frases que sobresalen; no persigas una cifra fija. Ajusta el threshold según la interpretación y evita aplastar consonantes/transitorios.',
-      peaks:'COMPRESOR VOCAL · PICOS AISLADOS: empieza con ratio 2:1–3:1, ataque 15–30 ms y release 50–100 ms. Ajusta threshold para que los picos problemáticos produzcan alrededor de 2–3 dB de reducción. Si solo uno o dos picos se disparan, considera primero clip gain/automatización en vez de comprimir toda la toma.',
-      'already-controlled':'COMPRESIÓN: indicaste que la dinámica ya está controlada. No añadas otro compresor por rutina; conserva la interpretación y pasa a comprobar la voz con el beat.',
-      uncertain:'COMPRESIÓN: todavía no está claro si hace falta. Escucha frases suaves y fuertes, revisa el clip gain y no insertes compresión hasta identificar una diferencia que realmente distraiga.'
-    };
-    if(compGuidance[comp])guidance.push(compGuidance[comp]+' Después, ajusta makeup gain para igualar el volumen de bypass, compara la interpretación completa y confirma si mejora. Cambia un parámetro a la vez.');
-    else guidance.push('COMPRESOR VOCAL: escucha frases suaves y fuertes. Confirma si hay variaciones que distraen o picos aislados; no se recomienda comprimir solo porque haya variación natural.');
-    var eq=snapshot.vocalEqConcern;
-    var eqGuidance={
-      muddy:'EQ PARAMÉTRICA · EMBARRO: prueba un recorte amplio de -1 a -3 dB entre 200–500 Hz, Q aproximado 0.7–1.2. Barre dentro del rango y conserva el cuerpo; detente si la voz pierde peso.',
-      boxy:'EQ PARAMÉTRICA · CAJOSO: prueba -1 a -3 dB entre 300–700 Hz, Q 0.8–1.4. Ajusta la frecuencia escuchando la resonancia y compara bypass a volumen igualado.',
-      nasal:'EQ PARAMÉTRICA · NASAL: prueba -1 a -2 dB entre 700 Hz–1.5 kHz, Q 1.0–1.6. Haz un barrido moderado; no elimines toda la identidad nasal natural de la voz.',
-      harsh:'EQ PARAMÉTRICA · ASPEREZA: prueba -1 a -2 dB entre 2–5 kHz, Q 0.8–1.3. Comprueba que no pierdas inteligibilidad ni presencia; si el problema son eses aisladas, vuelve a la comprobación de de-esser.',
-      thin:'EQ PARAMÉTRICA · VOZ DELGADA: si la toma realmente carece de cuerpo, prueba un realce ancho de +1 a +2 dB entre 150–250 Hz, Q 0.6–1.0. Vigila proximidad y acumulación con el beat; no fuerces graves.',
-      rumble:'FILTRO PASA-ALTOS · RUMBLE: prueba un corte suave entre 70–100 Hz, 12 dB/octava. Sube el corte solo hasta eliminar el retumbo sin adelgazar la fundamental de la voz; la frecuencia depende del registro.',
-      none:'EQ: indicaste que no escuchas un problema tonal. No hagas cortes ni realces por rutina; conserva el tono y continúa con la siguiente comprobación de mezcla.'
-    };
-    if(eqGuidance[eq])guidance.push(eqGuidance[eq]+' Punto de partida orientativo: aplica un solo cambio, escucha en contexto y compara bypass a volumen igualado. Si no mejora claramente, deshazlo.');
-    else guidance.push('EQ VOCAL: escucha la voz con el beat y selecciona un problema tonal concreto solo si lo percibes. No se aplicará una curva automática.');
-    guidance.push('VERIFICACIÓN · realiza únicamente este ajuste en tu EQ de FL Studio; iguala el volumen, compara activado/bypass y confirma si mejora antes de pasar al siguiente paso.');
-    return guidance;
-  }
-  // Guía de balance vocal-instrumental: las decisiones parten de escucha, no de un supuesto automático de masking.
-  function buildAiVocalBeatGuidance(snapshot) {
-    if(!snapshot||snapshot.context!=='mix')return [];
-    var concern=snapshot.vocalBeatConcern||'pending';
-    var result=snapshot.vocalBeatResult||'pending';
-    var steps={
-      buried:'PASO 1 · NIVEL VOCAL: si la voz está realmente enterrada, sube solo el fader del bus vocal +1 dB como primer movimiento. Escucha el estribillo y una estrofa; no cambies EQ ni compresión todavía.',
-      'too-loud':'PASO 1 · NIVEL VOCAL: baja solo el fader del bus vocal 1 dB como primer movimiento. Comprueba que las palabras sigan inteligibles sin que la voz domine el beat.',
-      masking:'PASO 1 · ENMASCARAMIENTO: identifica si el conflicto está en presencia o medios bajos. Como primera prueba, automatiza o usa EQ dinámica sidechain en el beat con la voz como detector: reducción suave de 1–2 dB solo cuando canta, en la zona que hayas confirmado al escuchar (por ejemplo 2–5 kHz para presencia o 200–500 Hz para barro). No recortes ambas zonas por rutina.',
-      'low-end':'PASO 1 · CONFLICTO DE GRAVES: escucha kick, bajo y fundamental vocal por separado y luego juntos. No cortes graves de la voz automáticamente. Si el beat invade el cuerpo vocal, prueba una reducción dinámica de 1–2 dB en el beat alrededor de la zona conflictiva, activada por la voz; localiza la frecuencia por escucha.',
-      space:'PASO 1 · PROFUNDIDAD: primero decide si la voz está demasiado seca/cercana o demasiado lejana. Si está seca, prueba un envío corto y discreto de reverb (predelay inicial 20–40 ms, decay 0.8–1.5 s) filtrando graves del retorno; si está lejana, baja el envío antes de tocar el fader. Haz solo una prueba y compara.',
-      balanced:'INTEGRACIÓN: indicaste que la voz ya encaja con el beat. No añadas procesamiento por rutina; escucha versos y coros y conserva el balance si se mantiene.',
-      uncertain:'INTEGRACIÓN: aún no está claro el problema. Escucha una sección con voz y otra sin voz; identifica si falla nivel, claridad, graves o profundidad antes de tocar plugins.'
-    };
-    if(result==='worse')return ['COMPROBACIÓN · El último ajuste empeoró el balance. Deshaz únicamente ese cambio, vuelve al punto anterior y escucha a volumen igualado. No pases a otro tratamiento todavía.'];
-    if(result==='same')return ['COMPROBACIÓN · El último ajuste no produjo una mejora clara. Vuelve al bypass o valor anterior y confirma qué parte del sonido intentabas corregir. No acumules otro proceso encima.'];
-    if(result==='better')return ['COMPROBACIÓN · El ajuste parece mejorar. Mantén solo ese cambio, escucha otra sección (verso y coro) y confirma que no haya creado un problema nuevo antes de elegir el siguiente paso.'];
-    if(steps[concern])return [steps[concern]+' Después, selecciona el resultado de esta comprobación; no se propone un segundo ajuste hasta verificar este.'];
-    return ['INTEGRACIÓN VOZ + BEAT · Reproduce una sección completa y escucha a volumen moderado. Selecciona el problema principal; el analizador de nivel/espectro no puede decidir por sí solo si la voz está enterrada, enmascarada o bien integrada.'];
-  }
-  function buildAiMasteringGuidance(snapshot) {
-    if(!snapshot||snapshot.context!=='premaster')return [];
-    var notes=[];
-    if(snapshot.programRmsDbfs===null){
-      notes.push('RMS DE PROGRAMA COMPLETO · esperando datos suficientes. El RMS instantáneo de ventana no se usa para certificar el objetivo.');
-    }else if(snapshot.programRmsDbfs < -9){
-      notes.push('OBJETIVO RMS · '+snapshot.programRmsDbfs.toFixed(1)+' dB RMS AES17. Está por debajo del rango acordado (−9 a −7 dB RMS). No subas el limitador todavía: primero confirma que la mezcla no tenga graves/medios acumulados ni picos aislados.');
-    }else if(snapshot.programRmsDbfs > -7){
-      notes.push('OBJETIVO RMS · '+snapshot.programRmsDbfs.toFixed(1)+' dB RMS AES17. Está por encima del rango acordado. No es automáticamente un error, pero comprueba que la densidad no haya reducido pegada ni introducido distorsión.');
-    }else{
-      notes.push('OBJETIVO RMS · '+snapshot.programRmsDbfs.toFixed(1)+' dB RMS AES17. Dentro del rango acordado de −9 a −7 dB RMS. Esto por sí solo no certifica loudness comercial ni calidad sonora.');
-    }
-    if(snapshot.truePeakDbtp===null)notes.push('TRUE PEAK · esperando una medición válida.');
-    else if(snapshot.truePeakDbtp > -1)notes.push('TRUE PEAK · '+snapshot.truePeakDbtp.toFixed(1)+' dBTP. Supera el techo preventivo de −1.0 dBTP; reduce el nivel de salida/ceiling y vuelve a medir con oversampling.');
-    else notes.push('TRUE PEAK · '+snapshot.truePeakDbtp.toFixed(1)+' dBTP. Dentro del techo preventivo de −1.0 dBTP. Comprueba también codificación con pérdida si el destino lo requiere.');
-    if(snapshot.maxSamplePeakDb>=0)notes.push('CLIPPING DE MUESTRA · se alcanzó 0 dBFS o más. No se considera aprobado; revisa ganancia antes del limitador.');
-    else if(snapshot.maxSamplePeakDb>-120)notes.push('PICOS DE MUESTRA · máximo '+snapshot.maxSamplePeakDb.toFixed(1)+' dBFS, sin alcanzar 0 dBFS en la captura analizada.');
-    notes.push('DISTORSIÓN · el medidor no puede garantizar ausencia de saturación audible. Escucha kick, bajo, voz, agudos y transitorios; compara bypass a volumen igualado. No fuerces el RMS si aparecen aspereza, bombeo o pérdida de pegada.');
-    notes.push('LUFS-I / LUFS-S y PLR se muestran como medidas complementarias; no se convierten en un objetivo universal ni se sustituyen por RMS.');
-    return notes;
-  }
-  // Cadena de mastering guiada: ofrece un único ajuste por etapa y permite omitir procesos innecesarios.
-  function buildAiMasteringChainGuidance(snapshot) {
-    if(!snapshot||snapshot.context!=='premaster')return [];
-    var steps={
-      prep:'PASO 1 · PREPARAR PREMASTER: desactiva limitadores, clipper y maximizadores del master bus. Conserva el balance aprobado, evita clipping y deja margen; como punto de partida práctico, picos alrededor de −6 a −3 dBFS pueden facilitar el trabajo, pero no son una norma ni hay que bajar la mezcla si ya está limpia. Exporta WAV sin normalización.',
-      eq:'PASO 2 · EQ CORRECTIVA: en Fruity Parametric EQ 2, escucha primero y corrige solo una resonancia o acumulación confirmada. Punto de partida: campana amplia Q 0.7–1.2 y recorte pequeño de 0.5–1.5 dB. Filtro pasa-altos solo si hay subgrave/rumble inútil confirmado; prueba 20–30 Hz con pendiente suave. No realces ni filtres por rutina; bypass y volumen igualado.',
-      compression:'PASO 3 · COMPRESIÓN DE BUS (OPCIONAL): si la mezcla realmente necesita cohesión, prueba ratio 1.5:1–2:1, ataque 20–30 ms, release 80–150 ms o Auto, knee suave y ajusta threshold para solo 0.5–2 dB de reducción en los golpes fuertes. Makeup para igualar volumen. Si pierde pegada o bombea, deshazlo; si ya está controlada, omite esta etapa.',
-      saturation:'PASO 4 · SATURACIÓN ARMÓNICA (OPCIONAL): no la insertes para alcanzar RMS. Solo si falta densidad/timbre y la escuchas como mejora, usa una saturación suave con Mix inicial 5–10% o drive mínimo, salida compensada. Compara bypass; si endurece voz/agudos, ensucia graves o eleva picos, retírala. No existe un valor universal entre plugins.',
-      clipper:'PASO 5 · CLIPPER (OPCIONAL): úsalo solo si hay transitorios aislados que obligan al limitador a trabajar demasiado. En Fruity Soft Clipper, aumenta el efecto muy poco a poco y empieza recortando como máximo alrededor de 1 dB de los picos; revisa kick, snare y consonantes. Si cambia el timbre o aparece aspereza, deshazlo. No es obligatorio.',
-      limiter:'PASO 6 · LIMITADOR FINAL: usa un limitador con True Peak y oversampling 4x–8x si está disponible. Ajusta ceiling a −1.0 dBTP como techo preventivo y sube input/gain en pasos de 0.5 dB, vigilando reducción y escucha. Si tu limitador no ofrece True Peak, deja margen adicional (p. ej. ceiling −1.5 dBFS) y vuelve a medir el archivo renderizado con LATIN METERS; el ceiling de muestra no garantiza el True Peak. Detente si hay bombeo, distorsión o pérdida de pegada, aunque no se alcance −9 a −7 dB RMS.',
-      verify:'PASO 7 · VERIFICACIÓN: renderiza la canción completa en WAV 24-bit a la frecuencia de sesión, sin normalización ni conversión con pérdida en esta etapa. Reanaliza el archivo renderizado completo: RMS AES17 objetivo −9 a −7 dB RMS, True Peak ≤ −1.0 dBTP, sin clipping de muestra; escucha principio, partes densas, transiciones y final. Revisa además una copia AAC/MP3 si será el formato de distribución. Si falla la escucha, no apruebes el máster por los números.'
-    };
-    var selected=steps[snapshot.masteringStep]||steps.prep;
-    if(snapshot.masteringResult==='worse')return ['COMPROBACIÓN DEL MASTERING · el último cambio empeoró el resultado. Deshaz únicamente ese cambio, vuelve a comparar a volumen igualado y no avances.'];
-    if(snapshot.masteringResult==='same')return ['COMPROBACIÓN DEL MASTERING · no hubo mejora clara. Vuelve al bypass/ajuste anterior o identifica mejor el problema; no acumules otro procesador todavía.'];
-    if(snapshot.masteringResult==='better')return ['COMPROBACIÓN DEL MASTERING · conserva solo este ajuste si la mejora se mantiene a volumen igualado y no aparecen artefactos. Escucha otra sección completa; después podrás seleccionar manualmente la siguiente etapa.'];
-    return [selected+' Después de hacer un solo cambio, selecciona MEJORÓ, EMPEORÓ o NO CAMBIÓ. No se aplican procesos automáticamente.'];
-  }
-  // La aprobación auditiva depende de una comprobación humana; los números no sustituyen la escucha.
-  function buildAiMasteringListeningGuidance(snapshot) {
-    if(!snapshot||snapshot.context!=='premaster')return [];
-    var status=snapshot.masteringListenCheck||'pending';
-    if(status==='distortion')return ['REVISIÓN AUDITIVA · se reporta distorsión o aspereza. No apruebes el máster ni sigas subiendo nivel. Bypassea primero saturación y clipper por separado; si persiste, reduce el input del limitador 1 dB y vuelve a escuchar a volumen igualado.'];
-    if(status==='pumping')return ['REVISIÓN AUDITIVA · se reporta bombeo o nivel inestable. No apruebes. Reduce la reducción de ganancia del limitador; si el bombeo viene del compresor de bus, baja su GR o ajusta release con cuidado. Cambia una sola cosa y compara.'];
-    if(status==='punch-loss')return ['REVISIÓN AUDITIVA · se reporta pérdida de pegada. No apruebes. Reduce el trabajo del limitador/clipper y revisa el ataque/GR del compresor; no fuerces el objetivo RMS a costa de transitorios.'];
-    if(status==='harsh')return ['REVISIÓN AUDITIVA · se reportan agudos duros o fatiga. No apruebes. Comprueba primero saturación, clipper y realces de alta frecuencia; bypass uno por uno y conserva el que no cause aspereza.'];
-    if(status==='bass')return ['REVISIÓN AUDITIVA · se reportan graves sucios o distorsionados. No apruebes. Revisa headroom, subgrave y saturación en kick/bajo; no intentes arreglarlo con más limitación global.'];
-    if(status==='clean')return ['REVISIÓN AUDITIVA · el usuario marca que no detecta artefactos en esta escucha. Es una comprobación manual, no una certificación automática: revisa otra vez a volumen moderado, en auriculares y altavoces, y escucha el archivo de distribución codificado antes de aprobar.'];
-    return ['REVISIÓN AUDITIVA PENDIENTE · antes de aprobar el máster, escucha secciones densas y transiciones a volumen moderado. Comprueba distorsión, bombeo, pérdida de pegada, agudos duros y graves sucios; los medidores no pueden detectar por sí solos todos estos defectos.'];
-  }
-  function evaluateAiDiagnostics(snapshot) {
-    var findings=[];
-    var contextNotes={
-      unknown:'CONTEXTO NO DEFINIDO: selecciona voz, beat, mezcla completa o master previo. Por ahora solo se muestran comprobaciones técnicas generales.',
-      vocal:'CONTEXTO: VOZ AISLADA. Se revisan nivel y sobrecargas; estas métricas no bastan para juzgar afinación, timbre, inteligibilidad, ruido ni decidir EQ/compresión.',
-      beat:'CONTEXTO: BEAT / INSTRUMENTAL. Se revisan nivel, dinámica descriptiva y estéreo; no se evaluará presencia ni tratamiento vocal.',
-      mix:'CONTEXTO: MEZCLA COMPLETA. Se revisan nivel, loudness descriptivo y compatibilidad estéreo; no se declara balance tonal ni calidad profesional solo con estas métricas.',
-      premaster:'CONTEXTO: MASTER PREVIO. Se revisan picos y loudness medido, sin imponer un objetivo LUFS universal ni certificar que esté listo para masterizar.'
-    };
-    findings.push(contextNotes[snapshot.context]||contextNotes.unknown);
-    if(snapshot.durationSeconds<0.4) {
-      return {state:'incomplete',findings:findings.concat(['Aún no hay 400 ms de señal analizada. Espera a que avance la reproducción.'])};
-    }
-    if(snapshot.context==='premaster') {
-      buildAiMasteringGuidance(snapshot).forEach(function(item){findings.push(item);});
-      buildAiMasteringChainGuidance(snapshot).forEach(function(item){findings.push(item);});
-      buildAiMasteringListeningGuidance(snapshot).forEach(function(item){findings.push(item);});
-    }
-    if(snapshot.context==='mix') {
-      findings.push('COMPROBACIÓN DE INTEGRACIÓN · las métricas técnicas no determinan el balance perceptivo entre voz y beat. Escucha ambas señales juntas y utiliza una sola comprobación auditiva cada vez.');
-      buildAiVocalBeatGuidance(snapshot).forEach(function(item){findings.push(item);});
-    }
-    if(snapshot.context==='vocal') {
-      var vocalPeak=snapshot.maxSamplePeakDb>-119.9?snapshot.maxSamplePeakDb.toFixed(1)+' dBFS':'sin pico medible';
-      var vocalRms=snapshot.rmsDbfs!==null?snapshot.rmsDbfs.toFixed(1)+' dBFS':'RMS no disponible';
-      findings.push('LECTURA DE CAPTURA VOCAL · pico de muestra máximo: '+vocalPeak+'; RMS de la ventana actual: '+vocalRms+'; canales: '+snapshot.channels+'. Son mediciones de nivel, no una valoración de la interpretación ni de la calidad sonora.');
-      if(snapshot.vocalCalibration){
-        findings.push('CALIBRACIÓN DE PAUSA · nivel de fondo medido '+snapshot.vocalCalibration.noiseFloorDb.toFixed(1)+' dBFS; umbral orientativo '+snapshot.vocalCalibration.thresholdDb.toFixed(1)+' dBFS (10 dB sobre la pausa). Tramos candidatos ≥150 ms: '+snapshot.vocalCalibration.lowSegments+'; duración total de esos tramos: '+snapshot.vocalCalibration.lowDuration.toFixed(1)+' s; tiempo analizado tras calibrar: '+snapshot.vocalCalibration.analyzedDuration.toFixed(1)+' s; proporción bajo el umbral: '+(snapshot.vocalCalibration.lowPercent===null?'aún no disponible':snapshot.vocalCalibration.lowPercent.toFixed(1)+'%')+'.');
-        findings.push('Estos tramos son candidatos a pausa o señal de bajo nivel, no ruido confirmado. Una voz suave o respiración puede quedar por debajo del umbral.');
-      }else{
-        findings.push('CALIBRACIÓN DE FONDO PENDIENTE: durante una pausa real, pulsa CALIBRAR PAUSA y mantén silencio 1,5 s.');
-      }
-      if(snapshot.vocalRmsStats){
-        findings.push('ESTADÍSTICAS RMS · mínimo '+snapshot.vocalRmsStats.minDbfs.toFixed(1)+' dBFS; promedio '+snapshot.vocalRmsStats.averageDbfs.toFixed(1)+' dBFS; máximo '+snapshot.vocalRmsStats.maxDbfs.toFixed(1)+' dBFS; factor de cresta máximo observado '+(snapshot.vocalRmsStats.maxCrestDb===null?'no disponible':snapshot.vocalRmsStats.maxCrestDb.toFixed(1)+' dB')+'. '+snapshot.vocalRmsStats.windows+' ventanas RMS solapadas.');
-        findings.push('INTERPRETACIÓN LIMITADA: estas estadísticas describen nivel y variación de la señal completa, incluidas pausas; no separan automáticamente voz, respiraciones, silencios o ruido de fondo.');
-      }else{
-        findings.push('ESTADÍSTICAS RMS: esperando las primeras ventanas de análisis vocal.');
-      }
-      findings.push('PARA EL SIGUIENTE DIAGNÓSTICO VOCAL hacen falta escucha y comprobaciones específicas: ruido entre frases, consonantes/sibilancia, plosivas, afinación, proximidad y consistencia de interpretación. Este medidor no puede confirmar esos aspectos por sí solo.');
-      buildAiVocalReviewGuidance(snapshot).forEach(function(item){findings.push(item);});
-    }
-    if(snapshot.maxSamplePeakDb>=0) {
-      findings.push('PICO DE MUESTRA A 0 dBFS O MÁS: se alcanzó el límite digital. Revisa ganancia y posible clipping en la fuente.');
-    }
-    if(snapshot.truePeakDbtp!==null&&snapshot.truePeakDbtp>=0) {
-      findings.push('TRUE PEAK A 0 dBTP O MÁS: se detectó sobrecarga de pico reconstruido. Reduce nivel y vuelve a medir.');
-    }
-    if(snapshot.channels>1&&snapshot.correlation!==null&&snapshot.correlation< -0.2) {
-      findings.push('CORRELACIÓN NEGATIVA EN LA MEDICIÓN: comprueba la compatibilidad mono y revisa polaridad/efectos estéreo. No cambies polaridad sin escuchar y verificar.');
-    }
-    if(snapshot.channels===1) {
-      findings.push('FUENTE MONO: no es posible evaluar correlación estéreo con este archivo.');
-    }
-    if(snapshot.integratedLufs===null) {
-      findings.push('LUFS INTEGRADO todavía no está disponible; el análisis de loudness es provisional.');
-    }
-    if(!findings.length) {
-      findings.push('En las comprobaciones disponibles no aparecen sobrecargas digitales ni correlación negativa relevante.');
-      findings.push('Esto NO certifica que la mezcla esté equilibrada, suene profesional o esté lista para masterizar.');
-    }
-    var hasCriticalFinding=snapshot.maxSamplePeakDb>=0||(snapshot.truePeakDbtp!==null&&snapshot.truePeakDbtp>=0)||(snapshot.channels>1&&snapshot.correlation!==null&&snapshot.correlation< -0.2);
-    return {state:hasCriticalFinding?'attention':'informational',findings:findings};
-  }
-  function renderAiDiagnostics() {
-    var target=byId('aiDiagnosticReport');
-    if(!target)return;
-    var result=evaluateAiDiagnostics(buildAiMetricsSnapshot());
-    var title=result.state==='incomplete'?'DIAGNÓSTICO · ESPERANDO DATOS':(result.state==='attention'?'DIAGNÓSTICO · REVISAR':'DIAGNÓSTICO · PRELIMINAR');
-    target.textContent=title+'\n'+result.findings.map(function(item){return '• '+item;}).join('\n');
-  }
-  function renderAiMetricsSnapshot() {
-    var target=byId('aiMetricsSnapshot');
-    if(!target)return;
-    var snapshot=buildAiMetricsSnapshot();
-    function fmt(value,suffix){return value===null||!isFinite(value)?'—':value.toFixed(1)+(suffix||'');}
-    var contextLabels={unknown:'NO DEFINIDO',vocal:'VOZ AISLADA',beat:'BEAT / INSTRUMENTAL',mix:'MEZCLA COMPLETA',premaster:'MASTER PREVIO'};
-    var rows=[
-      'CONTEXTO · '+(contextLabels[snapshot.context]||contextLabels.unknown),
-      'SEÑAL · '+snapshot.channels+' canal(es) · '+snapshot.durationSeconds.toFixed(1)+' s',
-      'PEAK '+fmt(snapshot.peakDbfs,' dBFS')+'  |  TRUE PEAK '+fmt(snapshot.truePeakDbtp,' dBTP'),
-      'RMS VENTANA '+fmt(snapshot.rmsDbfs,' dBFS')+'  |  RMS PROGRAMA '+fmt(snapshot.programRmsDbfs,' dB RMS AES17'),
-      'LUFS-I '+fmt(snapshot.integratedLufs,' LUFS')+'  |  LUFS-S '+fmt(snapshot.shortTermLufs,' LUFS'),
-      'LUFS-S '+fmt(snapshot.shortTermLufs,' LUFS')+'  |  PLR '+fmt(snapshot.plrDb,' dB'),
-      'CORRELACIÓN '+(snapshot.correlation===null?'NO DISPONIBLE':snapshot.correlation.toFixed(2)),
-      'BANDAS ESPECTRALES · NIVEL MEDIO POR BIN (dB):'
-    ];
-    if(snapshot.context==='vocal'&&snapshot.vocalCalibration){
-      rows.push('VOZ · PAUSAS ≥150 ms '+snapshot.vocalCalibration.lowSegments+' · DURACIÓN '+fmt(snapshot.vocalCalibration.lowDuration,' s'));
-      rows.push('VOZ · TIEMPO ANALIZADO '+fmt(snapshot.vocalCalibration.analyzedDuration,' s')+' · BAJO UMBRAL '+fmt(snapshot.vocalCalibration.lowPercent,'%'));
-    }
-    if(snapshot.context==='vocal'&&snapshot.vocalBroadbandCandidates){
-      rows.push('VOZ · TRAMOS DE BANDA ANCHA ≥150 ms '+snapshot.vocalBroadbandCandidates.segments+' · DURACIÓN '+fmt(snapshot.vocalBroadbandCandidates.duration,' s'));
-      rows.push('VOZ · PERFIL AGUDO '+snapshot.vocalBroadbandCandidates.profiles.highFrequency+' · MEDIO/GRAVE '+snapshot.vocalBroadbandCandidates.profiles.midLow+' · MIXTO '+snapshot.vocalBroadbandCandidates.profiles.mixed+' · INDETERMINADO '+snapshot.vocalBroadbandCandidates.profiles.unspecified);
-      rows.push('VOZ · CANDIDATOS DE TEXTURA; PUEDEN SER SIBILANCIA, RESPIRACIÓN, CONSONANTES, RUIDO O EFECTOS. NO ES CLASIFICACIÓN.');
-    }
-    if(snapshot.context==='vocal'&&snapshot.vocalSpectralTexture){
-      rows.push('VOZ · PLANITUD ESPECTRAL 300 Hz–8 kHz '+fmt(snapshot.vocalSpectralTexture.averageFlatness,'')+' · BANDA ANCHA '+fmt(snapshot.vocalSpectralTexture.broadbandPercent,'%')+' · TONAL '+fmt(snapshot.vocalSpectralTexture.tonalPercent,'%'));
-      rows.push('VOZ · ENERGÍA 4–8 kHz / 300 Hz–8 kHz '+fmt(snapshot.vocalSpectralTexture.averageHighBandPercent,'%')+' (PROMEDIO DE VENTANAS)');
-      rows.push('VOZ · CENTROIDE '+fmt(snapshot.vocalSpectralTexture.averageCentroidHz,' Hz')+' · ROLLOFF 85% '+fmt(snapshot.vocalSpectralTexture.averageRolloff85Hz,' Hz'));
-      rows.push('VOZ · ZERO-CROSSING RATE '+fmt(snapshot.vocalSpectralTexture.averageZeroCrossingRate*100,'%'));
-      rows.push('VOZ · DESCRIPTORES PROMEDIADOS; NO CLASIFICAN RESPIRACIÓN, SIBILANCIA NI CONSONANTES.');
-    }
-    if(snapshot.context==='vocal'&&snapshot.vocalRmsStats){
-      rows.push('VOZ · RMS MIN / PROM / MAX '+fmt(snapshot.vocalRmsStats.minDbfs,' / ') +fmt(snapshot.vocalRmsStats.averageDbfs,' / ') +fmt(snapshot.vocalRmsStats.maxDbfs,' dBFS'));
-      rows.push('VOZ · FACTOR DE CRESTA MÁX. '+fmt(snapshot.vocalRmsStats.maxCrestDb,' dB')+' · '+snapshot.vocalRmsStats.windows+' ventanas solapadas');
-    }
-    snapshot.spectrum.forEach(function(band){rows.push(band.name+' · '+fmt(band.db,' dB'));});
-    if(snapshot.context==='premaster'){rows.push('OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP');rows.push('CADENA · '+snapshot.masteringStep.toUpperCase()+' · RESULTADO '+snapshot.masteringResult.toUpperCase());rows.push('ESCUCHA · '+snapshot.masteringListenCheck.toUpperCase());}
-    rows.push('LECTURA OBJETIVA · SIN JUICIO DE CALIDAD NI REFERENCIA COMERCIAL');
-    if(!snapshot.readiness.shortTerm)rows.push('NOTA: falta duración para una ventana short-term completa (3 s).');
-    if(!snapshot.readiness.integrated)rows.push('NOTA: LUFS integrado aún no disponible; resultado provisional.');
-    target.textContent=rows.join('\n');
-    target.style.whiteSpace='pre-line';
-  }
-  [aiVocalDeesserModeSelect,aiVocalSibilanceZoneSelect].forEach(function(control){
-    if(control)control.addEventListener('change',function(){
-      aiVocalDeesserMode=aiVocalDeesserModeSelect?aiVocalDeesserModeSelect.value:'pending';
-      aiVocalSibilanceZone=aiVocalSibilanceZoneSelect?aiVocalSibilanceZoneSelect.value:'pending';
-      renderAiMetricsSnapshot();
-      renderAiDiagnostics();
-    });
-  });
-  if(aiVocalCleanupConcernSelect)aiVocalCleanupConcernSelect.addEventListener('change',function(){
-    aiVocalCleanupConcern=aiVocalCleanupConcernSelect.value;
-    renderAiMetricsSnapshot();
-    renderAiDiagnostics();
-  });
-  if(aiVocalPlosiveConcernSelect)aiVocalPlosiveConcernSelect.addEventListener('change',function(){
-    aiVocalPlosiveConcern=aiVocalPlosiveConcernSelect.value;
-    renderAiMetricsSnapshot();
-    renderAiDiagnostics();
-  });
-  [aiVocalBeatConcernSelect,aiVocalBeatResultSelect].forEach(function(control){
-    if(control)control.addEventListener('change',function(){
-      aiVocalBeatConcern=aiVocalBeatConcernSelect?aiVocalBeatConcernSelect.value:'pending';
-      aiVocalBeatResult=aiVocalBeatResultSelect?aiVocalBeatResultSelect.value:'pending';
-      renderAiMetricsSnapshot();
-      renderAiDiagnostics();
-    });
-  });
-  if(aiVocalCompConcernSelect)aiVocalCompConcernSelect.addEventListener('change',function(){
-    aiVocalCompConcern=aiVocalCompConcernSelect.value;
-    renderAiMetricsSnapshot();
-    renderAiDiagnostics();
-  });
-  if(aiVocalEqConcernSelect)aiVocalEqConcernSelect.addEventListener('change',function(){
-    aiVocalEqConcern=aiVocalEqConcernSelect.value;
-    renderAiMetricsSnapshot();
-    renderAiDiagnostics();
-  });
-  if(aiVocalSibilanceCheckSelect)aiVocalSibilanceCheckSelect.addEventListener('change',function(){
-    aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect.value;
-    renderAiMetricsSnapshot();
-    renderAiDiagnostics();
-  });
-  [aiMasteringStepSelect,aiMasteringResultSelect,aiMasteringListenCheckSelect].forEach(function(control){
-    if(control)control.addEventListener('change',function(){
-      aiMasteringStep=aiMasteringStepSelect?aiMasteringStepSelect.value:'prep';
-      aiMasteringResult=aiMasteringResultSelect?aiMasteringResultSelect.value:'pending';
-      aiMasteringListenCheck=aiMasteringListenCheckSelect?aiMasteringListenCheckSelect.value:'pending';
-      renderAiMetricsSnapshot();
-      renderAiDiagnostics();
-    });
-  });
-  if(aiSignalContextSelect)aiSignalContextSelect.addEventListener('change',function(){
-    aiSignalContext=aiSignalContextSelect.value;
-    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running';
-    renderAiMetricsSnapshot();
-    renderAiDiagnostics();
-  });
-  if(aiVocalCalibrateButton)aiVocalCalibrateButton.addEventListener('click',function(){
-    if(aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running'){setAiVocalCalibrationStatus('SELECCIONA VOZ AISLADA Y REPRODUCE EL AUDIO ANTES DE CALIBRAR.');return;}
-    aiVocalCalibration.active=true;aiVocalCalibration.start=performance.now();aiVocalCalibration.values=[];aiVocalCalibration.noiseFloorDb=null;aiVocalCalibration.thresholdDb=null;aiVocalCalibration.lowActive=false;aiVocalCalibration.lowStartTime=0;aiVocalCalibration.lowCounted=false;aiVocalCalibration.lowDuration=0;aiVocalCalibration.lowSegments=0;aiVocalCalibration.analyzedDuration=0;aiVocalCalibration.lastTime=0;
-    setAiVocalCalibrationStatus('CALIBRANDO… MANTÉN UNA PAUSA REAL DURANTE 1,5 S.');aiVocalCalibrateButton.disabled=true;
-  });
-  // Planitud espectral 0..1 en 300 Hz–8 kHz: baja = energía concentrada; alta = energía distribuida.
-  function measureAiVocalSpectralFlatness(freqData,analyser,sampleRate) {
-    if(!freqData||!analyser||!sampleRate)return null;
-    var first=Math.max(1,Math.ceil(300/sampleRate*analyser.fftSize));
-    var last=Math.min(freqData.length-1,Math.floor(8000/sampleRate*analyser.fftSize));
-    var logSum=0,powerSum=0,count=0;
-    for(var i=first;i<=last;i++){
-      var value=freqData[i];
-      if(!isFinite(value))value=-120;
-      var power=Math.max(1e-12,Math.pow(10,value/10));
-      logSum+=Math.log(power);powerSum+=power;count++;
-    }
-    if(count<8||powerSum<=0)return null;
-    var flatness=Math.exp(logSum/count)/(powerSum/count);
-    return Math.max(0,Math.min(1,flatness));
-  }
-  // Proporción de energía 4–8 kHz dentro de 300 Hz–8 kHz. Es una pista espectral, no detector de sibilancia.
-  function measureAiVocalHighBandRatio(freqData,analyser,sampleRate) {
-    if(!freqData||!analyser||!sampleRate)return null;
-    var first=Math.max(1,Math.ceil(300/sampleRate*analyser.fftSize));
-    var split=Math.max(first,Math.ceil(4000/sampleRate*analyser.fftSize));
-    var last=Math.min(freqData.length-1,Math.floor(8000/sampleRate*analyser.fftSize));
-    var total=0,high=0;
-    for(var i=first;i<=last;i++){
-      var value=freqData[i];if(!isFinite(value))continue;
-      var power=Math.pow(10,value/10);total+=power;if(i>=split)high+=power;
-    }
-    return total>0?Math.max(0,Math.min(1,high/total)):null;
-  }
-  // Descriptores por ventana: centroide, rolloff al 85% y cruces por cero. No asignan identidad al evento.
-  function measureAiVocalEventFeatures(freqData,timeData,analyser,sampleRate) {
-    if(!freqData||!timeData||!analyser||!sampleRate)return null;
-    var first=Math.max(1,Math.ceil(300/sampleRate*analyser.fftSize));
-    var last=Math.min(freqData.length-1,Math.floor(8000/sampleRate*analyser.fftSize));
-    var total=0,weighted=0,powers=[];
-    for(var i=first;i<=last;i++){
-      var value=freqData[i];if(!isFinite(value))continue;
-      var power=Math.pow(10,value/10);total+=power;weighted+=power*(i*sampleRate/analyser.fftSize);powers.push({frequency:i*sampleRate/analyser.fftSize,power:power});
-    }
-    if(total<=0||powers.length<8)return null;
-    var cumulative=0,rolloff=null;
-    for(var j=0;j<powers.length;j++){cumulative+=powers[j].power;if(cumulative>=total*0.85){rolloff=powers[j].frequency;break;}}
-    var crossings=0;for(var k=1;k<timeData.length;k++){if((timeData[k-1]<0&&timeData[k]>=0)||(timeData[k-1]>=0&&timeData[k]<0))crossings++;}
-    return {centroidHz:weighted/total,rolloff85Hz:rolloff,zeroCrossingRate:timeData.length>1?crossings/(timeData.length-1):null};
-  }
-  // Perfiles descriptivos prudentes: no equivalen a identificar fonemas ni causas.
-  function describeAiVocalEventProfile(flatness,highBandRatio,features) {
-    if(flatness===null||flatness<0.35||!features||highBandRatio===null)return 'unspecified';
-    if(highBandRatio>=0.35&&features.centroidHz>=3500)return 'highFrequency';
-    if(highBandRatio<0.35&&features.centroidHz<3500)return 'midLow';
-    return 'mixed';
-  }
-  // Cuenta solo textura de banda ancha sostenida y por encima del umbral de pausa.
-  // Los perfiles describen el espectro; no afirman respiración, sibilancia ni consonantes.
-  function updateAiVocalBroadbandTracking(state,levelDb,thresholdDb,flatness,now,features,highBandRatio) {
-    var delta=Math.max(0,Math.min(0.1,(now-state.lastTime)/1000));
-    var candidate=flatness!==null&&flatness>=0.35&&levelDb>thresholdDb;
-    if(candidate){
-      if(!state.active){state.active=true;state.startTime=now;state.counted=false;state.currentProfile=describeAiVocalEventProfile(flatness,highBandRatio,features);}
-      var elapsed=(now-state.startTime)/1000;
-      if(elapsed>=0.15&&!state.counted){state.counted=true;state.segments++;state.duration+=elapsed;var profile=state.currentProfile||'unspecified';state.profileCounts=state.profileCounts||{highFrequency:0,midLow:0,mixed:0,unspecified:0};state.profileCounts[profile]=(state.profileCounts[profile]||0)+1;}
-      else if(state.counted){state.duration+=delta;}
-    }else{state.active=false;state.startTime=0;state.counted=false;}
-    state.lastTime=now;
-    return state;
-  }
-  // Seguimiento determinista de tramos vocales bajo el umbral calibrado.
-  function updateAiVocalPauseTracking(calibration,levelDb,thresholdDb,now) {
-    var delta=Math.max(0,Math.min(0.1,(now-calibration.lastTime)/1000));
-    calibration.analyzedDuration+=delta;
-    if(levelDb<=thresholdDb){
-      if(!calibration.lowActive){calibration.lowActive=true;calibration.lowStartTime=now;calibration.lowCounted=false;}
-      var elapsed=(now-calibration.lowStartTime)/1000;
-      if(elapsed>=0.15&&!calibration.lowCounted){
-        calibration.lowCounted=true;
-        calibration.lowSegments++;
-        calibration.lowDuration+=elapsed;
-      }else if(calibration.lowCounted){
-        calibration.lowDuration+=delta;
-      }
-    }else{
-      calibration.lowActive=false;calibration.lowStartTime=0;calibration.lowCounted=false;
-    }
-    calibration.lastTime=now;
-    return calibration;
-  }
   function processAudio() {
     if(!leftAnalyser||!leftTime)return;
     leftAnalyser.getFloatTimeDomainData(leftTime);leftAnalyser.getFloatFrequencyData(leftFreq);
     var l=calcChannel(leftTime),r=l;
     if(stereoAvailable&&rightAnalyser&&rightTime){rightAnalyser.getFloatTimeDomainData(rightTime);rightAnalyser.getFloatFrequencyData(rightFreq);r=calcChannel(rightTime);}
-    leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);maxSamplePeakDb=Math.max(maxSamplePeakDb,leftPeakDb,rightPeakDb);leftRms=l.rms;rightRms=r.rms;
-    if(aiSignalContext==='vocal'){
-      var vocalNow=performance.now();
-      var vocalWindowRms=stereoAvailable?Math.sqrt((l.rms*l.rms+r.rms*r.rms)/2):l.rms;
-      var vocalWindowDb=db(vocalWindowRms);
-      var vocalFlatness=measureAiVocalSpectralFlatness(leftFreq,leftAnalyser,sampleRate);
-      var vocalHighBandRatio=measureAiVocalHighBandRatio(leftFreq,leftAnalyser,sampleRate);
-      var vocalEventFeatures=measureAiVocalEventFeatures(leftFreq,leftTime,leftAnalyser,sampleRate);
-      if(vocalFlatness!==null){aiVocalTextureStats.sum+=vocalFlatness;aiVocalTextureStats.count++;if(vocalFlatness>=0.35)aiVocalTextureStats.broadband++;else if(vocalFlatness<=0.15)aiVocalTextureStats.tonal++;}
-      if(vocalHighBandRatio!==null){aiVocalTextureStats.highBandRatioSum+=vocalHighBandRatio;aiVocalTextureStats.highBandRatioCount++;}
-      if(vocalEventFeatures){aiVocalTextureStats.centroidSum+=vocalEventFeatures.centroidHz;aiVocalTextureStats.rolloffSum+=vocalEventFeatures.rolloff85Hz;aiVocalTextureStats.zcrSum+=vocalEventFeatures.zeroCrossingRate;aiVocalTextureStats.eventWindows++;}
-      if(aiVocalCalibration.thresholdDb!==null&&!aiVocalCalibration.active){updateAiVocalBroadbandTracking(aiVocalBroadbandTracking,vocalWindowDb,aiVocalCalibration.thresholdDb,vocalFlatness,vocalNow,vocalEventFeatures,vocalHighBandRatio);}
-      if(aiVocalCalibration.active){
-        aiVocalCalibration.values.push(vocalWindowDb);
-        if(vocalNow-aiVocalCalibration.start>=1500){
-          aiVocalCalibration.active=false;
-          var sortedFloor=aiVocalCalibration.values.slice().sort(function(a,b){return a-b;});
-          var mid=Math.floor(sortedFloor.length/2);
-          var floorMedian=sortedFloor.length?(sortedFloor.length%2?sortedFloor[mid]:(sortedFloor[mid-1]+sortedFloor[mid])/2):null;
-          var floorP10=sortedFloor.length?sortedFloor[Math.floor((sortedFloor.length-1)*0.10)]:null;
-          var floorP90=sortedFloor.length?sortedFloor[Math.ceil((sortedFloor.length-1)*0.90)]:null;
-          var floorStable=sortedFloor.length>=10&&floorP10!==null&&floorP90-floorP10<=8&&floorMedian!==null&&floorMedian< -30;
-          aiVocalCalibration.noiseFloorDb=floorStable?floorMedian:null;
-          if(floorStable){aiVocalCalibration.thresholdDb=floorMedian+10;aiVocalCalibration.lastTime=vocalNow;setAiVocalCalibrationStatus('FONDO CALIBRADO · '+floorMedian.toFixed(1)+' dBFS · UMBRAL '+aiVocalCalibration.thresholdDb.toFixed(1)+' dBFS');}
-          else{aiVocalCalibration.thresholdDb=null;setAiVocalCalibrationStatus('PAUSA NO ESTABLE O DEMASIADO ALTA. REPITE EN UNA PAUSA REAL.');}
-          if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=false;
-        }
-      }else if(aiVocalCalibration.thresholdDb!==null){
-        updateAiVocalPauseTracking(aiVocalCalibration,vocalWindowDb,aiVocalCalibration.thresholdDb,vocalNow);
-      }
-      var vocalWindowPeak=Math.max(l.peak,stereoAvailable?r.peak:l.peak);
-      if(vocalWindowRms>0&&isFinite(vocalWindowRms)){
-        aiVocalRmsStats.min=Math.min(aiVocalRmsStats.min,vocalWindowRms);
-        aiVocalRmsStats.max=Math.max(aiVocalRmsStats.max,vocalWindowRms);
-        aiVocalRmsStats.sum+=vocalWindowRms;aiVocalRmsStats.count++;
-        if(vocalWindowPeak>0){var crestDb=20*Math.log10(vocalWindowPeak/vocalWindowRms);if(isFinite(crestDb))aiVocalRmsStats.maxCrestDb=aiVocalRmsStats.maxCrestDb===null?crestDb:Math.max(aiVocalRmsStats.maxCrestDb,crestDb);}
-      }
-    }
+    leftPeakDb=db(l.peak);rightPeakDb=db(r.peak);leftRms=l.rms;rightRms=r.rms;
     
     // True Peak is measured continuously in the audio processor, not on RAF snapshots.
     var phaseTarget;
@@ -2952,18 +2022,10 @@
     history.unshift(Math.min(1,Math.max(l.rms*2.8,r.rms*2.8,l.peak*0.82,r.peak*0.82)));
     if(history.length>280)history.pop();
     updateDisplays();drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();drawTonal();
-    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal'||!audioContext||audioContext.state!=='running'||aiVocalCalibration.active;
-    var aiNow=performance.now();if(aiNow-aiSnapshotLastRender>=1000){aiSnapshotLastRender=aiNow;renderAiMetricsSnapshot();renderAiDiagnostics();}
   }
   function resetMeters(preserveSpectrum) {
     // Reset instantaneous peak and RMS state together with accumulated measurements.
-    leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;maxSamplePeakDb=-120;leftRms=0;rightRms=0;
-    aiVocalRmsStats={min:Infinity,max:0,sum:0,count:0,maxCrestDb:null};
-    aiVocalTextureStats={sum:0,count:0,broadband:0,tonal:0,highBandRatioSum:0,highBandRatioCount:0,centroidSum:0,rolloffSum:0,zcrSum:0,eventWindows:0};
-    aiVocalBroadbandTracking={active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0,profileCounts:{highFrequency:0,midLow:0,mixed:0,unspecified:0}};
-    aiVocalCalibration={active:false,start:0,values:[],noiseFloorDb:null,thresholdDb:null,lowActive:false,lowStartTime:0,lowCounted:false,lowDuration:0,lowSegments:0,lastTime:0};
-    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=true;
-    setAiVocalCalibrationStatus('VOZ: CALIBRACIÓN DE FONDO PENDIENTE');
+    leftPeakDb=-120;rightPeakDb=-120;truePeakDb=-120;leftRms=0;rightRms=0;
     if(kFilters){[kFilters.lShelf,kFilters.lHp,kFilters.rShelf,kFilters.rHp].forEach(function(f){f.x1=0;f.x2=0;f.y1=0;f.y2=0;});}
     tonalPowerAccum.fill(0);tonalSpectrumAccum.fill(0);tonalAccumSeconds=0;tonalLastTime=0;
     integratedHistCount.fill(0);integratedHistPower.fill(0);integratedHistTotal=0;integratedHistPowerTotal=0;integratedHistMaxIndex=-1;lraHistCount.fill(0);lraHistPower.fill(0);lraHistTotal=0;lraHistPowerTotal=0;lraHistMaxIndex=-1;lraValue=null;loudnessElapsedSamples=0;integratedLufs=null;momentaryLufs=null;shortTermLufs=null;maxMomentaryLufs=null;maxShortTermLufs=null;integratedUpdateHops=0;plrDb=null;maxTruePeakDb=-120;truePeakBufferL=null;truePeakBufferR=null;history=[];meterSmoothL=0;meterSmoothR=0;meterLastTime=0;spectrumLastTime=0;if(!preserveSpectrum){if(spectrumSmooth)spectrumSmooth.fill(-120);if(spectrumPeak)spectrumPeak.fill(-120);if(spectrumPeakHoldUntil)spectrumPeakHoldUntil.fill(0);spectrumBinPowerReady=false;if(spectrumBinPower)spectrumBinPower.fill(0);}correlation=null;correlationSmooth=null;correlationLastTime=0;
@@ -2989,8 +2051,6 @@
     }
   }
   function stopMic() {
-    if(aiAudioSource){try{aiAudioSource.onended=null;aiAudioSource.stop();}catch(e){}aiAudioSource=null;}
-
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
     tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=1.5;tonalReleaseElapsed=0;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
@@ -3011,7 +2071,6 @@
     setText('peakReadout','--.- dBFS');setText('truePeakReadout','--.- dBTP');setText('rmsReadout','--.- dBFS');setText('miniPeakVal','--.-');setText('miniRmsVal','--.-');
     setText('micStatus','ENTRADA APAGADA');
     if(micButton){micButton.classList.remove('active');micButton.textContent='ACTIVAR MICRÓFONO';micButton.disabled=false;}
-    if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=true;
     if(testButton){testButton.classList.remove('active');testButton.textContent='SEÑAL INTERNA';testButton.disabled=false;}
     drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);
@@ -3084,35 +2143,6 @@
       stopMic();
       setText('micStatus',err&&err.name==='NotAllowedError'?'PERMISO DENEGADO':'MICRÓFONO NO DISPONIBLE');
     }finally{if(micButton)micButton.disabled=false;}
-  }
-
-  async function startAiFileAnalysis(){
-    if(!aiAudioBuffer)return;
-    stopMic();
-    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=false;
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      audioContext=new AC({sampleRate:aiAudioBuffer.sampleRate});await audioContext.resume();sampleRate=audioContext.sampleRate;
-      source=audioContext.createBufferSource();source.buffer=aiAudioBuffer;aiAudioSource=source;
-      stereoAvailable=aiAudioBuffer.numberOfChannels>1;
-      leftAnalyser=audioContext.createAnalyser();leftAnalyser.fftSize=16384;leftAnalyser.minDecibels=-120;leftAnalyser.maxDecibels=0;leftAnalyser.smoothingTimeConstant=0;
-      leftTime=new Float32Array(leftAnalyser.fftSize);leftFreq=new Float32Array(leftAnalyser.frequencyBinCount);
-      tonalLeftAnalyser=audioContext.createAnalyser();tonalLeftAnalyser.fftSize=32768;tonalLeftAnalyser.smoothingTimeConstant=0.15;tonalLeftFreq=new Float32Array(tonalLeftAnalyser.frequencyBinCount);
-      if(stereoAvailable){
-        splitter=audioContext.createChannelSplitter(2);source.connect(splitter);
-        rightAnalyser=audioContext.createAnalyser();rightAnalyser.fftSize=16384;rightAnalyser.minDecibels=-120;rightAnalyser.maxDecibels=0;rightAnalyser.smoothingTimeConstant=0;
-        rightTime=new Float32Array(rightAnalyser.fftSize);rightFreq=new Float32Array(rightAnalyser.frequencyBinCount);
-        tonalRightAnalyser=audioContext.createAnalyser();tonalRightAnalyser.fftSize=32768;tonalRightAnalyser.smoothingTimeConstant=0.15;tonalRightFreq=new Float32Array(tonalRightAnalyser.frequencyBinCount);
-        splitter.connect(leftAnalyser,0);splitter.connect(rightAnalyser,1);splitter.connect(tonalLeftAnalyser,0);splitter.connect(tonalRightAnalyser,1);
-      }else{source.connect(leftAnalyser);source.connect(tonalLeftAnalyser);}
-      kFilters=makeKFilters(sampleRate);resetMeters();setupLoudnessProcessor();source.connect(audioContext.destination);
-      setText('micStatus','ARCHIVO · '+(stereoAvailable?'ESTÉREO':'MONO'));
-      var diag=byId('aiDiagnosticReport');if(diag)diag.textContent='DIAGNÓSTICO · ANALIZANDO SEÑAL…';
-      setAiAudioStatus('ANALIZANDO · '+aiAudioFileLabel.toUpperCase());
-      if(aiAudioPlay)aiAudioPlay.disabled=true;if(aiAudioStop)aiAudioStop.disabled=false;if(aiVocalCalibrateButton)aiVocalCalibrateButton.disabled=aiSignalContext!=='vocal';
-      source.onended=function(){if(audioContext&&audioContext.state!=='closed'){renderAiMetricsSnapshot();renderAiDiagnostics();stopMic();setAiAudioStatus('ANÁLISIS FINALIZADO');if(aiAudioPlay)aiAudioPlay.disabled=false;if(aiAudioStop)aiAudioStop.disabled=true;}};
-      source.start();loop();
-    }catch(err){stopMic();setAiAudioStatus('ERROR AL INICIAR AUDIO');if(aiAudioPlay)aiAudioPlay.disabled=!aiAudioBuffer;if(aiAudioStop)aiAudioStop.disabled=true;}
   }
   function testFrequencyFromSlider(value){return 20*Math.pow(1000,Number(value)/1000);}
   function formatTestFrequency(value){return value>=1000?(value/1000).toFixed(value>=10000?0:1)+'k':Math.round(value)+'';}
