@@ -84,7 +84,7 @@ try{
   const initialDiagnostic=await page.locator('#aiDiagnosticReport').textContent();
   if(/PERFIL AGUDO [1-9]/.test(metrics)){
     await page.locator('#aiVocalSibilanceCheck').selectOption('confirmed');
-    await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('5–9 kHz'),null,{timeout:3000});
+    await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('7–9 kHz'),null,{timeout:3000});
     const deEsserGuidance=await page.locator('#aiDiagnosticReport').textContent();
     assert.match(deEsserGuidance,/1–3 dB/,'confirmed sibilance should expose cautious starting reduction');
     await page.locator('#aiVocalSibilanceCheck').selectOption('not-sibilance');
