@@ -1159,8 +1159,8 @@
     letter-spacing: -0.3px;
     text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28);
   }
-  .gb-lcd-screen .gb-screen-head { font-size: 6.8px; }
-  .gb-lcd-screen .gb-screen-line { font-size: 6.4px; }
+  .gb-lcd-screen .gb-screen-head { font-size: 6px; letter-spacing: -0.4px; }
+  .gb-lcd-screen .gb-screen-line { font-size: 5.8px; letter-spacing: -0.4px; }
 
 </style>
 </head>
@@ -1294,13 +1294,13 @@
                 <div class="gb-power-row"><span>OFF</span><span class="gb-led" aria-hidden="true"></span><span>ON</span></div>
                 <div class="gb-screen-frame gb-screen-bezel">
                   <div class="gb-screen gb-lcd-screen" id="gbScreen">
-                    <div class="gb-screen-head" id="gbModeLabel">REGGAETON [MIX / MASTER]</div>
+                    <div class="gb-screen-head" id="gbModeLabel">REGGAETON [MIX/MASTER]</div>
                     <div class="gb-screen-separator"></div>
                     <div class="gb-screen-line" id="gbMixLine">MEZCLA: -20 a -16 dBFS RMS</div>
                     <div class="gb-screen-line" id="gbPeakLine">PICOS MIX: -6 a -3 dBTP</div>
                     <div class="gb-screen-separator"></div>
                     <div class="gb-screen-line" id="gbMasterLine">MASTER: -9 a -7 dB RMS</div>
-                    <div class="gb-screen-line" id="gbStreamLine">STREAM PEAK: <= -1.0 dBTP</div>
+                    <div class="gb-screen-line" id="gbStreamLine">PEAK FINAL: <= -1.0 dBTP</div>
                   </div>
                   <div class="gb-brand-stamp">LATIN METERS</div>
                 </div>
@@ -2512,14 +2512,14 @@
 'use strict';
 const root=document.querySelector('.gb-panel');if(!root)return;const $=id=>root.querySelector('#'+id);
 const data={
-'REGGAETON':{mr:'-20 a -16 dBFS RMS',ml:'-14 a -12 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: define el subgrave y evita solapamientos.','Voz: conserva presencia e inteligibilidad.','Percusión: deja espacio al dembow y cuida transientes.']},
-'TRAP':{mr:'-21 a -17 dBFS RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-10 a -8 dB RMS',al:'-9.5 a -7.5 LUFS',sp:'<= -1.0 dBTP',t:['808 y kick: equilibra fundamental y armónicos.','Voz: controla resonancias y sibilancia.','Hi-hats y caja: evita aspereza y conserva el golpe.']},
-'DEMBOW':{mr:'-19 a -15 dBFS RMS',ml:'-13 a -11 LUFS',mp:'-5 a -3 dBTP',ar:'-8 a -6 dB RMS',al:'-7.5 a -6.0 LUFS',sp:'<= -0.8 dBTP',t:['Bombo y bajo: mantén el grave firme y definido.','Voz y coros: separa planos con nivel y profundidad.','Percusión: conserva movimiento y transientes.']},
-'POP LATINO':{mr:'-22 a -18 dBFS RMS',ml:'-16 a -14 LUFS',mp:'-6 a -4 dBTP',ar:'-11 a -9 dB RMS',al:'-10.5 a -8.5 LUFS',sp:'<= -1.0 dBTP',t:['Voz: prioriza estabilidad, claridad y automatización.','Bajo y percusión: equilibra el groove.','Capas y efectos: crea profundidad y espacio.']},
-'HOUSE':{mr:'-20 a -16 dBFS RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: controla fase y energía del grave.','Synths: reparte frecuencias y panorama.','Bus: vigila bombeo y conserva transientes.']}
+'REGGAETON':{mr:'-20 a -16 dB RMS',ml:'-14 a -12 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: define el subgrave y evita solapamientos.','Voz: conserva presencia e inteligibilidad.','Percusión: deja espacio al dembow y cuida transientes.']},
+'TRAP':{mr:'-21 a -17 dB RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-10 a -8 dB RMS',al:'-9.5 a -7.5 LUFS',sp:'<= -1.0 dBTP',t:['808 y kick: equilibra fundamental y armónicos.','Voz: controla resonancias y sibilancia.','Hi-hats y caja: evita aspereza y conserva el golpe.']},
+'DEMBOW':{mr:'-19 a -15 dB RMS',ml:'-13 a -11 LUFS',mp:'-5 a -3 dBTP',ar:'-8 a -6 dB RMS',al:'-7.5 a -6.0 LUFS',sp:'<= -0.8 dBTP',t:['Bombo y bajo: mantén el grave firme y definido.','Voz y coros: separa planos con nivel y profundidad.','Percusión: conserva movimiento y transientes.']},
+'POP LATINO':{mr:'-22 a -18 dB RMS',ml:'-16 a -14 LUFS',mp:'-6 a -4 dBTP',ar:'-11 a -9 dB RMS',al:'-10.5 a -8.5 LUFS',sp:'<= -1.0 dBTP',t:['Voz: prioriza estabilidad, claridad y automatización.','Bajo y percusión: equilibra el groove.','Capas y efectos: crea profundidad y espacio.']},
+'HOUSE':{mr:'-20 a -16 dB RMS',ml:'-15 a -13 LUFS',mp:'-6 a -3 dBTP',ar:'-9 a -7 dB RMS',al:'-8.5 a -7.0 LUFS',sp:'<= -1.0 dBTP',t:['Kick y bajo: controla fase y energía del grave.','Synths: reparte frecuencias y panorama.','Bus: vigila bombeo y conserva transientes.']}
 };
 const genres=Object.keys(data);let genre=0,page=0,view=0,unit='RMS',live=false,light=0;
-const names=['MIX / MASTER','MIX','MASTER'];
+const names=['MIX/MASTER','MIX','MASTER'];
 function read(id){const e=document.getElementById(id);if(!e)return null;const m=(e.textContent||'').replace(/[−–]/g,'-').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;}
 function status(v,r){if(v===null||!Number.isFinite(v))return 'SIN LECTURA';const n=r.match(/-?\d+(?:\.\d+)?/g).map(Number),lo=Math.min(n[0],n[1]),hi=Math.max(n[0],n[1]);return v<lo?'BAJO TARGET':v<=hi?'RANGO IDEAL':'MUY ALTO';}
 function render(){
@@ -2529,7 +2529,7 @@ if(page===0){
 $('gbMixLine').textContent='MEZCLA: '+unitMix;
 $('gbPeakLine').textContent='PICOS MIX: '+g.mp;
 $('gbMasterLine').textContent='MASTER: '+unitMaster;
-$('gbStreamLine').textContent='STREAM PEAK: '+g.sp;
+$('gbStreamLine').textContent='PEAK FINAL: '+g.sp;
 }else{
 $('gbMixLine').textContent='TIP 1: '+g.t[0];
 $('gbPeakLine').textContent='TIP 2: '+g.t[1];
