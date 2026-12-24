@@ -133,6 +133,14 @@ try{
   const percentMatch=metrics.match(/BAJO UMBRAL ([0-9.]+)%/);
   if(percentMatch)assert.ok(Number(percentMatch[1])<=100,'low-level percentage must never exceed 100%');
   assert.ok(!/VOZ · PAUSAS ≥150 ms 0(?:\D|$)/.test(metrics),'active tone must not erase all detected low-level pauses');
+  await page.locator('#aiSignalContext').selectOption('premaster');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('OBJETIVO RMS'),null,{timeout:5000});
+  const masterMetrics=await page.locator('#aiMetricsSnapshot').textContent();
+  const masterReport=await page.locator('#aiDiagnosticReport').textContent();
+  assert.match(masterMetrics,/RMS PROGRAMA .*dB RMS AES17/,'mastering metrics must expose full-program AES17 RMS');
+  assert.match(masterMetrics,/OBJETIVO ORIENTATIVO · −9 a −7 dB RMS AES17 · TRUE PEAK ≤ −1.0 dBTP/,'mastering target and true-peak ceiling must be visible');
+  assert.match(masterReport,/TRUE PEAK · .*Dentro del techo preventivo|TRUE PEAK · .*Supera el techo preventivo/,'mastering diagnostic must evaluate true peak against the conservative ceiling');
+  assert.match(masterReport,/el medidor no puede garantizar ausencia de saturación audible/,'mastering diagnostic must retain the listening limitation');
   await page.locator('#aiAudioStop').click();
   assert.match(await page.locator('#aiAudioStatus').textContent(),/ANÁLISIS DETENIDO/);
   assert.deepEqual(errors,[],'browser must not report uncaught JavaScript errors');
