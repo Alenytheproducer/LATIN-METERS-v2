@@ -1198,6 +1198,20 @@
                   <option value="not-sibilance">NO · ES CONSONANTE / AIRE / OTRO SONIDO</option>
                 </select>
                 <div class="ai-engineer-intro">ESTA CONFIRMACIÓN LA HACES ESCUCHANDO LA TOMA; EL ANALIZADOR NO IDENTIFICA SIBILANCIAS POR SÍ SOLO.</div>
+                <label class="ai-engineer-intro" for="aiVocalDeesserMode">DE-ESSER · MODO DE TRABAJO</label>
+                <select id="aiVocalDeesserMode" class="loud-select" aria-label="Modo de de-esser">
+                  <option value="pending" selected>SELECCIONA EL MODO DEL PLUGIN</option>
+                  <option value="split">SPLIT BAND · SOLO REDUCE LA BANDA DETECTADA</option>
+                  <option value="wide">WIDE BAND · REDUCE LA SEÑAL COMPLETA</option>
+                </select>
+                <label class="ai-engineer-intro" for="aiVocalSibilanceZone">DE-ESSER · ZONA QUE ESCUCHAS</label>
+                <select id="aiVocalSibilanceZone" class="loud-select" aria-label="Zona de sibilancia escuchada">
+                  <option value="pending" selected>BARRE Y CONFIRMA LA ZONA</option>
+                  <option value="low">APROX. 5–7 kHz · S / SIBILANCIA MÁS BAJA</option>
+                  <option value="high">APROX. 7–9 kHz · SIBILANCIA MÁS ALTA</option>
+                  <option value="broad">NO ESTÁ CLARA · REVISAR 5–9 kHz</option>
+                </select>
+                <div class="ai-engineer-intro">LA FRECUENCIA ES ORIENTATIVA: USA EL CONTROL DE AUDICIÓN DEL PLUGIN SI EXISTE. AJUSTA EL THRESHOLD PARA REDUCIR SOLO LAS ESES MOLESTAS, NO TODAS LAS CONSONANTES.</div>
                 <label class="ai-engineer-intro" for="aiVocalEqConcern">COMPROBACIÓN AUDITIVA · ¿QUÉ PROBLEMA TONAL ESCUCHAS?</label>
                 <select id="aiVocalEqConcern" class="loud-select" aria-label="Problema tonal vocal confirmado">
                   <option value="pending" selected>ESCUCHA Y SELECCIONA</option>
@@ -1343,6 +1357,10 @@
   var aiSignalContext = aiSignalContextSelect ? aiSignalContextSelect.value : 'unknown';
   var aiVocalSibilanceCheckSelect=byId('aiVocalSibilanceCheck');
   var aiVocalSibilanceCheck=aiVocalSibilanceCheckSelect?aiVocalSibilanceCheckSelect.value:'pending';
+  var aiVocalDeesserModeSelect=byId('aiVocalDeesserMode');
+  var aiVocalDeesserMode=aiVocalDeesserModeSelect?aiVocalDeesserModeSelect.value:'pending';
+  var aiVocalSibilanceZoneSelect=byId('aiVocalSibilanceZone');
+  var aiVocalSibilanceZone=aiVocalSibilanceZoneSelect?aiVocalSibilanceZoneSelect.value:'pending';
   var aiVocalEqConcernSelect=byId('aiVocalEqConcern');
   var aiVocalEqConcern=aiVocalEqConcernSelect?aiVocalEqConcernSelect.value:'pending';
   var aiVocalCompConcernSelect=byId('aiVocalCompConcern');
@@ -2148,6 +2166,8 @@
       durationSeconds:seconds,
       context:aiSignalContext,
       vocalSibilanceCheck:aiVocalSibilanceCheck,
+      vocalDeesserMode:aiVocalDeesserMode,
+      vocalSibilanceZone:aiVocalSibilanceZone,
       vocalEqConcern:aiVocalEqConcern,
       vocalCompConcern:aiVocalCompConcern,
       channels:stereoAvailable?2:1,
@@ -2186,7 +2206,13 @@
     var guidance=[];
     if(events&&events.segments>0){
       if(p.highFrequency>0){
-        if(snapshot.vocalSibilanceCheck==='confirmed')guidance.push('PASO ACTUAL · DE-ESSER (PUNTO DE PARTIDA, NO PRESET): inserta un de-esser en la voz. Busca la zona sensible barriendo aproximadamente 5–9 kHz mientras escuchas la consonante; la frecuencia exacta depende de la voz y del micrófono. Ajusta el umbral para obtener solo 1–3 dB de reducción en las sibilancias molestas, sin apagar las consonantes. Compara bypass a volumen igualado.');
+        if(snapshot.vocalSibilanceCheck==='confirmed'){
+          var zone=snapshot.vocalSibilanceZone;
+          var zoneText=zone==='low'?'empieza explorando 5–7 kHz':(zone==='high'?'empieza explorando 7–9 kHz':'barre 5–9 kHz y localiza la zona molesta');
+          var mode=snapshot.vocalDeesserMode;
+          var modeText=mode==='split'?'Split Band: reduce principalmente la banda detectada; suele conservar mejor el cuerpo fuera de esa zona.':(mode==='wide'?'Wide Band: atenúa la señal completa cuando detecta sibilancia; vigila que no baje toda la palabra.':'elige Split Band o Wide Band según tu plugin y compara ambos si están disponibles');
+          guidance.push('PASO ACTUAL · DE-ESSER AVANZADO: '+zoneText+'. '+modeText+' Ajusta el threshold para obtener aproximadamente 1–3 dB de reducción en las eses molestas; empieza con Range/Amount limitado a 1–3 dB si el plugin lo permite. Usa Audition/Listen para aislar la detección y asegúrate de que no se lleve vocales ni consonantes útiles. Evita un sonido ceceante o apagado. Compara bypass a volumen igualado y cambia una cosa cada vez.');
+        }
         else if(snapshot.vocalSibilanceCheck==='not-sibilance')guidance.push('COMPROBACIÓN AUDITIVA: indicaste que esos eventos no son sibilancia molesta. No uses de-esser por este hallazgo; conserva consonantes y aire natural. Investiga otra causa solo si escuchas un problema concreto.');
         else guidance.push('PASO 1 · REVISA '+p.highFrequency+' evento(s) con perfil agudo: escucha en solo y en contexto. El perfil no demuestra que sean sibilancias; pueden ser consonantes, aire, ruido o efectos. Confirma abajo qué escuchas antes de elegir un plugin.');
       }
@@ -2325,6 +2351,14 @@
     target.textContent=rows.join('\n');
     target.style.whiteSpace='pre-line';
   }
+  [aiVocalDeesserModeSelect,aiVocalSibilanceZoneSelect].forEach(function(control){
+    if(control)control.addEventListener('change',function(){
+      aiVocalDeesserMode=aiVocalDeesserModeSelect?aiVocalDeesserModeSelect.value:'pending';
+      aiVocalSibilanceZone=aiVocalSibilanceZoneSelect?aiVocalSibilanceZoneSelect.value:'pending';
+      renderAiMetricsSnapshot();
+      renderAiDiagnostics();
+    });
+  });
   if(aiVocalCompConcernSelect)aiVocalCompConcernSelect.addEventListener('change',function(){
     aiVocalCompConcern=aiVocalCompConcernSelect.value;
     renderAiMetricsSnapshot();
