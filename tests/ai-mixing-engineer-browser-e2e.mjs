@@ -57,6 +57,17 @@ try{
   assert.equal(await page.locator('#aiVocalCleanupConcern').inputValue(),'pending','vocal cleanup must default to pending');
   assert.equal(await page.locator('#aiVocalPlosiveConcern').count(),1,'manual plosive confirmation control must be present');
   assert.equal(await page.locator('#aiVocalPlosiveConcern').inputValue(),'pending','plosive decision must default to pending');
+  await page.locator('#aiSignalContext').selectOption('mix');
+  assert.equal(await page.locator('#aiVocalBeatConcern').inputValue(),'pending','voice-beat concern must default to pending');
+  assert.equal(await page.locator('#aiVocalBeatResult').inputValue(),'pending','voice-beat check must require one adjustment first');
+  await page.locator('#aiVocalBeatConcern').selectOption('buried');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('+1 dB'),null,{timeout:3000});
+  assert.match(await page.locator('#aiDiagnosticReport').textContent(),/no cambies EQ ni compresión todavía/,'buried voice should receive a single fader-first action');
+  await page.locator('#aiVocalBeatResult').selectOption('worse');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('Deshaz únicamente ese cambio'),null,{timeout:3000});
+  await page.locator('#aiVocalBeatResult').selectOption('better');
+  await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('escucha otra sección'),null,{timeout:3000});
+  await page.locator('#aiSignalContext').selectOption('vocal');
   await page.locator('#aiVocalPlosiveConcern').selectOption('plosives');
   await page.waitForFunction(()=>document.querySelector('#aiDiagnosticReport')?.textContent.includes('2–6 dB'),null,{timeout:3000});
   assert.match(await page.locator('#aiDiagnosticReport').textContent(),/No uses un pasa-altos global/,'plosive coach should recommend localized edits');
