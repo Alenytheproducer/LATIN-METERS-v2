@@ -104,7 +104,7 @@ for (let i = broadbandBrace; i < html.length; i++) {
   if (html[i] === '}' && --broadbandDepth === 0) { broadbandEnd = i + 1; break; }
 }
 assert.ok(broadbandEnd > broadbandBrace, 'broadband tracker must be complete');
-const broadbandTracker = vm.runInNewContext('(' + html.slice(broadbandStart, broadbandEnd) + ')');
+const broadbandTracker = vm.runInNewContext('(' + html.slice(broadbandStart, broadbandEnd) + ')', {describeAiVocalEventProfile:(flatness,highBandRatio,features)=>{if(flatness===null||flatness<0.35||!features||highBandRatio===null)return 'unspecified';if(highBandRatio>=0.35&&features.centroidHz>=3500)return 'highFrequency';if(highBandRatio<0.35&&features.centroidHz<3500)return 'midLow';return 'mixed';}});
 function textureState(){return {active:false,startTime:0,counted:false,lastTime:0,segments:0,duration:0};}
 function feedTexture(s,values,interval=50){values.forEach((v,i)=>broadbandTracker(s,v.level,v.threshold,v.flatness,i*interval));return s;}
 const textureBrief=feedTexture(textureState(),Array.from({length:10},(_,i)=>({level:-30,threshold:-40,flatness:i<2?0.6:0.1})));
