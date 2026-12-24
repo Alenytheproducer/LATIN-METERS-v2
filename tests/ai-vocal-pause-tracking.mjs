@@ -217,6 +217,12 @@ assert.ok(mixedGuidance.some(x=>x.includes('bypass')), 'mixed profile should pro
 const noneGuidance = reviewGuidance(guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0));
 assert.ok(noneGuidance[0].includes('No se justifica recomendar'), 'no candidates must not trigger processing recommendations');
 const cleanupCase = (concern) => reviewGuidance({...guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0),vocalCleanupConcern:concern,vocalCalibration:{noiseFloorDb:-60,thresholdDb:-50,lowSegments:2}});
+const plosiveCase = (concern) => reviewGuidance({...guidanceSnapshot({highFrequency:0,midLow:0,mixed:0,unspecified:0},0),vocalPlosiveConcern:concern});
+assert.ok(plosiveCase('plosives').some(x=>x.includes('2–6 dB')&&x.includes('No uses un pasa-altos global')), 'isolated plosives should recommend localized gain edits rather than a global high-pass');
+assert.ok(plosiveCase('low-rumble').some(x=>x.includes('80–150 Hz')&&x.includes('2–4 dB')&&x.includes('70–100 Hz')), 'confirmed rumble should offer restrained dynamic-band and conditional high-pass starting points');
+assert.ok(plosiveCase('none').some(x=>x.includes('No edites ni filtres por rutina')), 'no plosive concern must not trigger processing');
+assert.ok(plosiveCase('uncertain').some(x=>x.includes('Aún no está clara la causa')), 'uncertain plosive cause must request listening before processing');
+assert.ok(plosiveCase('pending').some(x=>x.includes('no identifica plosivas automáticamente')), 'pending plosive decision must explain analyzer limitations');
 assert.ok(cleanupCase('breaths').some(x=>x.includes('clip gain/automatización')&&x.includes('2–6 dB')), 'breaths should be treated with localized clip gain, not a gate');
 assert.ok(cleanupCase('room-noise').some(x=>x.includes('3–6 dB')&&x.includes('1.5:1–2:1')&&x.includes('por debajo de las palabras suaves')), 'constant room noise should provide restrained reduction and expander starting points');
 assert.ok(cleanupCase('mouth-noise').some(x=>x.includes('reparación puntual')&&x.includes('No apliques una puerta global')), 'mouth clicks should be edited locally');
@@ -226,4 +232,4 @@ assert.ok(cleanupCase('pending').some(x=>x.includes('no distingue respiración, 
 
 assert.deepEqual(Array.from(reviewGuidance({context:'beat'})), [], 'vocal guidance must not run for non-vocal context');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 31 vocal review guidance, advanced de-esser, EQ, compressor and cleanup coaching checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 36 vocal review guidance, advanced de-esser, EQ, compressor, cleanup and plosive coaching checks)');
