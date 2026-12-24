@@ -369,7 +369,7 @@
     font-size: 42px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #C86BFF;
+    color: #34EE77;
     line-height: 1;
     text-shadow: 0 0 12px currentColor;
   }
@@ -1841,7 +1841,7 @@
         if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
       });
     }
-    paint(['lufsReadout'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#C86BFF');
+    paint(['lufsReadout'],signalActive&&lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#34EE77');
     paint(['miniLufsVal'],lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax,'#34EE77');
     paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax,'#34EE77');
     paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax,'#34EE77');
