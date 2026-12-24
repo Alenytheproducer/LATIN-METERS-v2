@@ -385,6 +385,30 @@ assert.ok(identicalTonal.every(band=>band.differenceDb===null||Math.abs(band.dif
 assert.deepEqual(Array.from(buildAiTonalComparisonGuidance(null)),['COMPARACIÓN TONAL NO DISPONIBLE · se necesitan archivos con al menos una ventana FFT completa.'],'short files must not receive fabricated tonal results');
 assert.ok(html.includes('function measureAiBufferSpectrum(')&&html.includes('function buildAiTonalReferenceComparison('),'offline tonal analysis functions must be present');
 
+
+const buildAiTonalEqGuidance=vm.runInNewContext('('+extractFunction(html,'function buildAiTonalEqGuidance(','conservative tonal EQ coaching')+')');
+const eqGuidance=buildAiTonalEqGuidance([
+  {key:'SUB',label:'SUB 20–60 Hz',differenceDb:3.5},
+  {key:'BASS',label:'BASS 60–120 Hz',differenceDb:2.0},
+  {key:'LOW-MID',label:'LOW-MID 120–500 Hz',differenceDb:-4.2},
+  {key:'MID',label:'MID 500 Hz–2 kHz',differenceDb:0.5},
+  {key:'HIGH-MID',label:'HIGH-MID 2–8 kHz',differenceDb:5.1},
+  {key:'AIR',label:'AIR 8–20 kHz',differenceDb:-3.2}
+]);
+assert.ok(eqGuidance.includes('HIGH-MID 2–8 kHz')&&eqGuidance.includes('4000 Hz'),'EQ coaching must prioritize the largest measured band deviation');
+assert.ok(eqGuidance.includes('RECORTE INICIAL')&&eqGuidance.includes('-0.5 a -1.5 dB'),'positive deviation must yield a small cut starting point');
+assert.ok(eqGuidance.includes('Fruity Parametric EQ 2')&&eqGuidance.includes('BW 1.0–1.5 octavas'),'EQ coaching must give actionable FL Parametric EQ 2 settings');
+assert.ok(eqGuidance.includes('solo este cambio')&&eqGuidance.includes('bypass'),'EQ coaching must require one change and level-matched bypass');
+const subCutGuidance=buildAiTonalEqGuidance([{key:'SUB',label:'SUB 20–60 Hz',differenceDb:6}]);
+assert.ok(subCutGuidance.includes('40 Hz')&&subCutGuidance.includes('-0.5 a -1.0 dB'),'SUB excess must receive a conservative small cut');
+const subBoostGuidance=buildAiTonalEqGuidance([{key:'SUB',label:'SUB 20–60 Hz',differenceDb:-6}]);
+assert.ok(subBoostGuidance.includes('+0.3 a +0.5 dB')&&subBoostGuidance.includes('verifica kick, bajo'),'SUB deficit must not prompt an aggressive boost');
+const noEqGuidance=buildAiTonalEqGuidance([{key:'MID',label:'MID 500 Hz–2 kHz',differenceDb:2.9}]);
+assert.ok(noEqGuidance.includes('SIN AJUSTE TONAL SUGERIDO'),'differences under 3 dB must not suggest EQ');
+const missingEqGuidance=buildAiTonalEqGuidance([{key:'AIR',label:'AIR 8–20 kHz',differenceDb:null}]);
+assert.ok(missingEqGuidance.includes('faltan datos'),'missing bands must not fabricate EQ values');
+assert.ok(html.includes('id="aiTonalEqGuidance"'),'tonal EQ guidance output must be present in panel');
+
 const listenMarker='function buildAiMasteringListeningGuidance(';
 const listenStart=html.indexOf(listenMarker);
 assert.notEqual(listenStart,-1,'manual mastering listening gate helper must exist');
@@ -405,4 +429,4 @@ assert.deepEqual(Array.from(listenCase('clean','mix')),[],'manual mastering chec
 assert.ok(html.includes('id="aiMasteringListenCheck"'),'manual listening selector must exist');
 assert.ok(html.includes('ESCUCHA · '+''),'metrics output must include listening state label');
 
-console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks + 9 loudness-matched reference A/B checks + 9 six-band tonal reference checks)');
+console.log('AI_VOCAL_PAUSE_TRACKING: PASS (6 pause scenarios + 3 spectral texture checks + 5 broadband tracking checks + 5 event descriptor checks + 5 conservative event profile checks + 47 vocal review guidance, advanced de-esser, EQ, compressor, cleanup, plosive and voice-beat coaching checks + 5 full-program RMS checks + 8 mastering target checks + 11 step-by-step mastering chain coaching checks + 8 manual mastering listening gate checks + 9 loudness-matched reference A/B checks + 9 six-band tonal reference checks + 7 conservative tonal EQ coaching checks)');
