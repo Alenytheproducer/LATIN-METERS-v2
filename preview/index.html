@@ -1485,9 +1485,14 @@
       var mix=measureAiBufferLoudness(aiAudioBuffer);
       var result=buildAiReferenceComparison(reference,mix);
       if(!result){if(aiReferenceComparison)aiReferenceComparison.textContent='NO HAY DATOS SUFICIENTES: USA ARCHIVOS O FRAGMENTOS DE AL MENOS 400 ms Y REVISA QUE TENGAN SEÑAL.';return;}
+      var tonalReference=measureAiBufferSpectrum(aiReferenceBuffer);
+      var tonalMix=measureAiBufferSpectrum(aiAudioBuffer);
+      var tonalBands=buildAiTonalReferenceComparison(tonalReference,tonalMix,result.referenceGainDb,result.mixGainDb);
+      var tonalGuidance=buildAiTonalComparisonGuidance(tonalBands);
       var gainText=function(value){return Math.abs(value)<0.05?'0.0 dB (sin ajuste)':value.toFixed(1)+' dB';};
       var status=result.matched?'NIVEL YA IGUALADO (DIFERENCIA ≤0.2 LU).':'NIVEL DISTINTO · ATENÚA SOLO PARA MONITOREO:';
-      if(aiReferenceComparison)aiReferenceComparison.textContent='REFERENCIA · '+aiReferenceFileLabel+' · '+result.referenceLufs.toFixed(1)+' LUFS-I | PREMASTER · '+aiAudioFileLabel+' · '+result.mixLufs.toFixed(1)+' LUFS-I | DIFERENCIA PREMASTER − REFERENCIA · '+(result.differenceLu>=0?'+':'')+result.differenceLu.toFixed(1)+' LU. '+status+' GANANCIA REFERENCIA: '+gainText(result.referenceGainDb)+' · GANANCIA PREMASTER: '+gainText(result.mixGainDb)+'. OBJETIVO DE MONITOREO: '+result.matchedTargetLufs.toFixed(1)+' LUFS-I. COMPARA TONO, GRAVES, VOZ, DINÁMICA Y ESTÉREO A NIVEL IGUALADO; NO ES UNA PUNTUACIÓN DE CALIDAD.';
+      var tonalText=tonalGuidance.map(function(line){return ' • '+line;}).join(' | ');
+      if(aiReferenceComparison)aiReferenceComparison.textContent='REFERENCIA · '+aiReferenceFileLabel+' · '+result.referenceLufs.toFixed(1)+' LUFS-I | PREMASTER · '+aiAudioFileLabel+' · '+result.mixLufs.toFixed(1)+' LUFS-I | DIFERENCIA PREMASTER − REFERENCIA · '+(result.differenceLu>=0?'+':'')+result.differenceLu.toFixed(1)+' LU. '+status+' GANANCIA REFERENCIA: '+gainText(result.referenceGainDb)+' · GANANCIA PREMASTER: '+gainText(result.mixGainDb)+'. OBJETIVO DE MONITOREO: '+result.matchedTargetLufs.toFixed(1)+' LUFS-I. ANÁLISIS TONAL · '+(tonalReference&&tonalMix&&tonalReference.ready&&tonalMix.ready?'VENTANAS '+tonalReference.windows+' / '+tonalMix.windows+' · FFT '+tonalReference.fftSize+' · ':'NO DISPONIBLE · ')+tonalText+' COMPARA TONO, GRAVES, VOZ, DINÁMICA Y ESTÉREO A NIVEL IGUALADO; NO ES UNA PUNTUACIÓN DE CALIDAD.';
     }catch(err){if(aiReferenceComparison)aiReferenceComparison.textContent='ERROR AL ANALIZAR LA COMPARACIÓN. REVISA LOS ARCHIVOS E INTÉNTALO DE NUEVO.';}
   });
   if(aiAudioFile)aiAudioFile.addEventListener('change',async function(){
@@ -1692,6 +1697,83 @@
       matchedTargetLufs:target,
       matched:Math.abs(mix.integratedLufs-reference.integratedLufs)<=0.2
     };
+  }
+  // FFT espectral por ventanas Hann; compara energía media por bin en bandas fijas.
+  // Se muestrean hasta 300 ventanas repartidas por el archivo para limitar coste en navegador.
+  function measureAiBufferSpectrum(buffer) {
+    if(!buffer||!Number.isFinite(buffer.sampleRate)||buffer.sampleRate<8000)return null;
+    var size=8192,half=size/2,hop=size/2,rate=buffer.sampleRate,length=buffer.length||0;
+    if(length<size)return {ready:false,bands:[]};
+    var bands=[
+      {key:'SUB',label:'SUB 20–60 Hz',low:20,high:60},
+      {key:'BASS',label:'BASS 60–120 Hz',low:60,high:120},
+      {key:'LOW-MID',label:'LOW-MID 120–500 Hz',low:120,high:500},
+      {key:'MID',label:'MID 500 Hz–2 kHz',low:500,high:2000},
+      {key:'HIGH-MID',label:'HIGH-MID 2–8 kHz',low:2000,high:8000},
+      {key:'AIR',label:'AIR 8–20 kHz',low:8000,high:20000}
+    ];
+    var channels=Math.min(2,Math.max(1,buffer.numberOfChannels||1));
+    var data=[];for(var c=0;c<channels;c++)data.push(buffer.getChannelData(c));
+    var windowFn=new Float64Array(size);
+    for(var n=0;n<size;n++)windowFn[n]=0.5-0.5*Math.cos(2*Math.PI*n/(size-1));
+    var real=new Float64Array(size),imag=new Float64Array(size),bitReverse=new Uint32Array(size);
+    for(var i=1,j=0;i<size;i++){var bit=size>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;bitReverse[i]=j;}
+    var totals=bands.map(()=>0),counts=bands.map(()=>0);
+    var windows=Math.min(300,Math.floor((length-size)/hop)+1);
+    for(var w=0;w<windows;w++){
+      var frame=Math.floor(w*(Math.max(0,length-size))/(Math.max(1,windows-1))/hop)*hop;
+      for(var ch=0;ch<channels;ch++){
+        var source=data[ch];
+        for(var n=0;n<size;n++){real[bitReverse[n]]=(source[frame+n]||0)*windowFn[n];imag[bitReverse[n]]=0;}
+        for(var span=2;span<=size;span<<=1){
+          var angle=-2*Math.PI/span,stepR=Math.cos(angle),stepI=Math.sin(angle),halfSpan=span>>1;
+          for(var base=0;base<size;base+=span){
+            var wr=1,wi=0;
+            for(var k=0;k<halfSpan;k++){
+              var even=base+k,odd=even+halfSpan;
+              var tr=wr*real[odd]-wi*imag[odd],ti=wr*imag[odd]+wi*real[odd];
+              real[odd]=real[even]-tr;imag[odd]=imag[even]-ti;
+              real[even]+=tr;imag[even]+=ti;
+              var nextWr=wr*stepR-wi*stepI;wi=wr*stepI+wi*stepR;wr=nextWr;
+            }
+          }
+        }
+        for(var b=0;b<bands.length;b++){
+          var first=Math.max(1,Math.ceil(bands[b].low*size/rate));
+          var last=Math.min(half,Math.floor(bands[b].high*size/rate));
+          for(var bin=first;bin<=last;bin++){
+            totals[b]+=(real[bin]*real[bin]+imag[bin]*imag[bin])/(size*size);
+            counts[b]++;
+          }
+        }
+      }
+    }
+    return {ready:windows>0,bands:bands.map(function(band,index){
+      var power=counts[index]?totals[index]/counts[index]:0;
+      return {key:band.key,label:band.label,db:power>1e-24?10*Math.log10(power):null};
+    }),windows:windows,fftSize:size};
+  }
+  function buildAiTonalReferenceComparison(reference,mix,referenceGainDb,mixGainDb) {
+    if(!reference||!mix||!reference.ready||!mix.ready)return null;
+    return reference.bands.map(function(refBand,index){
+      var mixBand=mix.bands[index];
+      if(!mixBand||refBand.db===null||mixBand.db===null)return {key:refBand.key,label:refBand.label,referenceDb:refBand.db,mixDb:mixBand?mixBand.db:null,differenceDb:null,status:'unavailable'};
+      var referenceMatched=refBand.db+referenceGainDb,mixMatched=mixBand.db+mixGainDb;
+      var difference=mixMatched-referenceMatched;
+      return {key:refBand.key,label:refBand.label,referenceDb:referenceMatched,mixDb:mixMatched,differenceDb:difference,status:difference>=3?'above-reference':difference<=-3?'below-reference':'similar'};
+    });
+  }
+  function buildAiTonalComparisonGuidance(bands) {
+    if(!bands||!bands.length)return ['COMPARACIÓN TONAL NO DISPONIBLE · se necesitan archivos con al menos una ventana FFT completa.'];
+    var findings=[];
+    bands.forEach(function(band){
+      if(band.differenceDb===null){findings.push(band.label+' · sin datos suficientes para comparar.');return;}
+      if(band.status==='above-reference')findings.push(band.label+' · '+(band.differenceDb>=0?'+':'')+band.differenceDb.toFixed(1)+' dB respecto a la referencia: escucha si esta zona realmente sobra antes de ecualizar.');
+      else if(band.status==='below-reference')findings.push(band.label+' · '+band.differenceDb.toFixed(1)+' dB respecto a la referencia: escucha si falta cuerpo o presencia antes de realzar.');
+      else findings.push(band.label+' · diferencia '+(band.differenceDb>=0?'+':'')+band.differenceDb.toFixed(1)+' dB: sin desviación tonal amplia mayor de 3 dB.');
+    });
+    findings.push('LECTURA ORIENTATIVA · compara fragmentos equivalentes y arreglos similares. Diferencias de instrumentación, voz, tonalidad y sección cambian el espectro; no son objetivos de EQ ni una puntuación de calidad.');
+    return findings;
   }
   function addIntegratedBlock(power) {
     if(!(power>0)||!isFinite(power))return;
