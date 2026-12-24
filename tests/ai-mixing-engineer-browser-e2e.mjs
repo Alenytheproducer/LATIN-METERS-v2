@@ -34,6 +34,17 @@ try{
   await page.goto(pathToFileURL(appPath).href);
   await page.locator('#aiAudioFile').setInputFiles({name:'synthetic-vocal-with-minus-60dbfs-noise-floor.wav',mimeType:'audio/wav',buffer:wav});
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('AUDIO LISTO'),null,{timeout:15000});
+
+  assert.equal(await page.locator('#aiReferenceCompare').isDisabled(),true,'reference comparison must wait for both files');
+  await page.locator('#aiReferenceFile').setInputFiles({name:'synthetic-reference-same-as-premaster.wav',mimeType:'audio/wav',buffer:wav});
+  await page.waitForFunction(()=>document.querySelector('#aiReferenceComparison')?.textContent.includes('LISTA PARA COMPARAR'),null,{timeout:15000});
+  assert.equal(await page.locator('#aiReferenceCompare').isDisabled(),false,'reference comparison should enable after both files decode');
+  await page.locator('#aiReferenceCompare').click();
+  await page.waitForFunction(()=>document.querySelector('#aiReferenceComparison')?.textContent.includes('NIVEL YA IGUALADO'),null,{timeout:10000});
+  const referenceComparison=await page.locator('#aiReferenceComparison').textContent();
+  assert.match(referenceComparison,/REFERENCIA .*LUFS-I .*PREMASTER .*LUFS-I/,'A/B comparison must show both integrated loudness readings');
+  assert.match(referenceComparison,/GANANCIA REFERENCIA: 0.0 dB/,'identical reference and premaster should require no monitor gain offset');
+
   await page.locator('#aiSignalContext').selectOption('vocal');
   await page.locator('#aiAudioPlay').click();
   await page.waitForFunction(()=>document.querySelector('#aiAudioStatus')?.textContent.includes('ANALIZANDO'),null,{timeout:10000});
