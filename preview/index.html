@@ -3125,12 +3125,16 @@ function renderTargets(){
 }
 function renderGenreList(){
   const selectedGenre=genres[genreCursor];head.textContent='ELEGIR › '+(selectedGenre==='HIP HOP'?'HIP-HOP':selectedGenre);head.style.fontSize='6.3px';head.style.marginBottom='1px';head.style.textShadow='0 1px 0 rgba(213, 232, 121, 0.45)';
+  const genreLineStyle=getComputedStyle(lines[1]);
   lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
   lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gridTemplateRows='repeat('+Math.ceil(genres.length/2)+',auto)';lines[0].style.gridAutoFlow='column';lines[0].style.gap='0.5px 3px';lines[0].style.rowGap='0.5px';lines[0].style.columnGap='3px';lines[0].style.fontSize='5.5px';lines[0].style.lineHeight='1.05';
   genres.forEach((name,index)=>{
     const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
     button.textContent=(index===genreCursor?'▶ ':'  ')+(name==='SALSA / TROPICAL'?'SALSA/TROP.':name==='HIP HOP'?'HIP-HOP':name);
-    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.25px 3px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:700 5.5px/1.05 "Silkscreen",monospace;letter-spacing:-.35px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent')+';text-shadow:'+(index===genreCursor?'none':'0 1px 0 rgba(213, 232, 121, 0.45)');
+    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.25px 3px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:700 5.5px/1.05 "Silkscreen",monospace;letter-spacing:-.35px;cursor:pointer;appearance:none;-webkit-appearance:none;background:'+(index===genreCursor?'#d5e879':'transparent');
+    button.style.fontFamily=genreLineStyle.fontFamily;
+    button.style.textShadow=genreLineStyle.textShadow;
+    button.style.color=index===genreCursor?'#0b2508':'#0f380f';
     lines[0].appendChild(button);
   });
   for(let i=1;i<4;i++)hideLine(i);
