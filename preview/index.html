@@ -2107,7 +2107,7 @@
   }
   function meterLevel(dbValue){return clamp((dbValue+60)/60,0,1);}
   function smoothMeterLevel(target, current, dt) {
-    var attack=0.015, release=0.28;
+    var attack=0.015, release=0.20;
     var tau=target>current?attack:release;
     var next=current+(target-current)*(1-Math.exp(-dt/tau));
     return next<0.002?0:next;
