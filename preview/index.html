@@ -542,7 +542,7 @@
   .gb-power-row{position:relative}
   .gb-power-row::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-4px;border-bottom:1px solid #07080b;box-shadow:0 1px 0 rgba(255,255,255,.07);pointer-events:none}
   .gb-screen-bezel{background:linear-gradient(160deg,#161921 0%,#0b0d11 100%);border-top:1px solid #2d3340;border-left:1px solid #252a36;border-right:1px solid #060709;border-bottom:1px solid #060709;border-radius:8px 8px 22px 8px;padding:8px 8px 6px 8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.08)}
-  .gb-lcd-screen{padding:6px 4px;box-sizing:border-box;box-shadow:inset 2px 3px 6px rgba(0,0,0,.65),inset -1px -1px 2px rgba(255,255,255,.25);font-family:'Consolas','Courier New',monospace;font-size:6.8px;line-height:1.2;gap:3px;letter-spacing:-.45px;white-space:nowrap}
+  .gb-lcd-screen{padding:5px 5px;box-sizing:border-box;overflow:hidden;box-shadow:inset 2px 3px 6px rgba(0,0,0,.65),inset -1px -1px 2px rgba(255,255,255,.25);font-family:'Consolas','Courier New',monospace;font-size:6.8px;line-height:1.2;gap:2.5px;letter-spacing:-.45px;white-space:nowrap}
   .gb-screen-head,.gb-screen-line{font-family:'Consolas','Courier New',monospace;font-size:6.8px;line-height:1.2;letter-spacing:-.45px;white-space:nowrap}
   .gb-brand-stamp{color:#636b7e;text-shadow:0 1px 0 #000}
   .gb-dpad-up,.gb-dpad-down,.gb-dpad-left,.gb-dpad-right{background:linear-gradient(145deg,#282d38,#14171e);border-top:1px solid #3f4656;border-left:1px solid #353b49;border-right:1px solid #0a0c10;border-bottom:1px solid #0a0c10;box-shadow:2px 4px 6px rgba(0,0,0,.85);color:#3a4150;text-shadow:0 1px 0 rgba(255,255,255,.08)}
@@ -3091,7 +3091,8 @@ const recipes={
 };
 function renderTargets(){
   const key=genres[genre],limits=targets[key][stage];
-  head.textContent=key+' '+stage;head.style.fontSize='6.8px';
+  head.textContent=key+' '+stage;head.style.fontSize='6.4px';
+  lines.forEach(line=>line.style.fontSize='6.2px');
   showLine(0,'LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax),false);
   showLine(1,'RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax),false);
   showLine(2,'PEAK: '+fmt(limits.peakMax)+' DB | TP: '+fmt(limits.tpMax),false);
@@ -3101,49 +3102,45 @@ function renderTargets(){
 function renderGenreList(){
   head.textContent='ELIGE GENERO '+(genreCursor+1)+'/'+genres.length;head.style.fontSize='6.3px';head.style.marginBottom='1px';
   lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
-  lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gap='2px 4px';lines[0].style.rowGap='2px';lines[0].style.columnGap='4px';lines[0].style.fontSize='6.1px';lines[0].style.lineHeight='1.15';
+  lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gap='1px 3px';lines[0].style.rowGap='1px';lines[0].style.columnGap='3px';lines[0].style.fontSize='5.5px';lines[0].style.lineHeight='1.05';
   genres.forEach((name,index)=>{
     const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
     button.textContent=(index===genreCursor?'▶ ':'  ')+(name==='SALSA / TROPICAL'?'SALSA/TROP.':name);
-    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:1px 2px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:900 6.1px/1.15 Consolas,monospace;letter-spacing:-.3px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
+    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.5px 2px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:900 5.5px/1.05 Consolas,monospace;letter-spacing:-.35px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
     lines[0].appendChild(button);
   });
   for(let i=1;i<4;i++)hideLine(i);
-  showSeparators(true,false);
+  showSeparators(false,false);
 }
 function renderAdvisor(){
   const key=genres[genre],limits=window.activeMeterLimits||targets[key][stage],data=audioSnapshot();
-  head.textContent='FIX '+key+' '+advicePage+'/3';head.style.fontSize='6.3px';head.style.marginBottom='1px';
+  head.textContent='FIX '+key+' '+advicePage+'/3';head.style.fontSize='6.0px';head.style.marginBottom='1px';
+  lines.forEach(line=>line.style.fontSize='6.0px');
   showSeparators(true,true);
   if(!data||!data.hasAudio){
-    showLine(0,'REPRODUCE AUDIO PARA ANALIZAR',true);
+    showLine(0,'REPRODUCE AUDIO',true);
     hideLine(1);hideLine(2);hideLine(3);return;
   }
   const lufs=data.lufs,rms=data.rms,plr=data.plr,tp=data.truePeak,peak=data.samplePeak,phase=data.phase;
   if(advicePage===1){
     showLine(0,'VOLUMEN Y DINAMICA:',true);
-    showLine(1,rangeAdvice('LUFS',lufs,limits.lufsMin,limits.lufsMax,'SUBE +{n} DB GAIN ('+fmt(lufs)+')','BAJA -{n} DB GAIN ('+fmt(lufs)+')')+' · OBJ '+fmt(limits.lufsMin)+'..'+fmt(limits.lufsMax),true);
+    showLine(1,rangeAdvice('LUFS',lufs,limits.lufsMin,limits.lufsMax,'SUBE +{n} DB ('+fmt(lufs)+')','BAJA -{n} DB ('+fmt(lufs)+')'),true);
     showLine(2,rangeAdvice('RMS',rms,limits.rmsMin,limits.rmsMax,'RMS BAJO: +{n} DB','RMS ALTO: -{n} DB')+' ('+fmt(rms)+')',true);
-    let plrText='PLR: SIN LECTURA';
-    if(Number.isFinite(plr)){if(plr<limits.plrMin)plrText='MUY APLASTADO: SUELTA RELEASE';else if(plr>limits.plrMax)plrText='FALTA PEGADA: COMPRIME MAS';else plrText='PLR: OK';}
-    showLine(3,plrText+' '+fmt(plr)+' DB · [A] SIG.',true);
+    showLine(3,(plr<limits.plrMin?'APLASTADO: SUELTA LIMIT':(plr>limits.plrMax?'FALTA PUNCH: COMPRIME':'PLR OK'))+' · [A] SIG',true);
   }else if(advicePage===2){
-    showLine(0,'TECHO Y FASE:',true);
-    let tpText='TRUE PEAK: SIN LECTURA';
-    if(Number.isFinite(tp))tpText=tp>limits.tpMax?'TP ALTO: CEILING '+fmt(limits.tpMax):'TRUE PEAK: OK';
-    showLine(1,tpText+' ('+fmt(tp)+' / '+fmt(limits.tpMax)+')',true);
-    let peakText='SAMPLE PEAK: SIN LECTURA';
-    if(Number.isFinite(peak))peakText=peak>limits.peakMax?'PEAK ALTO: -'+fmt(peak-limits.peakMax)+' DB':'SAMPLE PEAK: OK';
-    showLine(2,peakText+' ('+fmt(peak)+' / '+fmt(limits.peakMax)+')',true);
-    let phaseText=!Number.isFinite(phase)?'FASE: SIN LECTURA':(phase<0?'FASE NEGATIVA: REVISA SUB/STEREO':'IMAGEN ESTEREO SOLIDA');
-    showLine(3,phaseText+' '+fmt(phase)+' · [A] SIG.',true);
+    showLine(0,'TECHO Y ESTEREO:',true);
+    showLine(1,(tp>limits.tpMax?'TP ALTO: CEIL '+fmt(limits.tpMax):'TRUE PEAK: OK')+' ('+fmt(tp)+')',true);
+    showLine(2,(peak>limits.peakMax?'CLIP PEAK: -'+fmt(peak-limits.peakMax)+' DB':'SAMPLE PEAK: OK'),true);
+    showLine(3,(phase<0?'FASE NEGATIVA: REVISA':'FASE ESTEREO: OK')+' · [A] SIG',true);
   }else{
     const recipe=recipes[key][stage];
+    const compactRecipe={"KICK 4/4 FIRME, SUB MONO Y SIDECHAIN CONTROLADO":"KICK FIRME, SUB MONO","ENERGIA CONSTANTE; LIMITADOR TRANSPARENTE":"ENERGIA + LIMITADOR OK","808 PROFUNDO Y CENTRADO, KICK CON ATAQUE":"808 FIRME + KICK CLARO","CONTROLA DISTORSION Y CONSERVA TRANSIENTES":"DISTORSION + TRANSIENTES","KICK Y BAJO CON PEGADA; VOZ AL FRENTE":"KICK/BAJO + VOZ AL FRENTE","PRESERVA GROOVE Y DINAMICA DEL BEAT":"GROOVE Y DINAMICA OK","PERCUSION ORGANICA Y BAJO REDONDO":"PERCUSION + BAJO REDONDO","VOZ CLARA; ESTEREO AMPLIO SIN PERDER MONO":"VOZ CLARA; ESTEREO OK","VOZ E INSTRUMENTOS ACUSTICOS NATURALES":"VOZ E INSTRUMENTOS NAT.","CONTROLA PICO DE GUITARRAS Y CONSERVA DINAMICA":"GUITARRAS: PICO/DINAM.","VOZ CALIDA Y PRESENTE; GRAVE PROFUNDO":"VOZ CALIDA + GRAVE","CONSERVA MICRODINAMICA Y SUAVIDAD EN AGUDOS":"MICRODINAMICA + AGUDOS","PERCUSION Y METALES DEFINIDOS; VOZ NATURAL":"PERCUSION/METALES + VOZ","MANTEN TRANSIENTES Y SEPARACION ESTEREO":"TRANSIENTES + ESTEREO","KICK/SUB MONO \u003c120HZ, VOCAL AL FRENTE":"SUB MONO; VOCAL AL FRENTE","CONTROL DE SIBILANCIA Y LOW END FIRME":"SIBILANCIA + LOW END","VOCAL PRESENTE; LIMITADOR SIN BOMBEAR":"VOCAL PRESENTE; LIMIT OK","KICK PERCUSIVO, SUB MONO Y GRAVE CONTROLADO":"KICK + SUB MONO CONTROL","VOZ AL FRENTE; TRANSIENTES CON PEGADA":"VOZ + TRANSIENTES","VOZ CLARA AL FRENTE, GRAVE LIMPIO Y ESTEREO ESTABLE":"VOZ CLARA; GRAVE LIMPIO","AGUDOS SUAVES; DINAMICA NATURAL":"AGUDOS SUAVES; DINAMICA","KICK/SUB SOLIDOS Y MONO EN LOW END":"KICK/SUB MONO; LOW END","SIDECHAIN LIMPIO; AGUDOS ABIERTOS SIN FATIGA":"SIDECHAIN; AGUDOS SUAVES","DEJA HEADROOM -3.5DB SIN LIMITAR":"HEADROOM -3.5DB; NO LIMIT","SEPARA KICK Y BASS; CONTROLA RESONANCIAS":"SEPARA KICK/BASS; EQ","AFINA 808/KICK Y LIMPIA LOW-MIDS":"AFINA 808/KICK; LOW-MIDS","DEJA HEADROOM -4DB SIN LIMITAR":"HEADROOM -4DB; NO LIMIT","BALANCEA VOZ, BOMBO Y CAJA; REVISA SUB":"BALANCE VOZ/BOMBO/CAJA","SEPARA PERCUSIONES Y CONTROLA EL LOW END":"PERCUSION; LOW END OK","DEJA HEADROOM -4.5DB SIN LIMITAR":"HEADROOM -4.5DB; NO LIMIT","EQ SUTIL; EQUILIBRA VOZ, BAJO Y TARRAJA":"EQ VOZ/BAJO/TARRAJA","TRABAJA CAPAS VOCALES, ESPACIO Y LOW END":"VOCES, ESPACIO + LOW END","DEJA HEADROOM -5DB SIN LIMITAR":"HEADROOM -5DB; NO LIMIT","ORDENA CONGAS, METALES, BAJO Y VOZ":"CONGAS/METALES/BAJO/VOZ","KICK Y SUB SEPARADOS; VOCAL CENTRADA":"KICK/SUB; VOCAL CENTRADA","CONTROLA 808 Y SUB; CONSERVA EL ATAQUE":"808/SUB; ATAQUE FIRME","PERCUSION DEFINIDA Y LOW END SIN ENMASCARAR":"PERCUSION + LOW END","PRIORIZA VOZ, BALANCE TONAL Y ESPACIO":"VOZ, TONO Y ESPACIO","KICK Y BASS ENCAJADOS; BUS MASTER SIN LIMITADOR":"KICK/BASS; BUS SIN LIMIT"};
+    const compactRecipeLine=text=>compactRecipe[text]||text;
     const ready=inRange(lufs,limits.lufsMin,limits.lufsMax)&&inRange(rms,limits.rmsMin,limits.rmsMax)&&inRange(plr,limits.plrMin,limits.plrMax)&&Number.isFinite(peak)&&peak<=limits.peakMax&&Number.isFinite(tp)&&tp<=limits.tpMax&&Number.isFinite(phase)&&phase>=0;
-    showLine(0,'CONSEJO PRO:',true);
-    showLine(1,recipe[0],true);
-    showLine(2,recipe[1],true);
-    showLine(3,(ready?'TRACK LISTO PRO':'TRACK REQUIERE AJUSTES')+' · [A] SIG.',true);
+    showLine(0,'CONSEJO PRO ('+stage+'):',true);
+    showLine(1,compactRecipeLine(recipe[0]),true);
+    showLine(2,compactRecipeLine(recipe[1]),true);
+    showLine(3,(ready?'TRACK LISTO PRO!':'FALTA PULIR')+' · [A] SIG',true);
   }
 }
 function renderScreen(){
