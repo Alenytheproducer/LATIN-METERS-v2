@@ -3300,195 +3300,24 @@ applySelection();
   var triggers=[document.getElementById('settingsBtn'),document.getElementById('miniSettingsBtn')];
   if(!root||!popover||!slider||!valueLabel)return;
 
-  function drawCfgBase(canvas){
+  // Renderiza los PNG transparentes originales en los canvas CFG de 512x512.
+  function drawCfgImage(canvas,src){
     if(!canvas||!canvas.getContext)return;
-    var ctx=canvas.getContext('2d');if(!ctx)return;
-    ctx.save();ctx.scale(2,2);
-    var c=128,TAU=Math.PI*2;
-    ctx.clearRect(0,0,256,256);
-
-    // Chasis de aluminio cepillado oscuro con micro-líneas y viñeta.
-    var chassis=ctx.createLinearGradient(0,0,0,256);
-    chassis.addColorStop(0,'#1c1e24');chassis.addColorStop(.5,'#17191e');chassis.addColorStop(1,'#141519');
-    ctx.fillStyle=chassis;ctx.fillRect(0,0,256,256);
-    for(var line=0;line<256;line+=1.5){
-      ctx.beginPath();ctx.moveTo(0,line);ctx.lineTo(256,line);
-      ctx.strokeStyle=line%3===0?'rgba(255,255,255,.018)':'rgba(0,0,0,.025)';
-      ctx.lineWidth=.35;ctx.stroke();
-    }
-    var vignette=ctx.createRadialGradient(c,c,68,c,c,256);
-    vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.72,'rgba(0,0,0,.08)');
-    vignette.addColorStop(1,'rgba(0,0,0,.62)');ctx.fillStyle=vignette;ctx.fillRect(0,0,256,256);
-
-    // Foso profundo entre el aro cromado (r166) y el chasis (r178).
-    ctx.beginPath();ctx.arc(c,c,89,0,TAU);ctx.arc(c,c,83,0,TAU,true);
-    ctx.fillStyle='#040406';ctx.fill('evenodd');
-    // Rebote morado tenue reflejado en el canto interior del foso.
-    ctx.beginPath();ctx.arc(c,c,83.35,0,TAU);ctx.lineWidth=.7;
-    ctx.strokeStyle='rgba(140, 60, 210, 0.25)';ctx.stroke();
-    ctx.beginPath();ctx.arc(c,c,89,0,TAU);ctx.lineWidth=.8;
-    ctx.strokeStyle='rgba(0,0,0,.92)';ctx.stroke();
-
-    // Aro cromado con reflejos cónicos; exterior exacto r=166px.
-    var chrome=ctx.createConicGradient(-3*Math.PI/4,c,c);
-    chrome.addColorStop(0,'#f4f6fa');chrome.addColorStop(.10,'#aeb4bf');
-    chrome.addColorStop(.25,'#787e8a');chrome.addColorStop(.40,'#454952');
-    chrome.addColorStop(.62,'#343841');chrome.addColorStop(.75,'#8c93a0');
-    chrome.addColorStop(.88,'#555b66');chrome.addColorStop(1,'#f4f6fa');
-    ctx.beginPath();ctx.arc(c,c,83,0,TAU);ctx.arc(c,c,67.5,0,TAU,true);
-    ctx.fillStyle=chrome;ctx.fill('evenodd');
-    ctx.beginPath();ctx.arc(c,c,83,0,TAU);ctx.lineWidth=1.2;
-    ctx.strokeStyle='rgba(255,255,255,.48)';ctx.stroke();
-    ctx.beginPath();ctx.arc(c,c,67.5,0,TAU);ctx.lineWidth=1.25;
-    ctx.strokeStyle='rgba(255,255,255,.58)';ctx.stroke();
-    ctx.beginPath();ctx.arc(c,c,67.5,0,TAU);ctx.arc(c,c,64,0,TAU,true);
-    ctx.fillStyle='#060608';ctx.fill('evenodd');
-    ctx.beginPath();ctx.arc(c,c,67.5,0,TAU);ctx.lineWidth=.9;
-    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.stroke();
-
-    // Franja de aluminio cepillado oscuro limpia entre r178 y r194.
-    // Los surcos fresados independientes comienzan fuera de esta franja.
-    var arcs=[[-2.29,-0.86],[-0.38,0.38],[0.89,3.51]];
-    arcs.forEach(function(pair){
-      var start=pair[0],end=pair[1];ctx.save();ctx.lineCap='round';
-      // a) Rebote morado en el canto interior: radio desplazado -1.5px.
-      ctx.beginPath();ctx.arc(c,c,100.75,start,end);ctx.lineWidth=13/2;
-      ctx.strokeStyle='rgba(150, 70, 220, 0.26)';ctx.shadowBlur=0;
-      ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.stroke();
-      // b) Chaflán metálico exterior: radio desplazado +1.5px.
-      ctx.beginPath();ctx.arc(c,c,102.25,start,end);ctx.lineWidth=13/2;
-      ctx.strokeStyle='rgba(255, 255, 255, 0.17)';ctx.stroke();
-      // c) Pared y fondo oscuro de la zanja, envolviendo las puntas.
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=10.5/2;
-      ctx.strokeStyle='#07060a';ctx.stroke();
-      // d) Cuerpo cilíndrico acrílico morado, con halo contenido.
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=5.4/2;
-      ctx.strokeStyle='#8b36d6';ctx.shadowBlur=4/2;
-      ctx.shadowColor='rgba(165, 75, 245, 0.65)';ctx.stroke();
-      // e) Núcleo brillante interior.
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=2.4/2;
-      ctx.strokeStyle='#c87eff';ctx.shadowBlur=0;ctx.stroke();
-      // f) Filamento especular desplazado 0.8px hacia el centro.
-      ctx.beginPath();ctx.arc(c,c,101.1,start,end);ctx.lineWidth=1/2;
-      ctx.strokeStyle='#f3d9ff';ctx.stroke();
-      ctx.restore();
-    });
-
-    // Pernos Allen: cavidad r27, cuerpo r23 y hueco hexagonal r12.
-    [[37,57],[219,199]].forEach(function(pt){
-      var x=pt[0],y=pt[1];ctx.save();
-      ctx.beginPath();ctx.arc(x,y,13.5,0,TAU);ctx.fillStyle='#07080b';ctx.fill();
-      ctx.beginPath();ctx.arc(x,y,13.5,-.15,Math.PI+.25);
-      ctx.lineWidth=.8;ctx.strokeStyle='rgba(255,255,255,.16)';ctx.stroke();
-      var body=ctx.createLinearGradient(x-16,y-16,x+16,y+16);
-      body.addColorStop(0,'#8b919e');body.addColorStop(.42,'#626875');
-      body.addColorStop(1,'#252830');
-      ctx.beginPath();ctx.arc(x,y,11.5,0,TAU);ctx.fillStyle=body;ctx.fill();
-      ctx.beginPath();ctx.arc(x,y,11.5,0,TAU);ctx.lineWidth=.8;
-      ctx.strokeStyle='rgba(0,0,0,.78)';ctx.stroke();
-      ctx.beginPath();
-      for(var k=0;k<6;k++){
-        var ang=-Math.PI/2+k*TAU/6,xx=x+Math.cos(ang)*6,yy=y+Math.sin(ang)*6;
-        if(k===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
-      }
-      ctx.closePath();ctx.fillStyle='#0a0b0e';ctx.fill();
-      ctx.lineWidth=.65;ctx.strokeStyle='rgba(160,168,181,.48)';ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y,5.2,Math.PI*.95,Math.PI*1.65);
-      ctx.lineWidth=.55;ctx.strokeStyle='rgba(255,255,255,.15)';ctx.stroke();
-      ctx.restore();
-    });
-
-    // LED ámbar superior derecho, halo r38 y lente r8.5.
-    ctx.save();
-    var glow=ctx.createRadialGradient(219,57,0,219,57,19);
-    glow.addColorStop(0,'rgba(255,148,56,0.36)');glow.addColorStop(1,'rgba(255,148,56,0)');
-    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(219,57,19,0,TAU);ctx.fill();
-    ctx.beginPath();ctx.arc(219,57,6,0,TAU);ctx.fillStyle='#0e0f13';ctx.fill();
-    ctx.beginPath();ctx.arc(219,57,6,0,TAU);ctx.lineWidth=.8;
-    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.stroke();
-    var lens=ctx.createRadialGradient(217.5,55.5,.4,219,57,4.25);
-    lens.addColorStop(0,'#ffe6b3');lens.addColorStop(1,'#e06010');
-    ctx.beginPath();ctx.arc(219,57,4.25,0,TAU);ctx.fillStyle=lens;
-    ctx.shadowColor='rgba(255,148,56,.55)';ctx.shadowBlur=3;ctx.fill();ctx.restore();
-    ctx.restore();
-  }
-  function drawCfgGear(canvas){
-    if(!canvas||!canvas.getContext)return;
-    var ctx=canvas.getContext('2d');if(!ctx)return;
-    ctx.save();ctx.scale(2,2);
-    var c=128,TAU=Math.PI*2;
-    ctx.clearRect(0,0,256,256);
-
-    // Disco metálico radial de r127 con halo morado ambiental periférico.
-    var disk=ctx.createConicGradient(-Math.PI/4,c,c);
-    disk.addColorStop(0,'#343842');disk.addColorStop(.25,'#20232a');
-    disk.addColorStop(.5,'#181a20');disk.addColorStop(.75,'#30343d');
-    disk.addColorStop(1,'#343842');
-    ctx.beginPath();ctx.arc(c,c,63.5,0,TAU);ctx.fillStyle=disk;ctx.fill();
-    var radial=ctx.createRadialGradient(c,c,49,c,c,63.5);
-    radial.addColorStop(0,'rgba(168,56,255,0)');radial.addColorStop(.82,'rgba(168,56,255,.035)');
-    radial.addColorStop(1,'rgba(168,56,255,.24)');
-    ctx.beginPath();ctx.arc(c,c,63.5,0,TAU);ctx.fillStyle=radial;ctx.fill();
-    // Micro-rayado radial de acero.
-    ctx.save();ctx.beginPath();ctx.arc(c,c,62.5,0,TAU);ctx.clip();
-    for(var ray=0;ray<480;ray++){
-      var angle=ray*TAU/480,alpha=.018+(ray%7)*.004;
-      ctx.beginPath();ctx.moveTo(c+Math.cos(angle)*7,c+Math.sin(angle)*7);
-      ctx.lineTo(c+Math.cos(angle)*62.5,c+Math.sin(angle)*62.5);
-      ctx.strokeStyle=ray%2?'rgba(255,255,255,'+alpha+')':'rgba(0,0,0,'+(alpha*1.4)+')';
-      ctx.lineWidth=.3;ctx.stroke();
-    }
-    ctx.restore();
-
-    // Engranaje simétrico de ocho dientes trapezoidales.
-    function gearPath(){
-      ctx.beginPath();
-      for(var tooth=0;tooth<8;tooth++){
-        var base=-Math.PI/2+tooth*TAU/8;
-        var pts=[[-22.5,75],[-13,96],[13,96],[22.5,75]];
-        pts.forEach(function(p,j){
-          var angle=base+p[0]*Math.PI/180;
-          var x=c+Math.cos(angle)*p[1]/2,y=c+Math.sin(angle)*p[1]/2;
-          if(tooth===0&&j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-        });
-      }
-      ctx.closePath();
-    }
-    ctx.save();gearPath();ctx.lineJoin='round';ctx.lineWidth=6.2/2;
-    ctx.strokeStyle='#a838ff';ctx.shadowBlur=16/2;
-    ctx.shadowColor='rgba(176,66,255,0.95)';ctx.stroke();
-    ctx.shadowBlur=0;gearPath();ctx.lineJoin='round';ctx.lineWidth=2.4/2;
-    ctx.strokeStyle='#f6e0ff';ctx.stroke();ctx.restore();
-
-    // Aro neón interior r35 y filamento claro.
-    ctx.save();ctx.beginPath();ctx.arc(c,c,17.5,0,TAU);
-    ctx.lineWidth=6/2;ctx.strokeStyle='#a838ff';
-    ctx.shadowBlur=14/2;ctx.shadowColor='rgba(176,66,255,0.95)';ctx.stroke();
-    ctx.beginPath();ctx.arc(c,c,17.5,0,TAU);ctx.lineWidth=2.2/2;
-    ctx.strokeStyle='#f6e0ff';ctx.shadowBlur=0;ctx.stroke();ctx.restore();
-
-    // Eje cónico central metálico, con reflejo diagonal y profundidad.
-    ctx.save();ctx.beginPath();ctx.arc(c,c,15.5,0,TAU);
-    var hub=ctx.createConicGradient(-3*Math.PI/4,c,c);
-    hub.addColorStop(0,'#6e7482');hub.addColorStop(.25,'#454b57');
-    hub.addColorStop(.52,'#16181e');hub.addColorStop(.78,'#303541');
-    hub.addColorStop(1,'#6e7482');
-    ctx.fillStyle=hub;ctx.fill();
-    var depth=ctx.createRadialGradient(c-2,c-3,2,c,c,15.5);
-    depth.addColorStop(0,'rgba(0,0,0,0)');depth.addColorStop(.72,'rgba(0,0,0,.08)');
-    depth.addColorStop(1,'rgba(0,0,0,.72)');
-    ctx.fillStyle=depth;ctx.fill();
-    ctx.beginPath();ctx.arc(c,c,15.5,0,TAU);ctx.lineWidth=.7;
-    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.stroke();
-    ctx.beginPath();ctx.arc(c-3,c-3,8,-2.7,-.55);
-    ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.28)';ctx.stroke();
-    ctx.restore();
-    ctx.restore();
+    var ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    var image=new Image();
+    image.onload=function(){
+      ctx.clearRect(0,0,512,512);
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(image,0,0,512,512);
+    };
+    image.src=src;
   }
   function renderCfgCanvases(){
     document.querySelectorAll('.settings-btn, .mini-settings-btn').forEach(function(button){
-      drawCfgBase(button.querySelector('.cfg-base-cv'));
-      drawCfgGear(button.querySelector('.cfg-gear-cv'));
+      drawCfgImage(button.querySelector('.cfg-base-cv'),'./cfg-base.png');
+      drawCfgImage(button.querySelector('.cfg-gear-cv'),'./cfg-gear.png');
     });
   }
   renderCfgCanvases();
