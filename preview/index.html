@@ -2190,8 +2190,7 @@
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
     if(!Number.isFinite(drawMiniWave.miniWaveEnvelopeAmp))drawMiniWave.miniWaveEnvelopeAmp=0;
-    if(!Number.isFinite(drawMiniWave.miniWaveAttackGain))drawMiniWave.miniWaveAttackGain=0;
-    var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===4);
+        var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===4);
     var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
     var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks;
     for(var historyStep=0;historyStep<stepsPerFrame;historyStep++){
@@ -2216,11 +2215,9 @@
       if(subBlockPeaks&&subBlockPeaks.length>historyStep&&subBlockPeaks[historyStep]<=0.002)signedSample=0;
       var targetAmp=Math.abs(signedSample);
       if(targetAmp>0.002){
-        drawMiniWave.miniWaveAttackGain=Math.min(1,drawMiniWave.miniWaveAttackGain+1/6);
-        drawMiniWave.miniWaveEnvelopeAmp=targetAmp*drawMiniWave.miniWaveAttackGain;
+        drawMiniWave.miniWaveEnvelopeAmp=targetAmp;
       }else{
         drawMiniWave.miniWaveEnvelopeAmp*=0.86;
-        drawMiniWave.miniWaveAttackGain=0;
         if(drawMiniWave.miniWaveEnvelopeAmp<0.002)drawMiniWave.miniWaveEnvelopeAmp=0;
       }
       miniWaveHistory.shift();
