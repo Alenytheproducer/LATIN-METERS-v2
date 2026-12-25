@@ -1371,6 +1371,7 @@
 <linearGradient id="cfgChrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="14%" stop-color="#f8fafc"/><stop offset="34%" stop-color="#94a3b8"/><stop offset="62%" stop-color="#1e222b"/><stop offset="84%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#111318"/></linearGradient>
 <linearGradient id="cfgScrewMetal" x1="10%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#4b5262"/><stop offset="48%" stop-color="#303642"/><stop offset="100%" stop-color="#181b21"/></linearGradient>
 <linearGradient id="cfgBrushed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2d323c"/><stop offset="50%" stop-color="#181b21"/><stop offset="100%" stop-color="#0b0d10"/></linearGradient>
+<filter id="cfgSoftBlur"><feGaussianBlur stdDeviation="4.2"/></filter>
 <filter id="cfgInnerSunken" x="-20%" y="-20%" width="140%" height="140%">
   <feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
   <feGaussianBlur stdDeviation="2.8"/>
@@ -1395,19 +1396,20 @@
 <circle cx="83.5" cy="83.5" r="6.2" fill="#07080a" stroke="#2b303a" stroke-width=".8"/><circle cx="83.5" cy="83.5" r="4.5" fill="url(#cfgScrewMetal)"/><path d="M83.5 81.1 85.58 82.3 85.58 84.7 83.5 85.9 81.42 84.7 81.42 82.3Z" fill="#060709" stroke="#64748b" stroke-width=".6"/></g>
 <circle cx="82.5" cy="17.5" r="4.2" fill="#08090c" stroke="#333945" stroke-width=".8"/><circle cx="82.5" cy="17.5" r="3.2" fill="#f97316" opacity=".35"/><circle cx="82.5" cy="17.5" r="2.1" fill="url(#cfgAmber)"/>
 <circle cx="50" cy="50" r="39.5" fill="#0b0d11" filter="url(#cfgDrop)"/><circle cx="50" cy="50" r="35.5" fill="none" stroke="url(#cfgChrome)" stroke-width="6.5" filter="url(#cfgDrop)"/><circle cx="50" cy="50" r="32.2" fill="none" stroke="#07080a" stroke-width="1.3"/><g clip-path="url(#cfgDiscClip)">
+<g filter="url(#cfgSoftBlur)">
 <circle cx="50" cy="50" r="32.2" fill="url(#cfgBrushed)"/>
-<path d="M 50 50 L 72 22 A 35 35 0 0 1 82 36 Z" fill="#ffffff" opacity="0.13"/>
-<path d="M 50 50 L 28 78 A 35 35 0 0 1 18 64 Z" fill="#ffffff" opacity="0.13"/>
-<path d="M 50 50 L 22 28 A 35 35 0 0 1 36 18 Z" fill="#000000" opacity="0.32"/>
-<path d="M 50 50 L 78 72 A 35 35 0 0 1 64 82 Z" fill="#000000" opacity="0.32"/>
+<path d="M 50 50 L 72 22 A 35 35 0 0 1 82 36 Z" fill="#ffffff" opacity="0.22"/>
+<path d="M 50 50 L 28 78 A 35 35 0 0 1 18 64 Z" fill="#ffffff" opacity="0.22"/>
+<path d="M 50 50 L 22 28 A 35 35 0 0 1 36 18 Z" fill="#000000" opacity="0.42"/>
+<path d="M 50 50 L 78 72 A 35 35 0 0 1 64 82 Z" fill="#000000" opacity="0.42"/>
 </g>
 <circle cx="50" cy="50" r="32.2" fill="#181b21" fill-opacity="0.01" filter="url(#cfgInnerSunken)"/>
 <path d="M27.2 27.2 A32.2 32.2 0 0 1 43 18.7" fill="none" stroke="#050608" stroke-width="1.05" opacity=".72"/>
 <path d="M57 81.2 A32.2 32.2 0 0 0 73 72.8" fill="none" stroke="#e2e8f0" stroke-width=".8" opacity=".38"/>
 <g transform="translate(50 50)">
   <g class="cfg-gear">
-    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#07080a" transform="translate(0.6 1.0)" opacity="0.85"/>
-    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#1e222a" stroke="#d8b4fe" stroke-width="2.1" stroke-linejoin="round" filter="url(#cfgPurpleGlow)"/>
+    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#111318" filter="url(#cfgInnerSunken)" stroke="rgba(255,255,255,0.16)" stroke-width="0.7" transform="translate(0.35 0.45)"/>
+    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#111318" stroke="#d8b4fe" stroke-width="1.9" stroke-linejoin="round" filter="url(#cfgPurpleGlow)"/>
     <circle cx="0" cy="0" r="6.8" fill="#0a0c10" stroke="#d8b4fe" stroke-width="2.1" filter="url(#cfgPurpleGlow)"/>
     <circle cx="0" cy="0" r="5.2" fill="#12141a" stroke="#050608" stroke-width="1.2"/>
   </g>
@@ -1627,6 +1629,7 @@
 <linearGradient id="cfgMiniChrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="14%" stop-color="#f8fafc"/><stop offset="34%" stop-color="#94a3b8"/><stop offset="62%" stop-color="#1e222b"/><stop offset="84%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#111318"/></linearGradient>
 <linearGradient id="cfgMiniScrewMetal" x1="10%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#4b5262"/><stop offset="48%" stop-color="#303642"/><stop offset="100%" stop-color="#181b21"/></linearGradient>
 <linearGradient id="cfgMiniBrushed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2d323c"/><stop offset="50%" stop-color="#181b21"/><stop offset="100%" stop-color="#0b0d10"/></linearGradient>
+<filter id="cfgMiniSoftBlur"><feGaussianBlur stdDeviation="4.2"/></filter>
 <filter id="cfgMiniInnerSunken" x="-20%" y="-20%" width="140%" height="140%">
   <feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
   <feGaussianBlur stdDeviation="2.8"/>
@@ -1651,19 +1654,20 @@
 <circle cx="83.5" cy="83.5" r="6.2" fill="#07080a" stroke="#2b303a" stroke-width=".8"/><circle cx="83.5" cy="83.5" r="4.5" fill="url(#cfgMiniScrewMetal)"/><path d="M83.5 81.1 85.58 82.3 85.58 84.7 83.5 85.9 81.42 84.7 81.42 82.3Z" fill="#060709" stroke="#64748b" stroke-width=".6"/></g>
 <circle cx="82.5" cy="17.5" r="4.2" fill="#08090c" stroke="#333945" stroke-width=".8"/><circle cx="82.5" cy="17.5" r="3.2" fill="#f97316" opacity=".35"/><circle cx="82.5" cy="17.5" r="2.1" fill="url(#cfgMiniAmber)"/>
 <circle cx="50" cy="50" r="39.5" fill="#0b0d11" filter="url(#cfgMiniDrop)"/><circle cx="50" cy="50" r="35.5" fill="none" stroke="url(#cfgMiniChrome)" stroke-width="6.5" filter="url(#cfgMiniDrop)"/><circle cx="50" cy="50" r="32.2" fill="none" stroke="#07080a" stroke-width="1.3"/><g clip-path="url(#cfgMiniDiscClip)">
+<g filter="url(#cfgMiniSoftBlur)">
 <circle cx="50" cy="50" r="32.2" fill="url(#cfgMiniBrushed)"/>
-<path d="M 50 50 L 72 22 A 35 35 0 0 1 82 36 Z" fill="#ffffff" opacity="0.13"/>
-<path d="M 50 50 L 28 78 A 35 35 0 0 1 18 64 Z" fill="#ffffff" opacity="0.13"/>
-<path d="M 50 50 L 22 28 A 35 35 0 0 1 36 18 Z" fill="#000000" opacity="0.32"/>
-<path d="M 50 50 L 78 72 A 35 35 0 0 1 64 82 Z" fill="#000000" opacity="0.32"/>
+<path d="M 50 50 L 72 22 A 35 35 0 0 1 82 36 Z" fill="#ffffff" opacity="0.22"/>
+<path d="M 50 50 L 28 78 A 35 35 0 0 1 18 64 Z" fill="#ffffff" opacity="0.22"/>
+<path d="M 50 50 L 22 28 A 35 35 0 0 1 36 18 Z" fill="#000000" opacity="0.42"/>
+<path d="M 50 50 L 78 72 A 35 35 0 0 1 64 82 Z" fill="#000000" opacity="0.42"/>
 </g>
 <circle cx="50" cy="50" r="32.2" fill="#181b21" fill-opacity="0.01" filter="url(#cfgMiniInnerSunken)"/>
 <path d="M27.2 27.2 A32.2 32.2 0 0 1 43 18.7" fill="none" stroke="#050608" stroke-width="1.05" opacity=".72"/>
 <path d="M57 81.2 A32.2 32.2 0 0 0 73 72.8" fill="none" stroke="#e2e8f0" stroke-width=".8" opacity=".38"/>
 <g transform="translate(50 50)">
   <g class="cfg-gear">
-    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#07080a" transform="translate(0.6 1.0)" opacity="0.85"/>
-    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#1e222a" stroke="#d8b4fe" stroke-width="2.1" stroke-linejoin="round" filter="url(#cfgMiniPurpleGlow)"/>
+    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#111318" filter="url(#cfgMiniInnerSunken)" stroke="rgba(255,255,255,0.16)" stroke-width="0.7" transform="translate(0.35 0.45)"/>
+    <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#111318" stroke="#d8b4fe" stroke-width="1.9" stroke-linejoin="round" filter="url(#cfgMiniPurpleGlow)"/>
     <circle cx="0" cy="0" r="6.8" fill="#0a0c10" stroke="#d8b4fe" stroke-width="2.1" filter="url(#cfgMiniPurpleGlow)"/>
     <circle cx="0" cy="0" r="5.2" fill="#12141a" stroke="#050608" stroke-width="1.2"/>
   </g>
