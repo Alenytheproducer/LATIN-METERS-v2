@@ -2054,9 +2054,7 @@
     });
     var truePeakIdle=byId('truePeakReadout');
     if(truePeakIdle){truePeakIdle.textContent=formatDb(maxTruePeakDb,' dBTP');truePeakIdle.style.color='#555966';truePeakIdle.style.textShadow='none';truePeakIdle.classList.remove('meter-over');}
-    ['mPurpL','mMainL','mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),0,'#555966');});
-    paintMiniBar(byId('miniBarL'),0,'#555966');
-    paintMiniBar(byId('miniBarR'),0,'#555966');
+    // Las barras se apagan mediante smoothMeterLevel() en el bucle RAF.
     var status=byId('mini-mix-status');
     if(status){
       var modeLabel=byId('gbModeLabel');
@@ -2797,7 +2795,7 @@
     var meterReleaseStartL=meterSmoothL,meterReleaseStartR=meterSmoothR;
     tonalReleaseStartValues=tonalDisplayDeviations.slice();tonalReleaseValues=tonalReleaseStartValues.slice();tonalReleaseDuration=1.5;tonalReleaseElapsed=0;
     if(frameId)cancelAnimationFrame(frameId);frameId=0;
-    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;})||(analyzerSmoothValues&&analyzerSmoothValues.some(function(v){return v>-80;}))||(analyzerPeakValues&&analyzerPeakValues.some(function(v){return v>-80;}));
+    if(spectrumReleaseFrameId)cancelAnimationFrame(spectrumReleaseFrameId);spectrumReleaseFrameId=0;spectrumReleaseActive=!!(spectrumSmooth&&spectrumSmooth.length)||meterSmoothL>0.001||meterSmoothR>0.001||maxTruePeakDb>-119.5||tonalReleaseValues.some(function(v){return Math.abs(v)>0.05;})||(analyzerSmoothValues&&analyzerSmoothValues.some(function(v){return v>-80;}))||(analyzerPeakValues&&analyzerPeakValues.some(function(v){return v>-80;}));
     if(stream)stream.getTracks().forEach(function(track){track.stop();});
     if(audioFilePlayer){audioFilePlayer.pause();audioFilePlayer.onended=null;}
     if(source){try{source.disconnect();}catch(e){}}
@@ -2846,12 +2844,13 @@
     }
     if(tonalSettled){var tonalStatus=byId('tonalStatus');if(tonalStatus){tonalStatus.textContent='SIN SEÑAL';tonalStatus.style.color='#9CA3AF';tonalStatus.style.borderColor='#9CA3AF';tonalStatus.style.background='#9CA3AF14';tonalStatus.style.boxShadow='none';}}
     meterSmoothL=smoothMeterLevel(0,meterSmoothL,dt);meterSmoothR=smoothMeterLevel(0,meterSmoothR,dt);
+    var releaseTpAlpha=1-Math.exp(-dt/0.2);maxTruePeakDb+=(-120-maxTruePeakDb)*releaseTpAlpha;truePeakDb+=(-120-truePeakDb)*releaseTpAlpha;
     ['mPurpL','mMainL'].forEach(function(id){paintStrip(byId(id),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));});
     ['mMainR','mPurpR'].forEach(function(id){paintStrip(byId(id),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));});
     paintMiniBar(byId('miniBarL'),meterSmoothL,rmsRangeBarColor(window.currentRmsDb));paintMiniBar(byId('miniBarR'),meterSmoothR,rmsRangeBarColor(window.currentRmsDb));
     setLoudnessIdleState(true);
     var analyzerSettled=(!analyzerSmoothValues||analyzerSmoothValues.every(function(v){return v<=-80;}))&&(!analyzerPeakValues||analyzerPeakValues.every(function(v){return v<=-80;}));
-    if(tonalSettled&&meterSmoothL===0&&meterSmoothR===0&&analyzerSettled&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;}))&&(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.every(function(v){return v===0;})))spectrumReleaseActive=false;
+    if(tonalSettled&&meterSmoothL<0.001&&meterSmoothR<0.001&&maxTruePeakDb<=-119.5&&analyzerSettled&&(!spectrumSmooth||spectrumSmooth.every(function(v){return v<=-119.5;}))&&(!drawMiniWave.miniWaveHistory||drawMiniWave.miniWaveHistory.every(function(v){return v===0;})))spectrumReleaseActive=false;
     if(spectrumReleaseActive)spectrumReleaseFrameId=requestAnimationFrame(releaseSpectrumLoop);else spectrumReleaseFrameId=0;
   }
   function loop() {
