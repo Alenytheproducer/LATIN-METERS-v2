@@ -3126,7 +3126,7 @@ function renderTargets(){
 function renderGenreList(){
   head.textContent='ELIGE GENERO '+(genreCursor+1)+'/'+genres.length;head.style.fontSize='6.3px';head.style.marginBottom='1px';
   lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
-  lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gap='1px 3px';lines[0].style.rowGap='1px';lines[0].style.columnGap='3px';lines[0].style.fontSize='5.5px';lines[0].style.lineHeight='1.05';
+  lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gridTemplateRows='repeat('+Math.ceil(genres.length/2)+',auto)';lines[0].style.gridAutoFlow='column';lines[0].style.gap='1px 3px';lines[0].style.rowGap='1px';lines[0].style.columnGap='3px';lines[0].style.fontSize='5.5px';lines[0].style.lineHeight='1.05';
   genres.forEach((name,index)=>{
     const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
     button.textContent=(index===genreCursor?'▶ ':'  ')+(name==='SALSA / TROPICAL'?'SALSA/TROP.':name);
