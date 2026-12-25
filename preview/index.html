@@ -3306,74 +3306,118 @@ applySelection();
     ctx.save();ctx.scale(2,2);
     var c=128,TAU=Math.PI*2;
     ctx.clearRect(0,0,256,256);
-    function ring(radius,width,stroke,shadow,blur,offsetY){
-      ctx.save();ctx.beginPath();ctx.arc(c,c,radius,0,TAU);ctx.lineWidth=width;ctx.strokeStyle=stroke;
-      if(shadow){ctx.shadowColor=shadow;ctx.shadowBlur=blur||0;ctx.shadowOffsetY=offsetY||0;}
-      ctx.stroke();ctx.restore();
-    }
-    // Tres tubos de neón a radio 198px, con huecos diagonales.
-    var arcs=[[-142,-38],[-38,38],[38,218]];
+
+    // Tres arcos independientes hundidos en el chasis; radios en escala 512x512.
+    var arcs=[[-2.32,-0.82],[-0.35,0.42],[0.90,3.49]];
     arcs.forEach(function(pair){
-      var a=pair[0]*Math.PI/180,b=pair[1]*Math.PI/180;
-      // Corte fresado ceñido al contorno: bisel, canal y sombra superior.
+      var a=pair[0],b=pair[1];
       ctx.save();ctx.lineCap='round';
-      ctx.beginPath();ctx.arc(c,c,99,a,b);ctx.lineWidth=7.5/2;ctx.strokeStyle='rgba(255,255,255,0.17)';ctx.shadowBlur=0;ctx.shadowOffsetY=.5;ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,99,a,b);ctx.lineWidth=6.5/2;ctx.strokeStyle='#07060a';ctx.shadowOffsetY=0;ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,99,a,b);ctx.lineWidth=5/2;ctx.strokeStyle='rgba(0,0,0,0.95)';ctx.shadowOffsetY=-.5;ctx.stroke();
+      // a) Bisel metálico inferior del corte, desplazado Y +1.5px.
+      ctx.beginPath();ctx.arc(c,c,98,a,b);ctx.lineWidth=8.5/2;
+      ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.shadowBlur=0;ctx.shadowOffsetY=1.5/2;ctx.stroke();
+      // b) Canal excavado oscuro.
+      ctx.beginPath();ctx.arc(c,c,98,a,b);ctx.lineWidth=7.5/2;
+      ctx.strokeStyle='#060509';ctx.shadowOffsetY=0;ctx.stroke();
+      // c) Sombra interna del techo, desplazada Y -1.5px.
+      ctx.beginPath();ctx.arc(c,c,98,a,b);ctx.lineWidth=5.5/2;
+      ctx.strokeStyle='rgba(0,0,0,0.98)';ctx.shadowOffsetY=-1.5/2;ctx.stroke();
+      // d) Tubo morado encendido y núcleo central brillante.
+      ctx.shadowOffsetY=0;ctx.beginPath();ctx.arc(c,c,98,a,b);ctx.lineWidth=3.4/2;
+      ctx.strokeStyle='#a838ff';ctx.shadowBlur=11/2;ctx.shadowColor='rgba(176,66,255,0.9)';ctx.stroke();
+      ctx.shadowBlur=0;ctx.beginPath();ctx.arc(c,c,98,a,b);ctx.lineWidth=1.3/2;
+      ctx.strokeStyle='#f5dcff';ctx.stroke();
       ctx.restore();
-      // Tubo morado y núcleo luminoso.
-      ctx.save();ctx.beginPath();ctx.arc(c,c,99,a,b);ctx.lineCap='round';ctx.lineWidth=3.2/2;ctx.strokeStyle='#a938ff';ctx.shadowBlur=9/2;ctx.shadowColor='rgba(175, 65, 255, 0.85)';ctx.stroke();
-      ctx.shadowBlur=0;ctx.beginPath();ctx.arc(c,c,99,a,b);ctx.lineWidth=1.2/2;ctx.strokeStyle='#f2d6ff';ctx.stroke();ctx.restore();
     });
-    // Pernos Allen hundidos en los huecos exteriores (radio final 21px).
-    [[42,61],[214,195]].forEach(function(pt){
+
+    // Dos pernos Allen: cavidad hundida, anillo biselado y hexágono interior.
+    [[40,59],[216,197]].forEach(function(pt){
       var x=pt[0],y=pt[1];ctx.save();
-      var well=ctx.createRadialGradient(x-4,y-5,.5,x,y,10.5);
-      well.addColorStop(0,'#020305');well.addColorStop(.62,'#080b10');well.addColorStop(.86,'#171c25');well.addColorStop(1,'#59616e');
-      ctx.beginPath();ctx.arc(x,y,10.5,0,TAU);ctx.fillStyle=well;ctx.fill();
-      ctx.beginPath();ctx.arc(x,y,10.5,0,TAU);ctx.strokeStyle='rgba(0,0,0,.98)';ctx.lineWidth=1;ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y,9.8,.16,Math.PI-.16);ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=.8;ctx.stroke();
-      var head=ctx.createLinearGradient(x-7,y-8,x+8,y+9);head.addColorStop(0,'#89919e');head.addColorStop(.42,'#59616e');head.addColorStop(1,'#202630');
-      ctx.beginPath();ctx.arc(x,y,7.5,0,TAU);ctx.fillStyle=head;ctx.fill();
-      ctx.beginPath();ctx.arc(x,y,7.5,0,TAU);ctx.strokeStyle='#10141b';ctx.lineWidth=.8;ctx.stroke();
+      var well=ctx.createRadialGradient(x-5,y-6,1,x,y,13);
+      well.addColorStop(0,'#020305');well.addColorStop(.62,'#080b10');
+      well.addColorStop(.86,'#171c25');well.addColorStop(1,'#050609');
+      ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.fillStyle=well;ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,13,0,TAU);ctx.lineWidth=1.1;
+      ctx.strokeStyle='rgba(0,0,0,0.98)';ctx.stroke();
+      var bevel=ctx.createLinearGradient(x-10,y-11,x+11,y+12);
+      bevel.addColorStop(0,'#e1e5eb');bevel.addColorStop(.28,'#858e9c');
+      bevel.addColorStop(.58,'#424a57');bevel.addColorStop(1,'#11151c');
+      ctx.beginPath();ctx.arc(x,y,11.8,0,TAU);ctx.lineWidth=1.8;
+      ctx.strokeStyle=bevel;ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,10.8,-2.65,-.45);
+      ctx.lineWidth=.8;ctx.strokeStyle='rgba(255,255,255,.42)';ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,8.2,0,TAU);
+      ctx.fillStyle='#202630';ctx.fill();
       ctx.beginPath();
-      for(var k=0;k<6;k++){var ang=-Math.PI/2+k*TAU/6,xx=x+Math.cos(ang)*4.1,yy=y+Math.sin(ang)*4.1;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
-      ctx.closePath();ctx.fillStyle='#030507';ctx.fill();ctx.strokeStyle='#8992a1';ctx.lineWidth=.85;ctx.stroke();ctx.restore();
+      for(var k=0;k<6;k++){
+        var ang=-Math.PI/2+k*TAU/6,xx=x+Math.cos(ang)*5.5,yy=y+Math.sin(ang)*5.5;
+        if(k===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+      }
+      ctx.closePath();ctx.fillStyle='#0d0e12';ctx.fill();
+      ctx.strokeStyle='rgba(145,154,168,.55)';ctx.lineWidth=.55;ctx.stroke();
+      ctx.restore();
     });
-    // LED ámbar hundido, con resplandor naranja localizado.
+
+    // LED ámbar superior derecho con halo difuso de 34px.
     ctx.save();
-    var glow=ctx.createRadialGradient(214,61,.5,214,61,6.5);
-    glow.addColorStop(0,'rgba(255,145,50,0.32)');glow.addColorStop(1,'rgba(255,145,50,0)');
-    ctx.globalCompositeOperation='screen';ctx.fillStyle=glow;ctx.beginPath();ctx.arc(214,61,6.5,0,TAU);ctx.fill();ctx.restore();
-    ctx.save();ctx.beginPath();ctx.arc(214,61,3.25,0,TAU);ctx.fillStyle='#050608';ctx.fill();
-    ctx.beginPath();ctx.arc(214,61,2.9,0,TAU);ctx.strokeStyle='rgba(255,255,255,.24)';ctx.lineWidth=.65;ctx.stroke();
-    var led=ctx.createRadialGradient(213,60,.35,214,61,2.8);led.addColorStop(0,'#ffd499');led.addColorStop(1,'#e66815');
-    ctx.beginPath();ctx.arc(214,61,2.55,0,TAU);ctx.fillStyle=led;ctx.shadowColor='rgba(255,145,50,.55)';ctx.shadowBlur=2.5;ctx.fill();ctx.restore();
-    // Aro cromado: borde exterior ~168px y sombra de contacto hasta ~175px.
+    var glow=ctx.createRadialGradient(216,59,0,216,59,17);
+    glow.addColorStop(0,'rgba(255,145,55,0.35)');
+    glow.addColorStop(1,'rgba(255,145,55,0)');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(216,59,17,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(216,59,5.5,0,TAU);
+    ctx.fillStyle='#111216';ctx.fill();
+    ctx.beginPath();ctx.arc(216,59,5.5,0,TAU);
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=.7;ctx.stroke();
+    var led=ctx.createRadialGradient(214.8,57.8,.5,216,59,3.75);
+    led.addColorStop(0,'#ffe0a8');led.addColorStop(1,'#e06212');
+    ctx.beginPath();ctx.arc(216,59,3.75,0,TAU);
+    ctx.fillStyle=led;ctx.shadowColor='rgba(255,145,55,.45)';ctx.shadowBlur=2.5;ctx.fill();
+    ctx.restore();
+
+    // Aro cromado exterior: termina en radio 164px; contacto hasta 172px.
     ctx.save();ctx.beginPath();ctx.arc(c,c,82,0,TAU);ctx.lineWidth=4;
     var chrome=ctx.createLinearGradient(47,45,207,210);
-    chrome.addColorStop(0,'#ffffff');chrome.addColorStop(.24,'#9ca3af');chrome.addColorStop(.52,'#22262f');chrome.addColorStop(.78,'#dce2ec');chrome.addColorStop(1,'#14171d');
-    ctx.strokeStyle=chrome;ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=3.5;ctx.shadowOffsetY=1.5;ctx.stroke();ctx.restore();
-    ring(85,2.5,'rgba(0,0,0,.88)');ring(82,1.5,'rgba(255,255,255,.22)');ring(80,3,'#090c12');
-    var bevel=ctx.createLinearGradient(50,48,205,205);bevel.addColorStop(0,'#f8fafc');bevel.addColorStop(.35,'#87909d');bevel.addColorStop(.68,'#242a34');bevel.addColorStop(1,'#050608');ring(76,3,bevel);
-    // Disco de acero central y textura radial anisotrópica.
+    chrome.addColorStop(0,'#ffffff');chrome.addColorStop(.24,'#9ca3af');
+    chrome.addColorStop(.52,'#22262f');chrome.addColorStop(.78,'#dce2ec');
+    chrome.addColorStop(1,'#14171d');
+    ctx.strokeStyle=chrome;ctx.shadowColor='rgba(0,0,0,.95)';
+    ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.stroke();ctx.restore();
+    function ring(radius,width,stroke){
+      ctx.save();ctx.beginPath();ctx.arc(c,c,radius,0,TAU);
+      ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke();ctx.restore();
+    }
+    ring(86,2.5,'rgba(0,0,0,.88)');
+    ring(82,1.5,'rgba(255,255,255,.22)');
+    ring(80,3,'#090c12');
+    var bevel=ctx.createLinearGradient(50,48,205,205);
+    bevel.addColorStop(0,'#f8fafc');bevel.addColorStop(.35,'#87909d');
+    bevel.addColorStop(.68,'#242a34');bevel.addColorStop(1,'#050608');
+    ring(76,3,bevel);
+
+    // Disco central de acero y acabado radial existente.
     ctx.save();ctx.beginPath();ctx.arc(c,c,78,0,TAU);ctx.clip();
-    var steel=ctx.createRadialGradient(94,86,3,128,128,82);steel.addColorStop(0,'#9ca3af');steel.addColorStop(.55,'#6d7480');steel.addColorStop(1,'#3e4450');
-    ctx.fillStyle=steel;ctx.fillRect(48,48,160,160);
+    var steel=ctx.createRadialGradient(94,86,3,128,128,82);
+    steel.addColorStop(0,'#9ca3af');steel.addColorStop(.55,'#6d7480');
+    steel.addColorStop(1,'#3e4450');ctx.fillStyle=steel;ctx.fillRect(48,48,160,160);
     for(var ray=0;ray<720;ray++){
       var angle=ray*TAU/720,alpha=.03+((ray*37)%41)/1000,inner=20+(ray%7)*1.1;
-      ctx.beginPath();ctx.moveTo(c+Math.cos(angle)*inner,c+Math.sin(angle)*inner);ctx.lineTo(c+Math.cos(angle)*78,c+Math.sin(angle)*78);
-      ctx.strokeStyle=ray%2?'rgba(255,255,255,'+alpha+')':'rgba(5,7,11,'+alpha+')';ctx.lineWidth=ray%9===0?.65:.32;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(c+Math.cos(angle)*inner,c+Math.sin(angle)*inner);
+      ctx.lineTo(c+Math.cos(angle)*78,c+Math.sin(angle)*78);
+      ctx.strokeStyle=ray%2?'rgba(255,255,255,'+alpha+')':'rgba(5,7,11,'+alpha+')';
+      ctx.lineWidth=ray%9===0?.65:.32;ctx.stroke();
     }
     ctx.save();ctx.translate(c,c);ctx.rotate(-Math.PI/4);
-    var beam=ctx.createLinearGradient(-78,0,78,0);beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(.5,'rgba(255,255,255,.18)');beam.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=beam;ctx.fillRect(-78,-10,156,20);ctx.restore();
+    var beam=ctx.createLinearGradient(-78,0,78,0);
+    beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(.5,'rgba(255,255,255,.18)');
+    beam.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=beam;ctx.fillRect(-78,-10,156,20);ctx.restore();
     ctx.save();ctx.translate(c,c);ctx.rotate(Math.PI/4);
-    var dark=ctx.createLinearGradient(-78,0,78,0);dark.addColorStop(0,'rgba(0,0,0,0)');dark.addColorStop(.5,'rgba(4,5,8,.24)');dark.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=dark;ctx.fillRect(-78,-8,156,16);ctx.restore();
-    var shade=ctx.createRadialGradient(83,79,4,128,128,82);shade.addColorStop(.48,'rgba(4,5,7,0)');shade.addColorStop(.83,'rgba(4,5,7,.20)');shade.addColorStop(1,'rgba(4,5,7,.82)');
-    ctx.fillStyle=shade;ctx.fillRect(48,48,160,160);ctx.restore();
-    ring(78,1.2,'rgba(5,6,8,.8)');ctx.restore();
+    var dark=ctx.createLinearGradient(-78,0,78,0);
+    dark.addColorStop(0,'rgba(0,0,0,0)');dark.addColorStop(.5,'rgba(4,5,8,.24)');
+    dark.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=dark;ctx.fillRect(-78,-8,156,16);ctx.restore();
+    var shade=ctx.createRadialGradient(83,79,4,128,128,82);
+    shade.addColorStop(.48,'rgba(4,5,7,0)');shade.addColorStop(.83,'rgba(4,5,7,.20)');
+    shade.addColorStop(1,'rgba(4,5,7,.82)');ctx.fillStyle=shade;ctx.fillRect(48,48,160,160);
+    ctx.restore();ring(78,1.2,'rgba(5,6,8,.8)');
+    ctx.restore();
   }
   function drawCfgGear(canvas){
     if(!canvas||!canvas.getContext)return;
