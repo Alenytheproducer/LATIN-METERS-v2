@@ -1414,7 +1414,7 @@
         <button class="led-pill" id="monitorSidesNormal" type="button" aria-pressed="false"><span class="led-orb orb-purp"></span>SIDES</button>
         
         <button class="settings-btn" id="settingsBtn" type="button" title="Configuración" aria-label="Configuración">
-           <canvas class="cfg-base-cv" width="256" height="256" aria-hidden="true"></canvas><canvas class="cfg-gear-cv" width="256" height="256" aria-hidden="true"></canvas>
+           <canvas class="cfg-base-cv" width="512" height="512" aria-hidden="true"></canvas><canvas class="cfg-gear-cv" width="512" height="512" aria-hidden="true"></canvas>
          </button>
       </div>
     </div>
@@ -1625,7 +1625,7 @@
             
           </div>
           <div class="mini-vst-stack">
-            <button class="mini-settings-btn" id="miniSettingsBtn" type="button" title="Configuración" aria-label="Configuración"><canvas class="cfg-base-cv" width="256" height="256" aria-hidden="true"></canvas><canvas class="cfg-gear-cv" width="256" height="256" aria-hidden="true"></canvas></button>
+            <button class="mini-settings-btn" id="miniSettingsBtn" type="button" title="Configuración" aria-label="Configuración"><canvas class="cfg-base-cv" width="512" height="512" aria-hidden="true"></canvas><canvas class="cfg-gear-cv" width="512" height="512" aria-hidden="true"></canvas></button>
             <div class="mini-mix-ok" id="mini-mix-status">MIX: OK</div>
           </div>
         </div>
@@ -3303,6 +3303,8 @@ applySelection();
   function drawCfgBase(canvas){
     if(!canvas||!canvas.getContext)return;
     var ctx=canvas.getContext('2d');if(!ctx)return;
+    ctx.save();
+    ctx.scale(2,2);
     var c=128,TAU=Math.PI*2;
     ctx.clearRect(0,0,256,256);
     function ring(radius,width,stroke,shadow,blur,offsetY){
@@ -3310,16 +3312,46 @@ applySelection();
       if(shadow){ctx.shadowColor=shadow;ctx.shadowBlur=blur||0;ctx.shadowOffsetY=offsetY||0;}
       ctx.stroke();ctx.restore();
     }
-    // Canal mecanizado, con filo de luz en el labio inferior.
-    ring(114,11,'#060709');
-    ctx.save();ctx.beginPath();ctx.arc(c,c,119.1,0.08,Math.PI-0.08);ctx.strokeStyle='rgba(255,255,255,0.14)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
-    // Tres tubos de neón: superior, derecho e izquierdo-inferior.
+    // Tres canales fresados hundidos con bisel metálico y tubos de neón alojados.
     var arcs=[[-124,-56],[-34,34],[56,214]];
     arcs.forEach(function(pair){
       var a=pair[0]*Math.PI/180,b=pair[1]*Math.PI/180;
-      ctx.save();ctx.beginPath();ctx.arc(c,c,114,a,b);
-      ctx.strokeStyle='#c084fc';ctx.lineWidth=4.2;ctx.lineCap='round';ctx.shadowBlur=12;ctx.shadowColor='#a855f7';ctx.stroke();
-      ctx.shadowBlur=0;ctx.beginPath();ctx.arc(c,c,114,a,b);ctx.strokeStyle='#f5d0fe';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+      // 1) Bisel exterior metálico del corte.
+      ctx.save();
+      ctx.beginPath();ctx.arc(c,c,117.5,a,b);
+      var lip=ctx.createLinearGradient(0,0,0,256);
+      lip.addColorStop(0,'rgba(0,0,0,0.85)');
+      lip.addColorStop(1,'rgba(255,255,255,0.22)');
+      ctx.strokeStyle=lip;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.stroke();
+      ctx.restore();
+
+      // 2) Zanja oscura hundida.
+      ctx.save();
+      ctx.beginPath();ctx.arc(c,c,114,a,b);
+      ctx.strokeStyle='#050608';ctx.lineWidth=8.5;ctx.lineCap='round';
+      ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.shadowColor='#000';
+      ctx.stroke();ctx.restore();
+
+      // 3) Recorte interior de la zanja, incluidos los extremos redondeados.
+      ctx.save();
+      var outer=118.25,inner=109.75;
+      ctx.beginPath();
+      ctx.arc(c,c,outer,a,b,false);
+      ctx.arc(c,c,inner,b,a,true);
+      ctx.closePath();
+      [a,b].forEach(function(angle){
+        var ex=c+Math.cos(angle)*114,ey=c+Math.sin(angle)*114;
+        ctx.moveTo(ex+4.25,ey);
+        ctx.arc(ex,ey,4.25,0,TAU);
+      });
+      ctx.clip();
+      ctx.beginPath();ctx.arc(c,c,114,a,b);
+      ctx.strokeStyle='#b86bff';ctx.lineWidth=3.2;ctx.lineCap='round';
+      ctx.shadowBlur=7;ctx.shadowColor='#9333ea';ctx.stroke();
+      ctx.shadowBlur=0;
+      ctx.beginPath();ctx.arc(c,c,114,a,b);
+      ctx.strokeStyle='#e9d5ff';ctx.lineWidth=1.1;ctx.lineCap='round';ctx.stroke();
+      ctx.restore();
     });
     // Pernos Allen hundidos.
     [[32,32],[224,224]].forEach(function(pt){
@@ -3372,10 +3404,13 @@ applySelection();
     ctx.fillStyle=shade;ctx.fillRect(48,48,160,160);
     ctx.restore();
     ring(78,1.2,'rgba(5,6,8,.8)');
+    ctx.restore();
   }
   function drawCfgGear(canvas){
     if(!canvas||!canvas.getContext)return;
     var ctx=canvas.getContext('2d');if(!ctx)return;
+    ctx.save();
+    ctx.scale(2,2);
     var c=128,TAU=Math.PI*2;
     ctx.clearRect(0,0,256,256);
     function gearPath(){
@@ -3404,6 +3439,7 @@ applySelection();
     ctx.beginPath();ctx.arc(c,c,16,0,TAU);ctx.fillStyle=hub;ctx.fill();
     ctx.beginPath();ctx.arc(c,c,16,0,TAU);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;ctx.stroke();
     ctx.beginPath();ctx.arc(124,123,9,-2.6,-.55);ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+    ctx.restore();
   }
   function renderCfgCanvases(){
     document.querySelectorAll('.settings-btn, .mini-settings-btn').forEach(function(button){
