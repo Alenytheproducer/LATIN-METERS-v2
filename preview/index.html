@@ -1295,6 +1295,31 @@
   .gb-lcd-screen .gb-screen-line { font-size: 6.0px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
   .gb-screen.gb-night, .gb-screen.gb-night * { color: #a8f3c2 !important; text-shadow: 0 0 6px rgba(168, 243, 194, 0.35) !important; }
   .gb-screen.gb-off, .gb-screen.gb-off * { color: #26302a !important; text-shadow: none !important; }
+
+
+/* LATIN BOY · restauración de altura LCD y equilibrio vertical */
+.gb-lcd-screen {
+  flex: 0 0 106px !important;
+  height: 106px !important;
+  min-height: 106px !important;
+  max-height: 106px !important;
+  padding: 6px 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.gb-lcd-screen .gb-screen-head {
+  font-size: 6.8px !important;
+  line-height: 1.15 !important;
+  margin: 0 0 4px 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+.gb-lcd-screen .gb-screen-separator {
+  margin: 0 0 5px 0 !important;
+}
 </style>
 </head>
 <body>
@@ -3126,14 +3151,14 @@ function renderTargets(){
   head.textContent=key+' '+stage;head.style.fontSize='7.0px';head.style.lineHeight='1.15';head.style.margin='0 0 4px 0';head.style.whiteSpace='nowrap';head.style.overflow='hidden';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0.6px 0.6px 0 rgba(15, 56, 15, 0.28)';
   lines[0].innerHTML='';lines[0].style.display='flex';lines[0].style.flex='1';lines[0].style.flexDirection='column';lines[0].style.justifyContent='space-between';lines[0].style.minHeight='0';lines[0].style.width='100%';lines[0].style.margin='0';lines[0].style.padding='0';lines[0].style.whiteSpace='normal';lines[0].style.overflow='hidden';lines[0].style.gap='0';
   const metricValues=['RMS: '+fmt(limits.rmsMin)+' A '+fmt(limits.rmsMax)+' DB','LUFS: '+fmt(limits.lufsMin)+' A '+fmt(limits.lufsMax),'PEAK: '+Number(limits.peakMax).toFixed(2)+' DBFS','TRUE PEAK: '+Number(limits.tpMax).toFixed(2)+' DBTP','DYNAMIC: '+fmt(limits.plrMin)+' A '+fmt(limits.plrMax)+' DB'];
-  metricValues.forEach(value=>{const row=document.createElement('span');row.textContent=value;row.style.cssText='display:block;flex:0 0 auto;min-width:0;width:100%;margin:0;padding:0;font:900 6.2px/1.15 "Consolas","Courier New",monospace;letter-spacing:-.45px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left';lines[0].appendChild(row);});
+  metricValues.forEach(value=>{const row=document.createElement('span');row.textContent=value;row.style.cssText='display:flex;flex:1 1 auto;align-items:center;min-width:0;width:100%;margin:0;padding:0;font:900 6.1px/1.1 "Consolas","Courier New",monospace;letter-spacing:-.45px;font-size:6.1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left';lines[0].appendChild(row);});
   for(let i=1;i<4;i++)hideLine(i);
   showSeparators(true,false);if(separators[0])separators[0].style.margin='0 0 5px 0';
 }
 function renderGenreList(){
   const selectedGenre=genres[genreCursor];head.textContent='ELEGIR > '+(selectedGenre==='HIP HOP'?'HIP-HOP':selectedGenre);head.style.fontSize='7.0px';head.style.lineHeight='1.15';head.style.margin='0 0 4px 0';head.style.whiteSpace='nowrap';head.style.overflow='hidden';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0.6px 0.6px 0 rgba(15, 56, 15, 0.28)';
   const genreLineStyle=getComputedStyle(lines[1]);
-  lines[0].innerHTML='';lines[0].style.display='grid';lines[0].style.flex='1';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gridTemplateRows='repeat(9, 1fr)';lines[0].style.gridAutoFlow='column';lines[0].style.alignItems='center';lines[0].style.columnGap='4px';lines[0].style.rowGap='0';lines[0].style.gap='0 4px';lines[0].style.minHeight='0';lines[0].style.width='100%';lines[0].style.margin='0';lines[0].style.padding='0';lines[0].style.whiteSpace='normal';lines[0].style.overflow='hidden';
+  lines[0].innerHTML='';lines[0].style.flex='1 1 auto';lines[0].style.minHeight='0';lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gridTemplateRows='repeat(9, 1fr)';lines[0].style.gridAutoFlow='column';lines[0].style.alignItems='center';lines[0].style.columnGap='4px';lines[0].style.rowGap='0';lines[0].style.gap='0 4px';lines[0].style.minHeight='0';lines[0].style.width='100%';lines[0].style.margin='0';lines[0].style.padding='0';lines[0].style.whiteSpace='normal';lines[0].style.overflow='hidden';
   genres.forEach((name,index)=>{const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);button.textContent=(index===genreCursor?'▶ ':'  ')+(name==='SALSA / TROPICAL'?'SALSA/TROP.':name==='HIP HOP'?'HIP-HOP':name);button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0 3px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:700 5.9px/1.1 "Silkscreen",monospace;letter-spacing:-.35px;cursor:pointer;appearance:none;-webkit-appearance:none;background:'+(index===genreCursor?(light===0?'#d5e879':light===1?'#24485e':'#111614'):'transparent');button.style.fontSize='5.9px';button.style.lineHeight='1.1';button.style.padding='0 3px';button.style.fontFamily=genreLineStyle.fontFamily;button.style.textShadow=genreLineStyle.textShadow;button.style.color=light===0?(index===genreCursor?'#0b2508':'#0f380f'):light===1?(index===genreCursor?'#ffffff':'#a8f3c2'):(index===genreCursor?'#36453c':'#26302a');lines[0].appendChild(button);});
   for(let i=1;i<4;i++)hideLine(i);
   showSeparators(true,false);if(separators[0])separators[0].style.margin='0 0 5px 0';
