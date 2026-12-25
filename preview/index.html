@@ -2189,6 +2189,7 @@
       drawMiniWave.miniWaveHistory=new Array(historyLength).fill(0);
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
+    if(!Number.isFinite(drawMiniWave.miniWaveEnvelopeAmp))drawMiniWave.miniWaveEnvelopeAmp=0;
     var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===4);
     var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
     var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks;
@@ -2212,8 +2213,19 @@
         }
       }
       if(subBlockPeaks&&subBlockPeaks.length>historyStep&&subBlockPeaks[historyStep]<=0.002)signedSample=0;
+      var targetAmp=Math.abs(signedSample);
+      if(targetAmp>0.002){
+        if(targetAmp>drawMiniWave.miniWaveEnvelopeAmp){
+          drawMiniWave.miniWaveEnvelopeAmp+=(targetAmp-drawMiniWave.miniWaveEnvelopeAmp)*0.45;
+        }else{
+          drawMiniWave.miniWaveEnvelopeAmp+=(targetAmp-drawMiniWave.miniWaveEnvelopeAmp)*0.25;
+        }
+      }else{
+        drawMiniWave.miniWaveEnvelopeAmp*=0.86;
+        if(drawMiniWave.miniWaveEnvelopeAmp<0.002)drawMiniWave.miniWaveEnvelopeAmp=0;
+      }
       miniWaveHistory.shift();
-      miniWaveHistory.push(signedSample);
+      miniWaveHistory.push(drawMiniWave.miniWaveEnvelopeAmp);
     }
     drawMiniWave.pendingSubBlockPeaks=null;
     ctx.clearRect(0,0,w,h);
