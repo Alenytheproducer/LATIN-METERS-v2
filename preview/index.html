@@ -1289,6 +1289,7 @@
   #settingsPopover button:focus-visible,#settingsPopover input:focus-visible { outline:2px solid #C86BFF; outline-offset:2px; }
 
   .gb-lcd-screen, .gb-lcd-screen * { font-family: 'Silkscreen', 'Consolas', monospace; text-shadow: 0 1px 0 rgba(213, 232, 121, 0.45); }
+  .gb-lcd-screen .gb-screen-head { font-family: 'Silkscreen', 'Consolas', monospace; color: #0f380f; text-shadow: 0 1px 0 rgba(213, 232, 121, 0.45); }
 </style>
 </head>
 <body>
@@ -3117,7 +3118,7 @@ const recipes={
 };
 function renderTargets(){
   const key=genres[genre],limits=targets[key][stage];
-  head.textContent=key+' '+stage;head.style.fontSize='6.4px';
+  head.textContent=key+' '+stage;head.style.fontSize='6.4px';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0 1px 0 rgba(213, 232, 121, 0.45)';
   lines.forEach(line=>line.style.fontSize='6.2px');
   showLine(0,'LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax),false);
   showLine(1,'RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax),false);
@@ -3126,7 +3127,7 @@ function renderTargets(){
   showSeparators(true,true);
 }
 function renderGenreList(){
-  const selectedGenre=genres[genreCursor];head.textContent='ELEGIR › '+(selectedGenre==='HIP HOP'?'HIP-HOP':selectedGenre);head.style.fontSize='6.3px';head.style.marginBottom='1px';head.style.textShadow='0 1px 0 rgba(213, 232, 121, 0.45)';
+  const selectedGenre=genres[genreCursor];head.textContent='ELEGIR › '+(selectedGenre==='HIP HOP'?'HIP-HOP':selectedGenre);head.style.fontSize='6.3px';head.style.marginBottom='1px';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0 1px 0 rgba(213, 232, 121, 0.45)';
   const genreLineStyle=getComputedStyle(lines[1]);
   lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
   lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gridTemplateRows='repeat('+Math.ceil(genres.length/2)+',auto)';lines[0].style.gridAutoFlow='column';lines[0].style.gap='0.5px 3px';lines[0].style.rowGap='0.5px';lines[0].style.columnGap='3px';lines[0].style.fontSize='5.5px';lines[0].style.lineHeight='1.05';
@@ -3144,7 +3145,7 @@ function renderGenreList(){
 }
 function renderAdvisor(){
   const key=genres[genre],limits=window.activeMeterLimits||targets[key][stage],data=audioSnapshot();
-  head.textContent='FIX '+key+' '+advicePage+'/3';head.style.fontSize='6.4px';head.style.marginBottom='2px';
+  head.textContent='FIX '+key+' '+advicePage+'/3';head.style.fontSize='6.4px';head.style.marginBottom='2px';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0 1px 0 rgba(213, 232, 121, 0.45)';
   lines.forEach(line=>{line.style.fontSize='6.4px';line.style.lineHeight='1.3';});
   showSeparators(true,true);
   if(!data||!data.hasAudio){
