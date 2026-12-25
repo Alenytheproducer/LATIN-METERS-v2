@@ -1288,7 +1288,7 @@
   #settingsPopover .ui-scale-range { display:flex; justify-content:space-between; color:#777381; font-size:8px; margin-top:1px; }
   #settingsPopover button:focus-visible,#settingsPopover input:focus-visible { outline:2px solid #C86BFF; outline-offset:2px; }
 
-  .gb-lcd-screen, .gb-lcd-screen * { font-family: 'Silkscreen', 'Consolas', monospace; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
+  .gb-lcd-screen, .gb-lcd-screen * { font-family: 'Silkscreen', 'Consolas', monospace !important; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
   .gb-lcd-screen .gb-screen-head { font-family: 'Silkscreen', 'Consolas', monospace; color: inherit; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
   .gb-lcd-screen { font-size: 6.0px; line-height: 1.25; gap: 4px; }
   .gb-lcd-screen .gb-screen-head { font-size: 6.6px; line-height: 1.25; margin-bottom: 1px; }
@@ -3151,7 +3151,7 @@ function renderTargets(){
   head.textContent=key+' '+stage;head.style.fontSize='7.0px';head.style.lineHeight='1.15';head.style.margin='0 0 4px 0';head.style.whiteSpace='nowrap';head.style.overflow='hidden';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0.6px 0.6px 0 rgba(15, 56, 15, 0.28)';
   lines[0].innerHTML='';lines[0].style.display='flex';lines[0].style.flex='1';lines[0].style.flexDirection='column';lines[0].style.justifyContent='space-between';lines[0].style.minHeight='0';lines[0].style.width='100%';lines[0].style.margin='0';lines[0].style.padding='0';lines[0].style.whiteSpace='normal';lines[0].style.overflow='hidden';lines[0].style.gap='0';
   const metricValues=['RMS: '+fmt(limits.rmsMin)+' A '+fmt(limits.rmsMax)+' DB','LUFS: '+fmt(limits.lufsMin)+' A '+fmt(limits.lufsMax),'PEAK: '+Number(limits.peakMax).toFixed(2)+' DBFS','TRUE PEAK: '+Number(limits.tpMax).toFixed(2)+' DBTP','DYNAMIC: '+fmt(limits.plrMin)+' A '+fmt(limits.plrMax)+' DB'];
-  metricValues.forEach(value=>{const row=document.createElement('span');row.textContent=value;row.style.cssText='display:flex;flex:1 1 auto;align-items:center;min-width:0;width:100%;margin:0;padding:0;font:900 6.1px/1.1 "Consolas","Courier New",monospace;letter-spacing:-.45px;font-size:6.1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left';lines[0].appendChild(row);});
+  metricValues.forEach(value=>{const row=document.createElement('span');row.textContent=value;row.style.cssText='display:flex;flex:1 1 auto;align-items:center;min-width:0;width:100%;margin:0;padding:0;font:900 5.6px/1.1 "Consolas","Courier New",monospace;letter-spacing:-.45px;font-size:5.6px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left';lines[0].appendChild(row);});
   for(let i=1;i<4;i++)hideLine(i);
   showSeparators(true,false);if(separators[0])separators[0].style.margin='0 0 5px 0';
 }
