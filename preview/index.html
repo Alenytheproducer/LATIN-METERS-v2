@@ -3277,7 +3277,7 @@ $('gbRight').addEventListener('click',()=>moveCursorHorizontal(1));
 $('gbDown').addEventListener('click',()=>{if(listOpen)moveCursor(1);});
 $('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);});
 $('gbB').addEventListener('click',()=>{if(listOpen){listOpen=false;renderScreen();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
-$('gbA').addEventListener('click',()=>{if(listOpen){genre=genreCursor;listOpen=false;applySelection();}});
+$('gbA').addEventListener('click',()=>{if(listOpen){genre=genreCursor;listOpen=false;applySelection();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
 screen.addEventListener('click',event=>{
   const button=event.target.closest('[data-gb-genre]');if(!button)return;
   const index=Number(button.dataset.gbGenre);if(!Number.isInteger(index)||index<0||index>=genres.length)return;
