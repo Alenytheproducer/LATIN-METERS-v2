@@ -3124,7 +3124,7 @@ function renderTargets(){
   showSeparators(true,true);
 }
 function renderGenreList(){
-  const selectedGenre=genres[genreCursor];if(selectedGenre==='R&B')head.innerHTML='ELEGIR › R<span style="font-family:Arial,sans-serif;font-size:7px;letter-spacing:-.4px">&amp;</span>B';else head.textContent='ELEGIR › '+(selectedGenre==='HIP HOP'?'HIP-HOP':selectedGenre);head.style.fontSize='6.3px';head.style.marginBottom='1px';
+  const selectedGenre=genres[genreCursor];if(selectedGenre==='R&B')head.innerHTML='ELEGIR › R<svg aria-hidden="true" width="7" height="8" viewBox="0 0 7 8" style="display:inline-block;vertical-align:-1px;shape-rendering:crispEdges"><path fill="currentColor" d="M3 0h2v1H3z M2 1h1v1H2z M4 1h1v1H4z M2 2h1v1H2z M3 3h2v1H3z M1 4h2v1H1z M4 4h1v1H4z M0 5h2v1H0z M4 5h2v1H4z M1 6h2v1H1z M5 6h1v1H5z M2 7h3v1H2z"/></svg>B';else head.textContent='ELEGIR › '+(selectedGenre==='HIP HOP'?'HIP-HOP':selectedGenre);head.style.fontSize='6.3px';head.style.marginBottom='1px';
   lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
   lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gridTemplateRows='repeat('+Math.ceil(genres.length/2)+',auto)';lines[0].style.gridAutoFlow='column';lines[0].style.gap='1px 3px';lines[0].style.rowGap='1px';lines[0].style.columnGap='3px';lines[0].style.fontSize='5.5px';lines[0].style.lineHeight='1.05';
   genres.forEach((name,index)=>{
