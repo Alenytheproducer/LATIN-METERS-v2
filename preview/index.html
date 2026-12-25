@@ -1064,7 +1064,7 @@
   .mini-settings-btn:focus-visible { outline: 2px solid #C86BFF; outline-offset: 2px; }
   .settings-btn svg,
   .mini-settings-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .cfg-gear { transform-box: fill-box; transform-origin: center; transition: transform 0.3s ease; }
+  .cfg-gear { transform-box: view-box; transform-origin: 50px 50px; transition: transform 0.3s ease; }
 
   .mini-mix-ok {
     border: 1px solid #2EE66B;
@@ -1375,13 +1375,16 @@
 <linearGradient id="cfgBeamA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="cfgBeamB" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <circle cx="50" cy="50" r="48" fill="#0b0d11" stroke="#1d212a" stroke-width="1.5"/>
-<g fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" filter="url(#cfgPurpleGlow)"><path d="M 27 11 A 45.5 45.5 0 0 1 68 8"/><path d="M 88 26 A 45.5 45.5 0 0 1 88 73"/><path d="M 11 28 A 45.5 45.5 0 1 0 72 89"/></g>
+<g fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" filter="url(#cfgPurpleGlow)"><path d="M 27.25 10.60 A 45.5 45.5 0 0 1 76.10 12.73"/><path d="M 89.40 27.25 A 45.5 45.5 0 0 1 88.59 74.11"/><path d="M 74.11 88.59 A 45.5 45.5 0 1 1 11.41 25.89"/></g>
 <g transform="translate(16 16)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#12141a"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
 <g transform="translate(84 84)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#12141a"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
 <circle cx="82" cy="18" r="3.6" fill="#0b0d11"/><circle cx="82" cy="18" r="2.3" fill="url(#cfgAmber)" filter="url(#cfgAmberGlow)"/>
 <circle cx="50" cy="50" r="39.3" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cfgChrome)" stroke-width="6.5"/><circle cx="50" cy="50" r="32.7" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="32.2" fill="url(#cfgBrushed)"/>
 <path d="M50 50 L29 25 A33 33 0 0 1 50 17 Z" fill="url(#cfgBeamA)" opacity=".10"/><path d="M50 50 L71 25 A33 33 0 0 0 50 17 Z" fill="url(#cfgBeamB)" opacity=".10"/>
-<g class="cfg-gear" transform="translate(50 50) scale(0.64) translate(-50 -50)" filter="url(#cfgPurpleGlow)"><path d="M46 19 Q46 17 48 17 H52 Q54 17 54 19 L56 29 Q60 30 63 32 L72 26 Q74 25 76 27 L79 30 Q81 32 79 34 L73 43 Q75 47 75 50 L85 52 Q87 52 87 54 V58 Q87 60 85 60 L75 62 Q74 66 72 69 L78 78 Q80 80 78 82 L75 85 Q73 87 71 85 L62 79 Q58 81 54 82 L52 92 Q52 94 50 94 H46 Q44 94 44 92 L42 82 Q38 81 35 79 L26 85 Q24 87 22 85 L19 82 Q17 80 19 78 L25 69 Q23 65 22 62 L12 60 Q10 60 10 58 V54 Q10 52 12 52 L22 50 Q23 46 25 43 L19 34 Q17 32 19 30 L22 27 Q24 25 26 27 L35 33 Q39 30 43 29 Z" fill="#16181f" stroke="#d8b4fe" stroke-width="2.6" stroke-linejoin="round"/><circle cx="50" cy="56" r="8.2" fill="#0e1014" stroke="#d8b4fe" stroke-width="2.6"/></g></svg>
+<g class="cfg-gear" transform="translate(50 50) scale(1.85) translate(-12 -12)" filter="url(#cfgPurpleGlow)">
+<path d="M10.3 2.5h3.4l.6 2.3c.6.2 1.2.4 1.7.8l2.2-.9 2.4 2.4-.9 2.2c.4.5.6 1.1.8 1.7l2.3.6v3.4l-2.3.6c-.2.6-.4 1.2-.8 1.7l.9 2.2-2.4 2.4-2.2-.9c-.5.4-1.1.6-1.7.8l-.6 2.3h-3.4l-.6-2.3c-.6-.2-1.2-.4-1.7-.8l-2.2.9-2.4-2.4.9-2.2c-.4-.5-.6-1.1-.8-1.7l-2.3-.6v-3.4l2.3-.6c.2-.6.4-1.2.8-1.7l-.9-2.2 2.4-2.4 2.2.9c.5-.4 1.1-.6 1.7-.8l.6-2.3Z" fill="#16181f" stroke="#d8b4fe" stroke-width="1.4" stroke-linejoin="round"/>
+<circle cx="12" cy="12" r="3.6" fill="#0e1014" stroke="#d8b4fe" stroke-width="1.4"/>
+</g></svg>
          </button>
       </div>
     </div>
@@ -1601,13 +1604,16 @@
 <linearGradient id="cfgBeamA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="cfgBeamB" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <circle cx="50" cy="50" r="48" fill="#0b0d11" stroke="#1d212a" stroke-width="1.5"/>
-<g fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" filter="url(#cfgPurpleGlow)"><path d="M 27 11 A 45.5 45.5 0 0 1 68 8"/><path d="M 88 26 A 45.5 45.5 0 0 1 88 73"/><path d="M 11 28 A 45.5 45.5 0 1 0 72 89"/></g>
+<g fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" filter="url(#cfgPurpleGlow)"><path d="M 27.25 10.60 A 45.5 45.5 0 0 1 76.10 12.73"/><path d="M 89.40 27.25 A 45.5 45.5 0 0 1 88.59 74.11"/><path d="M 74.11 88.59 A 45.5 45.5 0 1 1 11.41 25.89"/></g>
 <g transform="translate(16 16)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#12141a"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
 <g transform="translate(84 84)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#12141a"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
 <circle cx="82" cy="18" r="3.6" fill="#0b0d11"/><circle cx="82" cy="18" r="2.3" fill="url(#cfgAmber)" filter="url(#cfgAmberGlow)"/>
 <circle cx="50" cy="50" r="39.3" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cfgChrome)" stroke-width="6.5"/><circle cx="50" cy="50" r="32.7" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="32.2" fill="url(#cfgBrushed)"/>
 <path d="M50 50 L29 25 A33 33 0 0 1 50 17 Z" fill="url(#cfgBeamA)" opacity=".10"/><path d="M50 50 L71 25 A33 33 0 0 0 50 17 Z" fill="url(#cfgBeamB)" opacity=".10"/>
-<g class="cfg-gear" transform="translate(50 50) scale(0.64) translate(-50 -50)" filter="url(#cfgPurpleGlow)"><path d="M46 19 Q46 17 48 17 H52 Q54 17 54 19 L56 29 Q60 30 63 32 L72 26 Q74 25 76 27 L79 30 Q81 32 79 34 L73 43 Q75 47 75 50 L85 52 Q87 52 87 54 V58 Q87 60 85 60 L75 62 Q74 66 72 69 L78 78 Q80 80 78 82 L75 85 Q73 87 71 85 L62 79 Q58 81 54 82 L52 92 Q52 94 50 94 H46 Q44 94 44 92 L42 82 Q38 81 35 79 L26 85 Q24 87 22 85 L19 82 Q17 80 19 78 L25 69 Q23 65 22 62 L12 60 Q10 60 10 58 V54 Q10 52 12 52 L22 50 Q23 46 25 43 L19 34 Q17 32 19 30 L22 27 Q24 25 26 27 L35 33 Q39 30 43 29 Z" fill="#16181f" stroke="#d8b4fe" stroke-width="2.6" stroke-linejoin="round"/><circle cx="50" cy="56" r="8.2" fill="#0e1014" stroke="#d8b4fe" stroke-width="2.6"/></g></svg></button>
+<g class="cfg-gear" transform="translate(50 50) scale(1.85) translate(-12 -12)" filter="url(#cfgPurpleGlow)">
+<path d="M10.3 2.5h3.4l.6 2.3c.6.2 1.2.4 1.7.8l2.2-.9 2.4 2.4-.9 2.2c.4.5.6 1.1.8 1.7l2.3.6v3.4l-2.3.6c-.2.6-.4 1.2-.8 1.7l.9 2.2-2.4 2.4-2.2-.9c-.5.4-1.1.6-1.7.8l-.6 2.3h-3.4l-.6-2.3c-.6-.2-1.2-.4-1.7-.8l-2.2.9-2.4-2.4.9-2.2c-.4-.5-.6-1.1-.8-1.7l-2.3-.6v-3.4l2.3-.6c.2-.6.4-1.2.8-1.7l-.9-2.2 2.4-2.4 2.2.9c.5-.4 1.1-.6 1.7-.8l.6-2.3Z" fill="#16181f" stroke="#d8b4fe" stroke-width="1.4" stroke-linejoin="round"/>
+<circle cx="12" cy="12" r="3.6" fill="#0e1014" stroke="#d8b4fe" stroke-width="1.4"/>
+</g></svg></button>
             <div class="mini-mix-ok" id="mini-mix-status">MIX: OK</div>
           </div>
         </div>
