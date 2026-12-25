@@ -2273,41 +2273,42 @@
         {name:'VERB/DLY',lo:4500,hi:20000,y:0.22,color:'#a838ff',kind:'verb'}
       ];
       var freqCount=leftFreq?leftFreq.length:0,fftSize=leftAnalyser?leftAnalyser.fftSize:Math.max(2,freqCount*2),binHz=sampleRate/Math.max(1,fftSize);
-      var sideTarget=clamp(sideRms/(midRms+sideRms+1e-9),0,1);
-      var sideTau=1-Math.exp(-1/(0.45*60));vectorDepthState.side+=(sideTarget-vectorDepthState.side)*sideTau;
+      var globalSpread=clamp(sideRms/(midRms+sideRms+1e-6),0,1);
+      var sideTau=1-Math.exp(-1/(0.45*60));vectorDepthState.side+=(globalSpread-vectorDepthState.side)*sideTau;
       var front={x:w*0.075,y:h*0.065,w:w*0.85,h:h*0.78};
       var back={x:w*0.315,y:h*0.205,w:w*0.37,h:h*0.43};
       var vanishX=back.x+back.w*0.5,vanishY=back.y+back.h*0.5;
-      var legendTop=h-18,roomBottom=legendTop-2;
-      var bandData=[];
+      var legendTop=h-18,roomBottom=legendTop-2,bandData=[];
       for(var bi=0;bi<bandDefs.length;bi++){
-        var bd=bandDefs[bi],energy=0,leftBand=0,rightBand=0,peakBin=0,binTotal=0,weighted=0;
+        var bd=bandDefs[bi],energyL=0,energyR=0,peakBin=0,binTotal=0;
         for(var fi=1;fi<freqCount;fi++){
           var hz=fi*binHz;if(hz<bd.lo||hz>=bd.hi)continue;
           var dbL=leftFreq[fi],dbR=rightFreq&&hasRight?rightFreq[fi]:dbL;
           var pL=isFinite(dbL)?Math.pow(10,dbL/10):0,pR=isFinite(dbR)?Math.pow(10,dbR/10):pL;
-          leftBand+=pL;rightBand+=pR;energy+=(pL+pR)*0.5;peakBin=Math.max(peakBin,pL,pR);weighted+=hz*((pL+pR)*0.5);binTotal++;
+          energyL+=pL;energyR+=pR;peakBin=Math.max(peakBin,pL,pR);binTotal++;
         }
-        var bandPower=energy/Math.max(1,binTotal),bandLevel=clamp((10*Math.log10(energy+1e-18)+92)/68,0,1);
-        var lrBalance=(rightBand-leftBand)/(rightBand+leftBand+1e-18);
-        var bandSide=clamp((Math.abs(rightBand-leftBand)/(rightBand+leftBand+1e-18))*0.72+sideTarget*0.48,0,1);
-        var spectralCrest=peakBin/(bandPower+1e-18);
-        var crest=clamp((spectralCrest-1.4)/10,0,1);
-        var midCoherence=clamp(1-bandSide,0,1);
-        var depth=0.5,xBalance=lrBalance;
-        if(bd.kind==='sub'){depth=clamp(0.06+sideTarget*0.18+(1-crest)*0.10,0.03,0.34);xBalance*=0.18;}
+        var totalEnergy=energyL+energyR+1e-6;
+        var panBalance=clamp((energyR-energyL)/totalEnergy,-1,1);
+        var midEnergy=(energyL+energyR)*0.5;
+        var channelImbalance=Math.abs(energyR-energyL)/totalEnergy;
+        var sideEnergy=Math.max(midEnergy*globalSpread,midEnergy*channelImbalance);
+        var stereoSpread=clamp(sideEnergy/(midEnergy+sideEnergy+1e-6),0,1);
+        var bandPower=midEnergy/Math.max(1,binTotal),bandLevel=clamp((10*Math.log10(midEnergy+1e-18)+92)/68,0,1);
+        var spectralCrest=peakBin/(bandPower+1e-18),crest=clamp((spectralCrest-1.4)/10,0,1);
+        var depth=0.5,xBalance=panBalance;
+        if(bd.kind==='sub'){depth=clamp(0.06+stereoSpread*0.18+(1-crest)*0.10,0.03,0.34);xBalance*=0.12;}
         else if(bd.kind==='snare'){depth=clamp(0.18+(1-crest)*0.28,0.12,0.58);}
-        else if(bd.kind==='vocal'){depth=clamp(0.10+(1-midCoherence)*0.72+sideTarget*0.12,0.06,0.94);}
-        else if(bd.kind==='synth'){depth=clamp(0.25+bandSide*0.38,0.18,0.78);}
-        else {depth=clamp(0.72+vectorDepthState.side*0.24,0.68,0.98);xBalance*=0.45;}
-        var smooth=vectorDepthState.bands[bi];
-        var attack=bd.kind==='snare'?0.68:0.24,release=bd.kind==='verb'?0.035:0.085;
-        var prior=smooth.level;
+        else if(bd.kind==='vocal'){depth=clamp(0.08+stereoSpread*0.72,0.06,0.94);}
+        else if(bd.kind==='synth'){depth=clamp(0.22+stereoSpread*0.42,0.18,0.78);}
+        else {depth=clamp(0.72+vectorDepthState.side*0.24,0.68,0.98);xBalance*=0.25;}
+        var smooth=vectorDepthState.bands[bi],attack=bd.kind==='snare'?0.68:0.24,release=bd.kind==='verb'?0.035:0.085,prior=smooth.level;
         smooth.level+=(bandLevel-smooth.level)*(bandLevel>smooth.level?attack:release);
         smooth.depth+=(depth-smooth.depth)*(depth>smooth.depth?0.12:0.045);
         smooth.balance+=(xBalance-smooth.balance)*0.18;
+        smooth.spread=(smooth.spread||0)+(stereoSpread-(smooth.spread||0))*0.16;
+        smooth.pan=(smooth.pan||0)+(panBalance-(smooth.pan||0))*0.18;
         smooth.transient=bd.kind==='snare'?Math.max(0,smooth.level-prior):0;
-        bandData.push({def:bd,level:smooth.level,depth:smooth.depth,balance:smooth.balance,transient:smooth.transient,side:bandSide,coherence:midCoherence});
+        bandData.push({def:bd,level:smooth.level,depth:smooth.depth,balance:smooth.balance,pan:smooth.pan,spread:smooth.spread,transient:smooth.transient,energyL:energyL,energyR:energyR,mid:midEnergy,side:sideEnergy});
       }
       var frontSum=0,deepSum=0;
       bandData.forEach(function(node){if(node.def.kind!=='verb'){frontSum+=node.level*(1-node.depth);deepSum+=node.level*node.depth;}});
@@ -2321,30 +2322,43 @@
       ctx.fillText('AIR',cx,front.y+5);ctx.fillText('SUB',cx,roomBottom-5);ctx.fillText('DEEP',cx,back.y+6);
       ctx.textAlign='left';ctx.fillText('-S',front.x+3,cy);ctx.textAlign='right';ctx.fillText('S',front.x+front.w-3,cy);
       var hitNodes=[];
-      for(var ni=0;ni<bandData.length;ni++){
-        var node=bandData[ni],d=node.def,z=clamp(node.depth,0,1),scale=1-z*0.70;
-        var x0=cx+node.balance*front.w*(d.kind==='synth'?0.43:0.30);
-        var y0=front.y+front.h*d.y;
-        var x=clamp(x0+(vanishX-x0)*z*0.78,back.x+3,front.x+front.w-3);
-        var y=clamp(y0+(vanishY-y0)*z*0.78,back.y+3,Math.min(roomBottom-4,front.y+front.h-3));
-        if(d.kind==='synth')x=clamp(x+node.balance*front.w*0.12,front.x+5,front.x+front.w-5);
-        var radius=(mini?2:4.2)+node.level*(mini?2.6:5.4);
+      function drawDepthNode(node,x,y,depthScale,alphaBoost){
+        var d=node.def,z=clamp(depthScale,0,1),scale=1-z*0.70,radius=(mini?2:4.2)+node.level*(mini?2.6:5.4);
         if(d.kind==='snare')radius+=Math.min(3,node.transient*28);
         radius*=Math.max(0.30,scale);
-        var alpha=0.20+node.level*0.80;
-        if(d.kind==='verb'){
-          var auraR=(mini?4:9)+vectorDepthState.side*(mini?4:12)+node.level*(mini?2:7);
-          var aura=ctx.createRadialGradient(x,y,1,x,y,auraR);
-          aura.addColorStop(0,'rgba(168,56,255,'+(0.14+node.level*0.30)+')');aura.addColorStop(0.58,'rgba(168,56,255,0.13)');aura.addColorStop(1,'rgba(168,56,255,0)');
-          ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(x,y,auraR*1.35,auraR*0.82,0,0,Math.PI*2);ctx.fill();
-        }
-        ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor=d.color;ctx.shadowBlur=(mini?3:9)*scale;
+        ctx.save();ctx.globalAlpha=clamp((0.20+node.level*0.80)*alphaBoost,0,1);ctx.shadowColor=d.color;ctx.shadowBlur=(mini?3:9)*scale;
         var grad=ctx.createRadialGradient(x-radius*0.2,y-radius*0.25,0,x,y,radius*1.9);
         grad.addColorStop(0,'rgba(255,255,255,0.96)');grad.addColorStop(0.34,d.color);grad.addColorStop(1,'rgba(10,12,20,0)');
         ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,radius*1.9,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(x,y,Math.max(0.9,radius*0.42),0,Math.PI*2);ctx.fill();
-        ctx.restore();
+        ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(x,y,Math.max(0.9,radius*0.42),0,Math.PI*2);ctx.fill();ctx.restore();
         hitNodes.push({name:d.name,color:d.color,x:x,y:y,r:Math.max(7,radius*2.2),depth:z,plane:z>0.58?'DEEP':'FRONT'});
+      }
+      for(var ni=0;ni<bandData.length;ni++){
+        var node=bandData[ni],d=node.def,z=clamp(node.depth,0,1),y0=front.y+front.h*d.y;
+        var centerX=cx+node.balance*front.w*0.30,x=clamp(centerX+(vanishX-centerX)*z*0.78,back.x+3,front.x+front.w-3);
+        var y=clamp(y0+(vanishY-y0)*z*0.78,back.y+3,Math.min(roomBottom-4,front.y+front.h-3));
+        if(d.kind==='sub')x=cx+(vanishX-cx)*z*0.45;
+        if(d.kind==='snare')x=cx+(vanishX-cx)*z*0.35;
+        if(d.kind==='vocal'&&node.spread>0.38){
+          var vocalWidth=front.w*0.40*((node.spread-0.38)/0.62),vocalDepth=clamp(z*0.72,0.04,0.72);
+          var vocalY=clamp(y0+(vanishY-y0)*vocalDepth*0.78,back.y+3,roomBottom-4);
+          drawDepthNode(node,clamp(cx-vocalWidth,back.x+3,front.x+front.w-3),vocalY,vocalDepth,0.92);
+          drawDepthNode(node,clamp(cx+vocalWidth,back.x+3,front.x+front.w-3),vocalY,vocalDepth,0.92);
+        }else if(d.kind==='synth'&&node.spread>0.42){
+          var synthWidth=front.w*0.43*(node.spread/1),synthDepth=clamp(z*0.76,0.08,0.80);
+          var synthY=clamp(y0+(vanishY-y0)*synthDepth*0.78,back.y+3,roomBottom-4);
+          drawDepthNode(node,clamp(cx-synthWidth,front.x+5,front.x+front.w-5),synthY,synthDepth,0.90);
+          drawDepthNode(node,clamp(cx+synthWidth,front.x+5,front.x+front.w-5),synthY,synthDepth,0.90);
+        }else{
+          if(d.kind==='synth'&&Math.abs(node.pan)>0.25)x=clamp(cx+node.pan*front.w*0.43,front.x+5,front.x+front.w-5);
+          drawDepthNode(node,x,y,z,1);
+        }
+        if(d.kind==='verb'){
+          var auraR=(mini?4:9)+node.spread*(mini?5:15)+node.level*(mini?2:7);
+          var aura=ctx.createRadialGradient(vanishX,vanishY,1,vanishX,vanishY,auraR);
+          aura.addColorStop(0,'rgba(168,56,255,'+(0.14+node.level*0.30)+')');aura.addColorStop(0.58,'rgba(168,56,255,0.13)');aura.addColorStop(1,'rgba(168,56,255,0)');
+          ctx.fillStyle=aura;ctx.beginPath();ctx.ellipse(vanishX,vanishY,auraR*1.4+node.spread*front.w*0.20,auraR*0.82,0,0,Math.PI*2);ctx.fill();
+        }
       }
       if(!mini){
         var legend=[['#1eff7a','SUB/KICK'],['#ffb830','SNARE'],['#e6ffff','VOCAL'],['#38a8ff','SYNTH'],['#a838ff','VERB/DLY']];
