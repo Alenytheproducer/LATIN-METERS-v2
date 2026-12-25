@@ -3312,39 +3312,49 @@ applySelection();
       if(shadow){ctx.shadowColor=shadow;ctx.shadowBlur=blur||0;ctx.shadowOffsetY=offsetY||0;}
       ctx.stroke();ctx.restore();
     }
-    // Tres canales fresados próximos al aro cromado, con filamento fino y entradas hundidas.
+    // Tres surcos fresados 3D con oclusión ambiental y tubos alojados.
     var arcs=[[-124,-56],[-34,34],[56,214]];
     arcs.forEach(function(pair){
       var a=pair[0]*Math.PI/180,b=pair[1]*Math.PI/180;
 
-      // 1) Ranura fresada oscura y fino filo metálico exterior.
+      // 1) Excavación del surco con oclusión ambiental radial.
       ctx.save();
+      var groove=ctx.createRadialGradient(c,c,104,c,c,115);
+      groove.addColorStop(0,'rgba(4,5,7,0)');
+      groove.addColorStop(3/11,'rgba(3,4,6,0.96)');
+      groove.addColorStop(8/11,'rgba(3,4,6,0.96)');
+      groove.addColorStop(1,'rgba(4,5,7,0)');
       ctx.beginPath();ctx.arc(c,c,109.5,a,b);
-      ctx.strokeStyle='#050608';ctx.lineWidth=6.5;ctx.lineCap='round';
+      ctx.strokeStyle=groove;ctx.lineWidth=9.5;ctx.lineCap='round';
       ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,112.6,a,b);
-      ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=1.0;ctx.lineCap='round';
+
+      // Bisel interior oscuro y borde exterior con luz de rebote.
+      ctx.beginPath();ctx.arc(c,c,106.2,a,b);
+      ctx.strokeStyle='#020304';ctx.lineWidth=1.1;ctx.lineCap='round';
+      ctx.stroke();
+      ctx.beginPath();ctx.arc(c,c,112.8,a,b);
+      ctx.strokeStyle='rgba(255,255,255,0.24)';ctx.lineWidth=1.0;ctx.lineCap='round';
       ctx.stroke();
       ctx.restore();
 
-      // 2) Filamento contenido dentro de la zanja, sin halo exterior.
+      // 2) Tubo alojado en el fondo y filamento central satinado.
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(c,c,112.75,a,b,false);
-      ctx.arc(c,c,106.25,b,a,true);
-      ctx.closePath();
-      ctx.clip();
       ctx.beginPath();ctx.arc(c,c,109.5,a,b);
-      ctx.strokeStyle='#9333ea';ctx.lineWidth=2.6;ctx.lineCap='round';
-      ctx.shadowBlur=4;ctx.shadowColor='rgba(168, 85, 247, 0.65)';
+      ctx.strokeStyle='#a855f7';ctx.lineWidth=2.2;ctx.lineCap='round';
+      ctx.shadowBlur=5;ctx.shadowColor='rgba(168, 85, 247, 0.75)';
       ctx.stroke();
       ctx.shadowBlur=0;
       ctx.beginPath();ctx.arc(c,c,109.5,a,b);
-      ctx.strokeStyle='#e9d5ff';ctx.lineWidth=0.9;ctx.lineCap='round';
+      ctx.strokeStyle='#f3e8ff';ctx.lineWidth=0.8;ctx.lineCap='round';
+      ctx.stroke();
+
+      // Sombra de la pared superior proyectada sobre el borde interior del tubo.
+      ctx.beginPath();ctx.arc(c,c,108.2,a,b);
+      ctx.strokeStyle='rgba(2, 3, 5, 0.65)';ctx.lineWidth=2.2;ctx.lineCap='round';
       ctx.stroke();
       ctx.restore();
 
-      // 3) Micro-orificios hundidos sobre las seis entradas/salidas del tubo.
+      // Se conservan los seis micro-orificios de entrada/salida existentes.
       [a,b].forEach(function(angle){
         var ex=c+Math.cos(angle)*109.5,ey=c+Math.sin(angle)*109.5;
         ctx.save();
