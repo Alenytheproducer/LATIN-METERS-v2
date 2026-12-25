@@ -767,60 +767,25 @@
     box-sizing: border-box;
     position: relative;
     border-radius: 50%;
+    overflow: visible;
     cursor: pointer;
     padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 50% 50%, #1d2026 0%, #111317 56%, #090a0d 61%, #8e96a4 64%, #2c313b 70%, #cfd6e3 76%, #3c424f 83%, #14171d 92%, #0a0b0e 100%);
-    border: 1px solid #2b2638;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1.5px rgba(168, 85, 247, 0.45), 0 0 10px rgba(168, 85, 247, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.9);
-    color: #e9d5ff;
-    transition: box-shadow 0.25s ease, filter 0.25s ease, transform 0.25s ease;
-  }
-  .settings-btn::before,
-  .mini-settings-btn::before {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    border: 1.2px solid transparent;
-    border-top-color: #c084fc;
-    border-bottom-color: #a855f7;
-    border-left-color: rgba(192, 132, 252, 0.45);
-    border-right-color: rgba(192, 132, 252, 0.45);
-    filter: drop-shadow(0 0 3px rgba(168, 85, 247, 0.75));
-    pointer-events: none;
-  }
-  .settings-btn::after,
-  .mini-settings-btn::after {
-    content: "";
-    position: absolute;
-    top: -1px;
-    right: -1px;
-    width: 3.5px;
-    height: 3.5px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fed7aa 0%, #f97316 65%, #9a3412 100%);
-    box-shadow: 0 0 4px #fb923c;
-    pointer-events: none;
+    background: transparent;
+    border: 0;
+    margin: 0;
+    box-shadow: none;
+    color: inherit;
+    transition: transform 0.25s ease, filter 0.25s ease;
   }
   .settings-btn:hover,
-  body:has(#settingsPopover.open) .settings-btn {
-    filter: brightness(1.08);
-  }
-  .settings-btn:hover svg,
-  body:has(#settingsPopover.open) .settings-btn svg {
-    transform: rotate(45deg);
-    filter: drop-shadow(0 0 3.5px #c084fc) drop-shadow(0 0 7px #a855f7);
-  }
-  .settings-btn:active {
-    transform: scale(0.95);
-  }
-  .settings-btn:focus-visible {
-    outline: 1px solid #C86BFF;
-    outline-offset: 2px;
-  }
+  body:has(#settingsPopover.open) .settings-btn { filter: brightness(1.08); }
+  .settings-btn:hover .cfg-gear,
+  body:has(#settingsPopover.open) .settings-btn .cfg-gear { transform: rotate(45deg); }
+  .settings-btn:active { transform: scale(0.95); }
+  .settings-btn:focus-visible { outline: 1px solid #C86BFF; outline-offset: 2px; }
 
   /* TEXTO INFERIOR DEL RACK */
   .rack-bottom-credits {
@@ -1078,42 +1043,28 @@
     box-sizing: border-box;
     position: relative;
     border-radius: 50%;
+    overflow: visible;
     cursor: pointer;
     padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 50% 50%, #1d2026 0%, #111317 56%, #090a0d 61%, #8e96a4 64%, #2c313b 70%, #cfd6e3 76%, #3c424f 83%, #14171d 92%, #0a0b0e 100%);
-    border: 1px solid #2b2638;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1.5px rgba(168, 85, 247, 0.45), 0 0 10px rgba(168, 85, 247, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.9);
-    color: #e9d5ff;
-    transition: box-shadow 0.25s ease, filter 0.25s ease, transform 0.25s ease;
-  }
-  .mini-settings-btn:hover,
-  body:has(#settingsPopover.open) .mini-settings-btn {
-    filter: brightness(1.08);
-  }
-  .mini-settings-btn:hover svg,
-  body:has(#settingsPopover.open) .mini-settings-btn svg {
-    transform: rotate(45deg);
-    filter: drop-shadow(0 0 3.5px #c084fc) drop-shadow(0 0 7px #a855f7);
-  }
-  .mini-settings-btn:active {
-    transform: scale(0.95);
-  }
-  .mini-settings-btn:focus-visible {
-    outline: 2px solid #C86BFF;
-    outline-offset: 2px;
-  }
-  .settings-btn svg,
-  .mini-settings-btn svg {
-    width: 54%;
-    height: 54%;
-    color: #e9d5ff;
-    stroke: #d8b4fe;
-    filter: drop-shadow(0 0 2.5px #a855f7) drop-shadow(0 0 5px rgba(168, 85, 247, 0.85));
+    background: transparent;
+    border: 0;
+    margin: 0;
+    box-shadow: none;
+    color: inherit;
     transition: transform 0.25s ease, filter 0.25s ease;
   }
+  .mini-settings-btn:hover,
+  body:has(#settingsPopover.open) .mini-settings-btn { filter: brightness(1.08); }
+  .mini-settings-btn:hover .cfg-gear,
+  body:has(#settingsPopover.open) .mini-settings-btn .cfg-gear { transform: rotate(45deg); }
+  .mini-settings-btn:active { transform: scale(0.95); }
+  .mini-settings-btn:focus-visible { outline: 2px solid #C86BFF; outline-offset: 2px; }
+  .settings-btn svg,
+  .mini-settings-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .cfg-gear { transform-box: fill-box; transform-origin: center; transition: transform 0.3s ease; }
 
   .mini-mix-ok {
     border: 1px solid #2EE66B;
@@ -1415,10 +1366,22 @@
         <button class="led-pill" id="monitorSidesNormal" type="button" aria-pressed="false"><span class="led-orb orb-purp"></span>SIDES</button>
         
         <button class="settings-btn" id="settingsBtn" type="button" title="Configuración" aria-label="Configuración">
-           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-             <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
-             <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/>
-           </svg>
+           <svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block; overflow:visible;" aria-hidden="true"><defs>
+<linearGradient id="cfgChrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2b303a"/><stop offset="22%" stop-color="#e2e8f0"/><stop offset="48%" stop-color="#525a69"/><stop offset="72%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#1e222b"/></linearGradient>
+<radialGradient id="cfgBrushed" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#343944"/><stop offset="58%" stop-color="#1b1e24"/><stop offset="100%" stop-color="#0e1014"/></radialGradient>
+<linearGradient id="cfgAmber" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff7ed"/><stop offset="55%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+<filter id="cfgPurpleGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="cfgAmberGlow"><feGaussianBlur stdDeviation="2.1"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="cfgBeamA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="cfgBeamB" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<circle cx="50" cy="50" r="48" fill="#0b0d11" stroke="#1d212a" stroke-width="1.5"/>
+<g fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" filter="url(#cfgPurpleGlow)"><path d="M 33 6 A 45.5 45.5 0 0 1 67 6"/><path d="M 86 24 A 45.5 45.5 0 0 1 86 76"/><path d="M 67 94 A 45.5 45.5 0 0 1 33 94"/><path d="M 14 76 A 45.5 45.5 0 0 1 14 24"/></g>
+<g transform="translate(18 18)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#14171d"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
+<g transform="translate(82 82)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#14171d"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
+<circle cx="82" cy="18" r="3.6" fill="#0b0d11"/><circle cx="82" cy="18" r="2.4" fill="url(#cfgAmber)" filter="url(#cfgAmberGlow)"/>
+<circle cx="50" cy="50" r="39.3" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cfgChrome)" stroke-width="6.5"/><circle cx="50" cy="50" r="32.7" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="32.2" fill="url(#cfgBrushed)"/>
+<path d="M50 50 L29 25 A33 33 0 0 1 50 17 Z" fill="url(#cfgBeamA)" opacity=".10"/><path d="M50 50 L71 25 A33 33 0 0 0 50 17 Z" fill="url(#cfgBeamB)" opacity=".10"/>
+<g class="cfg-gear" filter="url(#cfgPurpleGlow)"><path d="M46 19 Q46 17 48 17 H52 Q54 17 54 19 L56 29 Q60 30 63 32 L72 26 Q74 25 76 27 L79 30 Q81 32 79 34 L73 43 Q75 47 75 50 L85 52 Q87 52 87 54 V58 Q87 60 85 60 L75 62 Q74 66 72 69 L78 78 Q80 80 78 82 L75 85 Q73 87 71 85 L62 79 Q58 81 54 82 L52 92 Q52 94 50 94 H46 Q44 94 44 92 L42 82 Q38 81 35 79 L26 85 Q24 87 22 85 L19 82 Q17 80 19 78 L25 69 Q23 65 22 62 L12 60 Q10 60 10 58 V54 Q10 52 12 52 L22 50 Q23 46 25 43 L19 34 Q17 32 19 30 L22 27 Q24 25 26 27 L35 33 Q39 30 43 29 Z" fill="#16181f" stroke="#d8b4fe" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="56" r="6.8" fill="#0e1014" stroke="#d8b4fe" stroke-width="2"/></g></svg>
          </button>
       </div>
     </div>
@@ -1629,7 +1592,22 @@
             
           </div>
           <div class="mini-vst-stack">
-            <button class="mini-settings-btn" id="miniSettingsBtn" type="button" title="Configuración" aria-label="Configuración"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 1.7-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.4v-.2a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.7-1.7.06-.06A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.56-1.03H6v-2.4h.84A1.7 1.7 0 0 0 8.4 10a1.7 1.7 0 0 0-.34-1.88L8 8.06l1.7-1.7.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.67 5.2V5h2.4v.2a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.7 1.7-.06.06A1.7 1.7 0 0 0 19.34 10a1.7 1.7 0 0 0 1.56 1.03H21v2.4h-.1A1.7 1.7 0 0 0 19.4 15Z"></path></svg></button>
+            <button class="mini-settings-btn" id="miniSettingsBtn" type="button" title="Configuración" aria-label="Configuración"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block; overflow:visible;" aria-hidden="true"><defs>
+<linearGradient id="cfgChrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2b303a"/><stop offset="22%" stop-color="#e2e8f0"/><stop offset="48%" stop-color="#525a69"/><stop offset="72%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#1e222b"/></linearGradient>
+<radialGradient id="cfgBrushed" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#343944"/><stop offset="58%" stop-color="#1b1e24"/><stop offset="100%" stop-color="#0e1014"/></radialGradient>
+<linearGradient id="cfgAmber" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff7ed"/><stop offset="55%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+<filter id="cfgPurpleGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="cfgAmberGlow"><feGaussianBlur stdDeviation="2.1"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="cfgBeamA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="cfgBeamB" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<circle cx="50" cy="50" r="48" fill="#0b0d11" stroke="#1d212a" stroke-width="1.5"/>
+<g fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" filter="url(#cfgPurpleGlow)"><path d="M 33 6 A 45.5 45.5 0 0 1 67 6"/><path d="M 86 24 A 45.5 45.5 0 0 1 86 76"/><path d="M 67 94 A 45.5 45.5 0 0 1 33 94"/><path d="M 14 76 A 45.5 45.5 0 0 1 14 24"/></g>
+<g transform="translate(18 18)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#14171d"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
+<g transform="translate(82 82)"><circle r="5.2" fill="#3a404d" stroke="#0d0f13"/><circle r="3.8" fill="#14171d"/><polygon points="0,-2.65 2.3,-1.32 2.3,1.32 0,2.65 -2.3,1.32 -2.3,-1.32" fill="#07080a" stroke="#525b6d"/></g>
+<circle cx="82" cy="18" r="3.6" fill="#0b0d11"/><circle cx="82" cy="18" r="2.4" fill="url(#cfgAmber)" filter="url(#cfgAmberGlow)"/>
+<circle cx="50" cy="50" r="39.3" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="36" fill="none" stroke="url(#cfgChrome)" stroke-width="6.5"/><circle cx="50" cy="50" r="32.7" fill="none" stroke="#090a0d" stroke-width="1.2"/><circle cx="50" cy="50" r="32.2" fill="url(#cfgBrushed)"/>
+<path d="M50 50 L29 25 A33 33 0 0 1 50 17 Z" fill="url(#cfgBeamA)" opacity=".10"/><path d="M50 50 L71 25 A33 33 0 0 0 50 17 Z" fill="url(#cfgBeamB)" opacity=".10"/>
+<g class="cfg-gear" filter="url(#cfgPurpleGlow)"><path d="M46 19 Q46 17 48 17 H52 Q54 17 54 19 L56 29 Q60 30 63 32 L72 26 Q74 25 76 27 L79 30 Q81 32 79 34 L73 43 Q75 47 75 50 L85 52 Q87 52 87 54 V58 Q87 60 85 60 L75 62 Q74 66 72 69 L78 78 Q80 80 78 82 L75 85 Q73 87 71 85 L62 79 Q58 81 54 82 L52 92 Q52 94 50 94 H46 Q44 94 44 92 L42 82 Q38 81 35 79 L26 85 Q24 87 22 85 L19 82 Q17 80 19 78 L25 69 Q23 65 22 62 L12 60 Q10 60 10 58 V54 Q10 52 12 52 L22 50 Q23 46 25 43 L19 34 Q17 32 19 30 L22 27 Q24 25 26 27 L35 33 Q39 30 43 29 Z" fill="#16181f" stroke="#d8b4fe" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="56" r="6.8" fill="#0e1014" stroke="#d8b4fe" stroke-width="2"/></g></svg></button>
             <div class="mini-mix-ok" id="mini-mix-status">MIX: OK</div>
           </div>
         </div>
