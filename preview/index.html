@@ -1510,8 +1510,8 @@
             </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:6px; font-size:10px; font-weight:700;">
-            <div style="color:#9CA3AF;">PEAK <span id="miniPeakVal" style="color:#FF3B30; font-size:12px;">--.-</span></div>
-            <div style="color:#9CA3AF;">RMS <span id="miniRmsVal" style="color:#C86BFF; font-size:12px;">--.-</span></div>
+            <div style="color:#9CA3AF;">PEAK <span id="miniPeakVal" style="color:#34EE77; font-size:12px;">--.-</span></div>
+            <div style="color:#9CA3AF;">RMS <span id="miniRmsVal" style="color:#34EE77; font-size:12px;">--.-</span></div>
             <div style="color:#9CA3AF;">PLR <span id="miniPlrVal" style="color:#34EE77; font-size:12px;">--.-</span></div>
           </div>
         </div>
@@ -1879,7 +1879,7 @@
   function setDynamicPlrColor(value){
     var limits=window.activeMeterLimits,color='#34EE77';
     if(value!==null&&isFinite(value)&&limits&&Number.isFinite(limits.plrMin)&&Number.isFinite(limits.plrMax)){
-      color=value<limits.plrMin||value>limits.plrMax?'#ff2a55':'#34EE77';
+      color=value<limits.plrMin?'#ff2a55':'#34EE77';
     }
     var glow=color+'73';
     ['plrReadout','miniPlrVal'].forEach(function(id){
@@ -1905,15 +1905,15 @@
         if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
       });
     }
-    function rangeColor(value,min,max){
+    function overMaxColor(value,max){
       if(value===null||!isFinite(value))return '#34EE77';
-      return value<min||value>max?'#ff2a55':'#34EE77';
+      return value>max?'#ff2a55':'#34EE77';
     }
-    if(signalActive)paint(['lufsReadout','miniLufsVal'],rangeColor(lufsVal,limits.lufsMin,limits.lufsMax));
-    paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax?'#ff2a55':'#34EE77');
-    paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax?'#ff2a55':'#34EE77');
-    paint(['rmsReadout','miniRmsVal'],rangeColor(rmsVal,limits.rmsMin,limits.rmsMax));
-    if(signalActive)paint(['plrReadout','miniPlrVal'],plrVal!==null&&isFinite(plrVal)?(plrVal<limits.plrMin||plrVal>limits.plrMax?'#ff2a55':'#34EE77'):'#34EE77');
+    paint(['lufsReadout','miniLufsVal'],overMaxColor(lufsVal,limits.lufsMax));
+    paint(['peakReadout','miniPeakVal'],overMaxColor(samplePeakDb,limits.peakMax));
+    paint(['truePeakReadout'],overMaxColor(maxTruePeakDb,limits.tpMax));
+    paint(['rmsReadout','miniRmsVal'],overMaxColor(rmsVal,limits.rmsMax));
+    if(signalActive)paint(['plrReadout','miniPlrVal'],plrVal!==null&&isFinite(plrVal)?(plrVal<limits.plrMin?'#ff2a55':'#34EE77'):'#34EE77');
   }
   function updateMiniMixStatus(lufsVal,samplePeakDb,rmsVal,plrVal,phaseVal){
     var el=byId('mini-mix-status');
@@ -1985,9 +1985,7 @@
     if(!signalActive)return '#555966';
     var limits=window.activeMeterLimits;
     if(!Number.isFinite(rmsDb)||!limits||!Number.isFinite(limits.rmsMin)||!Number.isFinite(limits.rmsMax))return '#34EE77';
-    if(rmsDb<limits.rmsMin)return '#34EE77';
-    if(rmsDb>limits.rmsMax)return '#ff2a55';
-    return '#B84DFF';
+    return rmsDb>limits.rmsMax?'#ff2a55':'#34EE77';
   }
   function paintStrip(col,lvl,color) {
     if(!col)return;
@@ -2479,7 +2477,7 @@
     setText('rmsReadout',formatDb(rmsDisplayDb));
     if(rmsReadout){
       var rmsColor=rmsRangeBarColor(rmsDisplayDb);
-      var rmsGlow=rmsColor==='#ff2a55'?'rgba(255,42,85,0.45)':(rmsColor==='#B84DFF'?'rgba(184,77,255,0.45)':'rgba(52,238,119,0.45)');
+      var rmsGlow=rmsColor==='#ff2a55'?'rgba(255,42,85,0.45)':'rgba(52,238,119,0.45)';
       rmsReadout.style.color=rmsColor;
       rmsReadout.style.textShadow='0 0 8px '+rmsGlow;
     }
