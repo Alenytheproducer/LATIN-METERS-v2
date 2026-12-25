@@ -3130,7 +3130,7 @@ function renderGenreList(){
   genres.forEach((name,index)=>{
     const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
     button.textContent=(index===genreCursor?'▶ ':'  ')+(name==='SALSA / TROPICAL'?'SALSA/TROP.':name==='HIP HOP'?'HIP-HOP':name);
-    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.5px 2px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:900 5.5px/1.05 Consolas,monospace;letter-spacing:-.35px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
+    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.5px 2px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:700 5.5px/1.05 "Silkscreen",monospace;letter-spacing:-.35px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
     lines[0].appendChild(button);
   });
   for(let i=1;i<4;i++)hideLine(i);
