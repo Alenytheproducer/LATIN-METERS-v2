@@ -2494,6 +2494,8 @@
     var currentRmsDb=rmsDisplayDb;
     var audioPaused=!!((fileActive&&audioFilePlayer&&audioFilePlayer.paused)||(audioContext&&audioContext.state!=='running'));
     var noSignal=!Number.isFinite(currentRmsDb)||currentRmsDb<=-70;
+    window.latinBoyAudioSnapshot={lufs:selectedLufs(),rms:currentRmsDb,plr:plrDb,truePeak:maxTruePeakDb,samplePeak:samplePeakDb,phase:phaseValue,hasAudio:!(audioPaused||noSignal)};
+    if(typeof window.latinBoyRefresh==='function')window.latinBoyRefresh();
     setLoudnessIdleState(audioPaused||noSignal);
     var phaseColor=vectorRingSeveritySmooth>=1.5?'#ff2a55':(vectorRingSeveritySmooth>=0.5?'#ff8c00':'#a855f7');
     var phaseGlow=vectorRingSeveritySmooth>=1.5?'rgba(255, 42, 85, 0.75)':(vectorRingSeveritySmooth>=0.5?'rgba(255, 140, 0, 0.65)':'rgba(168, 85, 247, 0.50)');
@@ -2979,6 +2981,7 @@
 })();
 </script>
 
+
 <script>
 (() => {
 'use strict';
@@ -3007,32 +3010,133 @@ const targets={
 };
 window.latinMetersTargets=targets;
 const genres=Object.keys(targets);
-let genre=0,stage='MASTER',live=false,light=0;
-function fmt(v){return Number(v).toFixed(1);}
+let genre=0,genreCursor=0,stage='MASTER',live=false,light=0,listOpen=false,screenPage=1,advicePage=1;
+const screen=$('gbScreen'),head=$('gbModeLabel');
+const lines=[$('gbMixLine'),$('gbPeakLine'),$('gbMasterLine'),$('gbStreamLine')];
+const separators=screen.querySelectorAll('.gb-screen-separator');
+const originalScreenHeight=screen.clientHeight;
+if(originalScreenHeight>0){screen.style.height=originalScreenHeight+'px';screen.style.maxHeight=originalScreenHeight+'px';}
+screen.style.overflowY='auto';screen.style.overflowX='hidden';
+function fmt(v){return Number.isFinite(v)?Number(v).toFixed(1):'--';}
+function showLine(index,text,wrap){
+  const el=lines[index];el.textContent=text;el.style.display='block';
+  el.style.whiteSpace=wrap?'pre-line':'nowrap';el.style.overflow=wrap?'visible':'hidden';
+  el.style.textOverflow='clip';el.style.flexShrink='0';
+}
+function hideLine(index){lines[index].style.display='none';}
+function showSeparators(first,second){if(separators[0])separators[0].style.display=first?'block':'none';if(separators[1])separators[1].style.display=second?'block':'none';}
+function audioSnapshot(){return window.latinBoyAudioSnapshot||null;}
+function inRange(value,min,max){return Number.isFinite(value)&&value>=min&&value<=max;}
+function rangeAdvice(label,value,min,max,lowText,highText){
+  if(!Number.isFinite(value))return label+': SIN LECTURA';
+  if(value<min)return lowText.replace('{n}',(min-value).toFixed(1));
+  if(value>max)return highText.replace('{n}',(value-max).toFixed(1));
+  return label+': OK';
+}
+const recipes={
+  'REGGAETON':{
+    MASTER:['KICK/SUB MONO <120HZ, VOCAL AL FRENTE','CONTROL DE SIBILANCIA Y LOW END FIRME'],
+    MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','KICK Y SUB SEPARADOS; VOCAL CENTRADA']
+  },
+  'TRAP':{
+    MASTER:['808 FIRME Y CENTRADO, TRANSIENTE DEL KICK CLARO','VOCAL PRESENTE; LIMITADOR SIN BOMBEAR'],
+    MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','CONTROLA 808 Y SUB; CONSERVA EL ATAQUE']
+  },
+  'DEMBOW':{
+    MASTER:['KICK PERCUSIVO, SUB MONO Y GRAVE CONTROLADO','VOZ AL FRENTE; TRANSIENTES CON PEGADA'],
+    MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','PERCUSION DEFINIDA Y LOW END SIN ENMASCARAR']
+  },
+  'POP LATINO':{
+    MASTER:['VOZ CLARA AL FRENTE, GRAVE LIMPIO Y ESTEREO ESTABLE','AGUDOS SUAVES; DINAMICA NATURAL'],
+    MIX:['DEJA HEADROOM -4DB SIN LIMITAR','PRIORIZA VOZ, BALANCE TONAL Y ESPACIO']
+  },
+  'HOUSE':{
+    MASTER:['KICK/SUB SOLIDOS Y MONO EN LOW END','SIDECHAIN LIMPIO; AGUDOS ABIERTOS SIN FATIGA'],
+    MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','KICK Y BASS ENCAJADOS; BUS MASTER SIN LIMITADOR']
+  }
+};
+function renderTargets(){
+  const key=genres[genre],limits=targets[key][stage];
+  head.textContent=key+' ['+stage+']';
+  showLine(0,'LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax),false);
+  showLine(1,'RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax),false);
+  showLine(2,'PEAK: '+fmt(limits.peakMax)+' DBFS | TP: '+fmt(limits.tpMax)+' DBTP',false);
+  showLine(3,'PLR: '+fmt(limits.plrMin)+' a '+fmt(limits.plrMax)+' dB'+(live?' · LIVE':''),false);
+  showSeparators(true,true);
+}
+function renderGenreList(){
+  head.textContent='ELIGE GENERO '+(genreCursor+1)+'/'+genres.length;
+  lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
+  genres.forEach((name,index)=>{
+    const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
+    button.textContent=(index===genreCursor?'▶ ':'  ')+name;
+    button.style.cssText='display:block;width:100%;box-sizing:border-box;margin:1px 0;padding:3px 4px;border:0;border-radius:2px;text-align:left;font:900 7.5px/1.25 Consolas,monospace;letter-spacing:-.35px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
+    lines[0].appendChild(button);
+  });
+  for(let i=1;i<4;i++)hideLine(i);
+  showSeparators(true,false);
+}
+function renderAdvisor(){
+  const key=genres[genre],limits=window.activeMeterLimits||targets[key][stage],data=audioSnapshot();
+  head.textContent='FIX '+key+' ['+stage+'] '+advicePage+'/3';
+  showSeparators(true,true);
+  if(!data||!data.hasAudio){
+    showLine(0,'REPRODUCE AUDIO PARA ANALIZAR TU '+stage+'...',true);
+    hideLine(1);hideLine(2);hideLine(3);return;
+  }
+  const lufs=data.lufs,rms=data.rms,plr=data.plr,tp=data.truePeak,peak=data.samplePeak,phase=data.phase;
+  if(advicePage===1){
+    showLine(0,'VOLUMEN Y DINAMICA (LOUDNESS & PUNCH)',true);
+    showLine(1,rangeAdvice('LUFS',lufs,limits.lufsMin,limits.lufsMax,'SUBE +{n} DB DE GAIN','BAJA GAIN -{n} DB')+' ['+fmt(lufs)+' / '+fmt(limits.lufsMin)+'..'+fmt(limits.lufsMax)+']',true);
+    showLine(2,rangeAdvice('RMS',rms,limits.rmsMin,limits.rmsMax,'RMS BAJO: SUBE +{n} DB','RMS ALTO: BAJA -{n} DB')+' ['+fmt(rms)+' / '+fmt(limits.rmsMin)+'..'+fmt(limits.rmsMax)+']',true);
+    let plrText='PLR: SIN LECTURA';
+    if(Number.isFinite(plr)){if(plr<limits.plrMin)plrText='MUY APLASTADO: SUELTA RELEASE';else if(plr>limits.plrMax)plrText='FALTA PEGADA: COMPRIME MAS';else plrText='PLR: OK';}
+    showLine(3,plrText+' ['+fmt(plr)+' / '+fmt(limits.plrMin)+'..'+fmt(limits.plrMax)+'] · [A] SIGUIENTE',true);
+  }else if(advicePage===2){
+    showLine(0,'PICOs, TECHO Y FASE (HEADROOM & STEREO)',true);
+    let tpText='TRUE PEAK: SIN LECTURA';
+    if(Number.isFinite(tp))tpText=tp>limits.tpMax?'CLIP! PON CEILING EN '+fmt(limits.tpMax)+' DBTP':'TRUE PEAK: OK';
+    showLine(1,tpText+' ['+fmt(tp)+' / MAX '+fmt(limits.tpMax)+']',true);
+    let peakText='SAMPLE PEAK: SIN LECTURA';
+    if(Number.isFinite(peak))peakText=peak>limits.peakMax?'PICO ALTO: BAJA GAIN '+fmt(peak-limits.peakMax)+' DB':'SAMPLE PEAK: OK';
+    showLine(2,peakText+' ['+fmt(peak)+' / MAX '+fmt(limits.peakMax)+']',true);
+    let phaseText=!Number.isFinite(phase)?'FASE: SIN LECTURA':(phase<0?'FASE NEGATIVA: REVISA SUB/STEREO':'IMAGEN ESTEREO SOLIDA');
+    showLine(3,phaseText+' ['+fmt(phase)+'] · [A] SIGUIENTE',true);
+  }else{
+    const recipe=recipes[key][stage];
+    const ready=inRange(lufs,limits.lufsMin,limits.lufsMax)&&inRange(rms,limits.rmsMin,limits.rmsMax)&&inRange(plr,limits.plrMin,limits.plrMax)&&Number.isFinite(peak)&&peak<=limits.peakMax&&Number.isFinite(tp)&&tp<=limits.tpMax&&Number.isFinite(phase)&&phase>=0;
+    showLine(0,'CONSEJO PRO DEL GENERO (RECETA DE ESTUDIO)',true);
+    showLine(1,recipe[0],true);
+    showLine(2,recipe[1],true);
+    showLine(3,(ready?'TRACK LISTO NIVEL PRO!':'TRACK AUN REQUIERE AJUSTES')+' · [A] SIGUIENTE',true);
+  }
+}
+function renderScreen(){
+  screen.classList.toggle('gb-night',light===1);screen.classList.toggle('gb-off',light===2);screen.style.opacity=light===2?'0.72':'1';
+  if(listOpen)renderGenreList();else if(screenPage===1)renderTargets();else renderAdvisor();
+}
 function applySelection(){
   const key=genres[genre],limits=targets[key][stage];
-  window.activeMeterLimits=limits;
-  $('gbModeLabel').textContent=key+' ['+stage+']';
-  $('gbMixLine').textContent='LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax);
-  $('gbPeakLine').textContent='RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax);
-  $('gbMasterLine').textContent='PEAK: '+fmt(limits.peakMax)+' DBFS | TP: '+fmt(limits.tpMax);
-  $('gbStreamLine').textContent='PLR: '+fmt(limits.plrMin)+' a '+fmt(limits.plrMax)+' dB'+(live?' · LIVE':'');
-  $('gbMixLine').style.display='block';
-  $('gbPeakLine').style.display='block';
-  $('gbMasterLine').style.display='block';
-  $('gbStreamLine').style.display='block';
-  $('gbScreen').classList.toggle('gb-night',light===1);
-  $('gbScreen').classList.toggle('gb-off',light===2);
-  $('gbScreen').style.opacity=light===2?'0.72':'1';
+  window.activeMeterLimits=limits;renderScreen();
 }
-function changeGenre(delta){genre=(genre+delta+genres.length)%genres.length;applySelection();}
+function changeGenre(delta){
+  genre=(genre+delta+genres.length)%genres.length;genreCursor=genre;applySelection();
+}
+function moveCursor(delta){genreCursor=(genreCursor+delta+genres.length)%genres.length;renderScreen();}
 function setStage(value){if(value!=='MASTER'&&value!=='MIX')return;stage=value;applySelection();}
+function refreshAdvisor(){if(screenPage===2&&!listOpen)renderAdvisor();}
+window.latinBoyRefresh=refreshAdvisor;
 $('gbLeft').addEventListener('click',()=>changeGenre(-1));
 $('gbRight').addEventListener('click',()=>changeGenre(1));
-$('gbUp').addEventListener('click',()=>setStage('MASTER'));
-$('gbDown').addEventListener('click',()=>setStage('MIX'));
-$('gbA').addEventListener('click',()=>setStage('MASTER'));
-$('gbB').addEventListener('click',()=>setStage('MIX'));
+$('gbDown').addEventListener('click',()=>{if(!listOpen){listOpen=true;genreCursor=genre;renderScreen();}else moveCursor(1);});
+$('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);else{screenPage=screenPage===1?2:1;advicePage=1;applySelection();}});
+$('gbB').addEventListener('click',()=>{if(listOpen){listOpen=false;genreCursor=genre;applySelection();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
+$('gbA').addEventListener('click',()=>{if(listOpen){genre=genreCursor;listOpen=false;applySelection();}else if(screenPage===2){advicePage=advicePage%3+1;renderScreen();}});
+screen.addEventListener('click',event=>{
+  const button=event.target.closest('[data-gb-genre]');if(!button)return;
+  const index=Number(button.dataset.gbGenre);if(!Number.isInteger(index)||index<0||index>=genres.length)return;
+  genre=index;genreCursor=index;listOpen=false;applySelection();
+});
 $('gbSelect').addEventListener('click',()=>{live=!live;applySelection();});
 $('gbStart').addEventListener('click',()=>{light=(light+1)%3;applySelection();});
 applySelection();
