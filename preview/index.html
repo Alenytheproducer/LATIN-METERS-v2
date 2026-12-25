@@ -2361,7 +2361,7 @@
         if(selected>=0&&selected<hitNodes.length){
           var focused=hitNodes[selected],focusR=focused.r+4;
           ctx.save();ctx.strokeStyle=focused.color;ctx.lineWidth=1.5;ctx.shadowColor=focused.color;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(focused.x,focused.y,focusR,0,Math.PI*2);ctx.stroke();
-          var cardText=focused.name+' · '+focused.plane,cardW=ctx.measureText(cardText).width+12,cardX=clamp(focused.x-cardW/2,3,w-cardW-3),cardY=clamp(focused.y-focusR-17,3,legendTop-20);
+          ctx.font='8px monospace';var cardText=focused.name+' · '+focused.plane,cardW=ctx.measureText(cardText).width+12,cardX=clamp(focused.x-cardW/2,3,w-cardW-3),cardY=clamp(focused.y-focusR-17,3,legendTop-20);
           ctx.fillStyle='rgba(5,7,12,0.96)';ctx.fillRect(cardX,cardY,cardW,14);ctx.strokeStyle=focused.color;ctx.lineWidth=0.8;ctx.strokeRect(cardX,cardY,cardW,14);
           ctx.font='8px monospace';ctx.fillStyle='#f4f6fb';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cardText,cardX+cardW/2,cardY+7);ctx.restore();
         }
