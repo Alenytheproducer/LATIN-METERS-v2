@@ -3201,7 +3201,7 @@ function renderAdvisor(){
     checks[4]?'LISTO PARA MASTERIZAR!':'NO LIMITES EN EL MIX'
   ]:[
     lufs<limits.lufsMin?'SUBE +'+(limits.lufsMin-lufs).toFixed(1)+' DB LIMITER':(lufs>limits.lufsMax||rms>limits.rmsMax?'BAJA -'+(lufs-limits.lufsMax).toFixed(1)+' DB GAIN': 'VOLUMEN COMERCIAL OK!'),
-    !hasBands?'BANDAS NO DISPONIBLES':(checks[1]?'BASS POTENTE SIN DISTORSION':'CONTROLA SUB MULTIBANDA'),
+    !hasBands?'BANDAS NO DISPONIBLES':(checks[1]?'BASS SIN DISTORSION':'CONTROLA SUB MULTIBANDA'),
     !hasBands?'BANDAS NO DISPONIBLES':(checks[2]?'PRESENCIA MEDIA SOLIDA!':'REALZA PRESENCIA 1-3 KHZ'),
     !hasBands?'BANDAS NO DISPONIBLES':(checks[3]?'BRILLO COMERCIAL OPTIMO!':'DA AIRE SUAVE >10 KHZ'),
     checks[4]?'MASTER PRO TERMINADO!':'PON CEILING '+limits.tpMax.toFixed(2)+' DBTP'
