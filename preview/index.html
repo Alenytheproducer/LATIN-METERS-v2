@@ -2987,52 +2987,76 @@
 const root=document.querySelector('.gb-panel');if(!root)return;const $=id=>root.querySelector('#'+id);
 const targets={
   'REGGAETON':{
-    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.0,peakMax:-0.1,tpMax:-0.2,plrMin:6.5,plrMax:8.5},
-    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.5,tpMax:-3.0,plrMin:10.0,plrMax:13.0}
-  },
-  'TRAP':{
-    MASTER:{lufsMin:-9.0,lufsMax:-7.5,rmsMin:-9.5,rmsMax:-7.5,peakMax:-0.1,tpMax:-0.3,plrMin:7.0,plrMax:9.0},
-    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.5,tpMax:-3.0,plrMin:10.0,plrMax:13.0}
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.8,tpMax:-3.0,plrMin:10.0,plrMax:13.0},
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.5,peakMax:-0.5,tpMax:-0.3,plrMin:6.7,plrMax:8.2}
   },
   'DEMBOW':{
-    MASTER:{lufsMin:-8.0,lufsMax:-6.5,rmsMin:-8.5,rmsMax:-6.5,peakMax:0.0,tpMax:0.0,plrMin:6.0,plrMax:8.0},
-    MIX:{lufsMin:-15.5,lufsMax:-12.5,rmsMin:-17.5,rmsMax:-13.5,peakMax:-3.5,tpMax:-3.0,plrMin:9.5,plrMax:12.5}
+    MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.8,tpMax:-3.0,plrMin:9.0,plrMax:12.0},
+    MASTER:{lufsMin:-7.5,lufsMax:-6.2,rmsMin:-8.0,rmsMax:-6.7,peakMax:-0.4,tpMax:-0.2,plrMin:6.0,plrMax:7.3}
   },
-  'POP LATINO':{
-    MASTER:{lufsMin:-9.5,lufsMax:-8.0,rmsMin:-10.0,rmsMax:-8.0,peakMax:-0.2,tpMax:-0.5,plrMin:7.5,plrMax:9.5},
-    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.0,tpMax:-3.5,plrMin:11.0,plrMax:14.0}
+  'DANCEHALL':{
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.8,tpMax:-3.0,plrMin:10.0,plrMax:13.0},
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.5,peakMax:-0.6,tpMax:-0.4,plrMin:6.6,plrMax:8.1}
   },
-  'HOUSE':{
-    MASTER:{lufsMin:-7.5,lufsMax:-6.0,rmsMin:-8.0,rmsMax:-6.5,peakMax:0.0,tpMax:-0.2,plrMin:6.0,plrMax:7.5},
-    MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.5,tpMax:-3.0,plrMin:9.5,plrMax:12.5}
+  'REGGAE':{
+    MIX:{lufsMin:-18.0,lufsMax:-15.0,rmsMin:-20.0,rmsMax:-16.0,peakMax:-4.8,tpMax:-4.0,plrMin:11.0,plrMax:14.0},
+    MASTER:{lufsMin:-10.5,lufsMax:-8.5,rmsMin:-11.0,rmsMax:-9.0,peakMax:-1.2,tpMax:-1.0,plrMin:7.5,plrMax:9.5}
   },
-  'TECH HOUSE':{
-    MASTER:{lufsMin:-7.5,lufsMax:-6.0,rmsMin:-8.0,rmsMax:-6.2,peakMax:0.0,tpMax:-0.2,plrMin:5.5,plrMax:7.5},
-    MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.5,tpMax:-3.0,plrMin:9.0,plrMax:12.0}
+  'TRAP':{
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.8,tpMax:-3.0,plrMin:10.0,plrMax:13.0},
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.5,peakMax:-0.6,tpMax:-0.4,plrMin:6.6,plrMax:8.1}
   },
   'DRILL':{
-    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.2,peakMax:-0.1,tpMax:-0.3,plrMin:6.5,plrMax:8.5},
-    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.5,tpMax:-3.0,plrMin:10.0,plrMax:13.0}
+    MIX:{lufsMin:-15.5,lufsMax:-12.5,rmsMin:-17.5,rmsMax:-13.5,peakMax:-3.8,tpMax:-3.0,plrMin:9.5,plrMax:12.5},
+    MASTER:{lufsMin:-8.0,lufsMax:-6.8,rmsMin:-8.5,rmsMax:-7.3,peakMax:-0.5,tpMax:-0.3,plrMin:6.5,plrMax:7.7}
   },
   'HIP HOP':{
-    MASTER:{lufsMin:-9.5,lufsMax:-8.0,rmsMin:-10.0,rmsMax:-8.2,peakMax:-0.2,tpMax:-0.5,plrMin:7.5,plrMax:9.5},
-    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.0,tpMax:-3.5,plrMin:10.5,plrMax:13.5}
+    MIX:{lufsMin:-16.5,lufsMax:-13.5,rmsMin:-18.5,rmsMax:-14.5,peakMax:-4.3,tpMax:-3.5,plrMin:10.0,plrMax:13.0},
+    MASTER:{lufsMin:-9.0,lufsMax:-7.5,rmsMin:-9.5,rmsMax:-8.0,peakMax:-0.8,tpMax:-0.5,plrMin:7.0,plrMax:8.5}
   },
-  'AFROBEAT':{
-    MASTER:{lufsMin:-9.5,lufsMax:-8.0,rmsMin:-10.0,rmsMax:-8.0,peakMax:-0.2,tpMax:-0.5,plrMin:7.5,plrMax:9.5},
-    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.0,tpMax:-3.5,plrMin:11.0,plrMax:14.0}
+  'SALSA':{
+    MIX:{lufsMin:-18.0,lufsMax:-15.0,rmsMin:-20.0,rmsMax:-16.0,peakMax:-4.8,tpMax:-4.0,plrMin:11.0,plrMax:14.0},
+    MASTER:{lufsMin:-10.5,lufsMax:-8.5,rmsMin:-11.0,rmsMax:-9.0,peakMax:-1.2,tpMax:-1.0,plrMin:7.5,plrMax:9.5}
   },
-  'CORRIDOS':{
-    MASTER:{lufsMin:-10.5,lufsMax:-8.5,rmsMin:-11.0,rmsMax:-9.0,peakMax:-0.3,tpMax:-0.8,plrMin:8.5,plrMax:11.0},
-    MIX:{lufsMin:-18.0,lufsMax:-15.0,rmsMin:-20.0,rmsMax:-16.0,peakMax:-4.5,tpMax:-3.5,plrMin:11.5,plrMax:14.5}
+  'BACHATA':{
+    MIX:{lufsMin:-17.5,lufsMax:-14.5,rmsMin:-19.5,rmsMax:-15.5,peakMax:-4.8,tpMax:-4.0,plrMin:10.5,plrMax:13.5},
+    MASTER:{lufsMin:-10.0,lufsMax:-8.2,rmsMin:-10.5,rmsMax:-8.7,peakMax:-1.2,tpMax:-1.0,plrMin:7.2,plrMax:9.0}
   },
-  'R&B / SOUL':{
-    MASTER:{lufsMin:-11.0,lufsMax:-9.0,rmsMin:-11.5,rmsMax:-9.5,peakMax:-0.3,tpMax:-0.8,plrMin:8.5,plrMax:11.0},
-    MIX:{lufsMin:-18.5,lufsMax:-15.5,rmsMin:-20.5,rmsMax:-16.5,peakMax:-4.5,tpMax:-3.5,plrMin:11.5,plrMax:14.5}
+  'MERENGUE':{
+    MIX:{lufsMin:-16.5,lufsMax:-13.5,rmsMin:-18.5,rmsMax:-14.5,peakMax:-4.3,tpMax:-3.5,plrMin:10.0,plrMax:13.0},
+    MASTER:{lufsMin:-9.0,lufsMax:-7.5,rmsMin:-9.5,rmsMax:-8.0,peakMax:-0.8,tpMax:-0.5,plrMin:7.0,plrMax:8.5}
   },
-  'SALSA / TROPICAL':{
-    MASTER:{lufsMin:-12.0,lufsMax:-9.5,rmsMin:-12.5,rmsMax:-10.0,peakMax:-0.5,tpMax:-1.0,plrMin:9.5,plrMax:12.5},
-    MIX:{lufsMin:-19.5,lufsMax:-16.0,rmsMin:-21.5,rmsMax:-17.0,peakMax:-5.0,tpMax:-4.0,plrMin:12.5,plrMax:15.5}
+  'CUMBIA':{
+    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.3,tpMax:-3.5,plrMin:10.5,plrMax:13.5},
+    MASTER:{lufsMin:-9.5,lufsMax:-7.8,rmsMin:-10.0,rmsMax:-8.3,peakMax:-0.8,tpMax:-0.5,plrMin:7.3,plrMax:9.0}
+  },
+  'EDM':{
+    MIX:{lufsMin:-14.5,lufsMax:-11.5,rmsMin:-16.5,rmsMax:-12.5,peakMax:-3.3,tpMax:-2.5,plrMin:9.0,plrMax:12.0},
+    MASTER:{lufsMin:-7.0,lufsMax:-5.8,rmsMin:-7.5,rmsMax:-6.3,peakMax:-0.4,tpMax:-0.2,plrMin:5.6,plrMax:6.8}
+  },
+  'HOUSE':{
+    MIX:{lufsMin:-15.5,lufsMax:-12.5,rmsMin:-17.5,rmsMax:-13.5,peakMax:-3.8,tpMax:-3.0,plrMin:9.5,plrMax:12.5},
+    MASTER:{lufsMin:-8.0,lufsMax:-6.8,rmsMin:-8.5,rmsMax:-7.3,peakMax:-0.5,tpMax:-0.3,plrMin:6.5,plrMax:7.7}
+  },
+  'TECHNO':{
+    MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.8,tpMax:-3.0,plrMin:9.0,plrMax:12.0},
+    MASTER:{lufsMin:-7.8,lufsMax:-6.5,rmsMin:-8.3,rmsMax:-7.0,peakMax:-0.4,tpMax:-0.2,plrMin:6.3,plrMax:7.6}
+  },
+  'ROCK':{
+    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.3,tpMax:-3.5,plrMin:10.5,plrMax:13.5},
+    MASTER:{lufsMin:-9.5,lufsMax:-7.8,rmsMin:-10.0,rmsMax:-8.3,peakMax:-0.8,tpMax:-0.5,plrMin:7.3,plrMax:9.0}
+  },
+  'METAL':{
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.8,tpMax:-3.0,plrMin:9.5,plrMax:12.5},
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.5,peakMax:-0.5,tpMax:-0.3,plrMin:6.7,plrMax:8.2}
+  },
+  'R&B':{
+    MIX:{lufsMin:-17.5,lufsMax:-14.5,rmsMin:-19.5,rmsMax:-15.5,peakMax:-4.8,tpMax:-4.0,plrMin:10.5,plrMax:13.5},
+    MASTER:{lufsMin:-10.0,lufsMax:-8.2,rmsMin:-10.5,rmsMax:-8.7,peakMax:-1.2,tpMax:-1.0,plrMin:7.2,plrMax:9.0}
+  },
+  'POP':{
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.8,tpMax:-3.0,plrMin:10.0,plrMax:13.0},
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.5,peakMax:-0.6,tpMax:-0.4,plrMin:6.6,plrMax:8.1}
   }
 };
 window.latinMetersTargets=targets;
@@ -3183,7 +3207,7 @@ function renderAdvisor(){
         MIX:['Equilibra congas, metales, bajo y voz. Ajusta sus volúmenes para que cada parte se escuche con claridad.','Deja los picos del master cerca de -5 dB antes de masterizar. No pongas limitador en el master.']
       }
     };
-    const guide=guides[key][stage];
+    const guide=(guides[key]||{MASTER:['Equilibra graves, medios y agudos sin perder claridad ni dinámica.','Controla los picos y evita compresión o limitación innecesarias.'],MIX:['Equilibra los instrumentos y la voz; controla los graves que se enmascaran.','Conserva margen antes de masterizar y evita limitar el bus master.']})[stage];
     const ready=inRange(lufs,limits.lufsMin,limits.lufsMax)&&inRange(rms,limits.rmsMin,limits.rmsMax)&&Number.isFinite(plr)&&inRange(plr,limits.plrMin,limits.plrMax)&&Number.isFinite(peak)&&peak<=limits.peakMax&&Number.isFinite(tp)&&tp<=limits.tpMax&&Number.isFinite(phase)&&phase>=0;
     showLine(0,'3) PASOS PARA '+key+' ('+(stage==='MASTER'?'MASTERIZAR':'MEZCLAR')+')',true);
     showLine(1,guide[0],true);
