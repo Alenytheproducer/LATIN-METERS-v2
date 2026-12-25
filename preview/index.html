@@ -3272,8 +3272,8 @@ function moveCursorHorizontal(delta){
 function setStage(value){if(value!=='MASTER'&&value!=='MIX')return;stage=value;applySelection();}
 function refreshAdvisor(){if(screenPage===2&&!listOpen)renderAdvisor();}
 window.latinBoyRefresh=refreshAdvisor;
-$('gbLeft').addEventListener('click',()=>moveCursorHorizontal(-1));
-$('gbRight').addEventListener('click',()=>moveCursorHorizontal(1));
+$('gbLeft').addEventListener('click',()=>{if(listOpen){genreCursor=(genreCursor+9)%18;renderScreen();}else changeGenre(-1);});
+$('gbRight').addEventListener('click',()=>{if(listOpen){genreCursor=(genreCursor+9)%18;renderScreen();}else changeGenre(1);});
 $('gbDown').addEventListener('click',()=>{if(listOpen)moveCursor(1);});
 $('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);});
 $('gbB').addEventListener('click',()=>{if(listOpen){listOpen=false;renderScreen();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
