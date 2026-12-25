@@ -3312,51 +3312,38 @@ applySelection();
       if(shadow){ctx.shadowColor=shadow;ctx.shadowBlur=blur||0;ctx.shadowOffsetY=offsetY||0;}
       ctx.stroke();ctx.restore();
     }
-    // Tres surcos fresados 3D con oclusión ambiental y tubos alojados.
+
+    // Tres canales fresados integrados en el chasis, separados del aro cromado.
     var arcs=[[-124,-56],[-34,34],[56,214]];
     arcs.forEach(function(pair){
       var a=pair[0]*Math.PI/180,b=pair[1]*Math.PI/180;
 
-      // 1) Excavación del surco con oclusión ambiental radial.
+      // Ranura excavada y bisel físico: coordenadas lógicas a escala 2x.
       ctx.save();
-      var groove=ctx.createRadialGradient(c,c,104,c,c,115);
-      groove.addColorStop(0,'rgba(4,5,7,0)');
-      groove.addColorStop(3/11,'rgba(3,4,6,0.96)');
-      groove.addColorStop(8/11,'rgba(3,4,6,0.96)');
-      groove.addColorStop(1,'rgba(4,5,7,0)');
-      ctx.beginPath();ctx.arc(c,c,109.5,a,b);
-      ctx.strokeStyle=groove;ctx.lineWidth=9.5;ctx.lineCap='round';
-      ctx.stroke();
-
-      // Bisel interior oscuro y borde exterior con luz de rebote.
-      ctx.beginPath();ctx.arc(c,c,106.2,a,b);
-      ctx.strokeStyle='#020304';ctx.lineWidth=1.1;ctx.lineCap='round';
-      ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,112.8,a,b);
-      ctx.strokeStyle='rgba(255,255,255,0.24)';ctx.lineWidth=1.0;ctx.lineCap='round';
-      ctx.stroke();
+      ctx.beginPath();ctx.arc(c,c,101,a,b);
+      ctx.lineCap='round';ctx.lineWidth=11;ctx.strokeStyle='#08070b';
+      ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=3;ctx.shadowOffsetY=0;ctx.stroke();
+      ctx.shadowBlur=0;ctx.shadowOffsetY=1.5;
+      ctx.beginPath();ctx.arc(c,c,101,a,b);
+      ctx.lineWidth=9;ctx.strokeStyle='rgba(255,255,255,0.14)';ctx.stroke();
+      ctx.shadowOffsetY=-1.5;ctx.shadowColor='rgba(0,0,0,0.95)';
+      ctx.beginPath();ctx.arc(c,c,101,a,b);
+      ctx.lineWidth=9;ctx.strokeStyle='rgba(0,0,0,0.95)';ctx.stroke();
       ctx.restore();
 
-      // 2) Tubo alojado en el fondo y filamento central satinado.
+      // Halo morado y filamento central nítido alojados en el canal.
       ctx.save();
-      ctx.beginPath();ctx.arc(c,c,109.5,a,b);
-      ctx.strokeStyle='#a855f7';ctx.lineWidth=2.2;ctx.lineCap='round';
-      ctx.shadowBlur=5;ctx.shadowColor='rgba(168, 85, 247, 0.75)';
-      ctx.stroke();
+      ctx.beginPath();ctx.arc(c,c,101,a,b);
+      ctx.lineCap='round';ctx.lineWidth=4.5;ctx.strokeStyle='#9d34ff';
+      ctx.shadowBlur=12;ctx.shadowColor='#9d34ff';ctx.stroke();
       ctx.shadowBlur=0;
-      ctx.beginPath();ctx.arc(c,c,109.5,a,b);
-      ctx.strokeStyle='#f3e8ff';ctx.lineWidth=0.8;ctx.lineCap='round';
-      ctx.stroke();
-
-      // Sombra de la pared superior proyectada sobre el borde interior del tubo.
-      ctx.beginPath();ctx.arc(c,c,108.2,a,b);
-      ctx.strokeStyle='rgba(2, 3, 5, 0.65)';ctx.lineWidth=2.2;ctx.lineCap='round';
-      ctx.stroke();
+      ctx.beginPath();ctx.arc(c,c,101,a,b);
+      ctx.lineWidth=1.4;ctx.strokeStyle='#efd4ff';ctx.stroke();
       ctx.restore();
 
-      // Se conservan los seis micro-orificios de entrada/salida existentes.
+      // Se conservan los seis micro-orificios de entrada y salida.
       [a,b].forEach(function(angle){
-        var ex=c+Math.cos(angle)*109.5,ey=c+Math.sin(angle)*109.5;
+        var ex=c+Math.cos(angle)*101,ey=c+Math.sin(angle)*101;
         ctx.save();
         ctx.beginPath();ctx.arc(ex,ey,3.2,0,TAU);
         ctx.fillStyle='#030405';ctx.fill();
@@ -3365,56 +3352,81 @@ applySelection();
         ctx.restore();
       });
     });
-    // Pernos Allen hundidos.
-    [[32,32],[224,224]].forEach(function(pt){
+
+    // Pernos Allen hundidos reubicados en el chasis (coordenadas de canvas 512x512).
+    [[42,56],[214,200]].forEach(function(pt){
       var x=pt[0],y=pt[1];
       ctx.save();
-      var well=ctx.createRadialGradient(x-5,y-6,1,x,y,14.5);well.addColorStop(0,'#030405');well.addColorStop(.68,'#090c12');well.addColorStop(1,'#252a33');
+      var well=ctx.createRadialGradient(x-5,y-6,1,x,y,14.5);
+      well.addColorStop(0,'#030405');well.addColorStop(.68,'#090c12');well.addColorStop(1,'#252a33');
       ctx.beginPath();ctx.arc(x,y,14.5,0,TAU);ctx.fillStyle=well;ctx.fill();
       ctx.beginPath();ctx.arc(x,y,14.5,0,TAU);ctx.strokeStyle='rgba(0,0,0,.95)';ctx.lineWidth=1.4;ctx.stroke();
       ctx.beginPath();ctx.arc(x,y,13.4,.18,Math.PI-.18);ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=1.2;ctx.stroke();
-      var head=ctx.createLinearGradient(x-9,y-10,x+10,y+11);head.addColorStop(0,'#7c8390');head.addColorStop(.48,'#4b5260');head.addColorStop(1,'#1e2229');
+      var head=ctx.createLinearGradient(x-9,y-10,x+10,y+11);
+      head.addColorStop(0,'#7c8390');head.addColorStop(.48,'#4b5260');head.addColorStop(1,'#1e2229');
       ctx.beginPath();ctx.arc(x,y,10.5,0,TAU);ctx.fillStyle=head;ctx.fill();
       ctx.beginPath();ctx.arc(x,y,10.5,0,TAU);ctx.strokeStyle='#11151c';ctx.lineWidth=1;ctx.stroke();
-      ctx.beginPath();for(var k=0;k<6;k++){var ang=-Math.PI/2+k*TAU/6,xx=x+Math.cos(ang)*5.5,yy=y+Math.sin(ang)*5.5;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();
-      ctx.fillStyle='#060709';ctx.fill();ctx.strokeStyle='#7c8494';ctx.lineWidth=1.1;ctx.stroke();
+      ctx.beginPath();
+      for(var k=0;k<6;k++){
+        var ang=-Math.PI/2+k*TAU/6,xx=x+Math.cos(ang)*5.5,yy=y+Math.sin(ang)*5.5;
+        k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);
+      }
+      ctx.closePath();ctx.fillStyle='#060709';ctx.fill();ctx.strokeStyle='#7c8494';ctx.lineWidth=1.1;ctx.stroke();
       ctx.restore();
     });
-    // LED ámbar y su proyección cálida sobre el cromado.
-    ctx.save();var warm=ctx.createRadialGradient(186,70,1,186,70,32);warm.addColorStop(0,'rgba(251,146,60,0.42)');warm.addColorStop(1,'rgba(251,146,60,0)');
-    ctx.globalCompositeOperation='screen';ctx.fillStyle=warm;ctx.beginPath();ctx.arc(186,70,32,0,TAU);ctx.fill();ctx.restore();
-    ctx.save();ctx.beginPath();ctx.arc(219,37,8.5,0,TAU);ctx.fillStyle='#050608';ctx.fill();
-    ctx.beginPath();ctx.arc(219,37,7.2,0,TAU);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.stroke();
-    var led=ctx.createRadialGradient(216,34,1,220,38,6);led.addColorStop(0,'#fffbeb');led.addColorStop(.48,'#fdba74');led.addColorStop(1,'#ea580c');
-    ctx.beginPath();ctx.arc(219,37,5.6,0,TAU);ctx.fillStyle=led;ctx.shadowColor='#fb923c';ctx.shadowBlur=8;ctx.fill();ctx.restore();
-    // Bisel cromado especular con sombra proyectada.
-    ctx.save();ctx.beginPath();ctx.arc(c,c,95,0,TAU);ctx.lineWidth=17;
-    var chrome=ctx.createLinearGradient(47,45,207,210);chrome.addColorStop(0,'#ffffff');chrome.addColorStop(.24,'#9ca3af');chrome.addColorStop(.52,'#22262f');chrome.addColorStop(.78,'#dce2ec');chrome.addColorStop(1,'#14171d');
-    ctx.strokeStyle=chrome;ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=7;ctx.shadowOffsetY=5;ctx.stroke();ctx.restore();
-    ring(84,5,'#090c12');
-    var bevel=ctx.createLinearGradient(50,48,205,205);bevel.addColorStop(0,'#f8fafc');bevel.addColorStop(.35,'#87909d');bevel.addColorStop(.68,'#242a34');bevel.addColorStop(1,'#050608');
-    ring(80,3,bevel);
+
+    // LED ámbar superior derecho y resplandor difuso sobre el chasis.
+    ctx.save();
+    var warm=ctx.createRadialGradient(212,56,1,212,56,32);
+    warm.addColorStop(0,'rgba(255,184,112,0.48)');warm.addColorStop(1,'rgba(230,106,21,0)');
+    ctx.globalCompositeOperation='screen';ctx.fillStyle=warm;
+    ctx.beginPath();ctx.arc(212,56,32,0,TAU);ctx.fill();ctx.restore();
+    ctx.save();
+    ctx.beginPath();ctx.arc(212,56,8.5,0,TAU);ctx.fillStyle='#050608';ctx.fill();
+    ctx.beginPath();ctx.arc(212,56,7.2,0,TAU);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.stroke();
+    var led=ctx.createRadialGradient(209,53,1,213,57,6);
+    led.addColorStop(0,'#fff4df');led.addColorStop(.48,'#ffb870');led.addColorStop(1,'#e66a15');
+    ctx.beginPath();ctx.arc(212,56,5.6,0,TAU);ctx.fillStyle=led;ctx.shadowColor='#ff9a3c';ctx.shadowBlur=8;ctx.fill();ctx.restore();
+
+    // Aro cromado principal: borde exterior a ~168px y sombra de contacto hasta ~176px.
+    ctx.save();
+    ctx.beginPath();ctx.arc(c,c,84,0,TAU);ctx.lineWidth=8;
+    var chrome=ctx.createLinearGradient(47,45,207,210);
+    chrome.addColorStop(0,'#ffffff');chrome.addColorStop(.24,'#9ca3af');chrome.addColorStop(.52,'#22262f');chrome.addColorStop(.78,'#dce2ec');chrome.addColorStop(1,'#14171d');
+    ctx.strokeStyle=chrome;ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;ctx.stroke();ctx.restore();
+    ring(86,3,'rgba(0,0,0,.82)');
+    ring(82,1.5,'rgba(255,255,255,.22)');
+    ring(80,3,'#090c12');
+    var bevel=ctx.createLinearGradient(50,48,205,205);
+    bevel.addColorStop(0,'#f8fafc');bevel.addColorStop(.35,'#87909d');bevel.addColorStop(.68,'#242a34');bevel.addColorStop(1,'#050608');
+    ring(76,3,bevel);
+
     // Disco de acero central y textura radial anisotrópica.
     ctx.save();ctx.beginPath();ctx.arc(c,c,78,0,TAU);ctx.clip();
-    var steel=ctx.createRadialGradient(94,86,3,128,128,82);steel.addColorStop(0,'#9ca3af');steel.addColorStop(.55,'#6d7480');steel.addColorStop(1,'#3e4450');
+    var steel=ctx.createRadialGradient(94,86,3,128,128,82);
+    steel.addColorStop(0,'#9ca3af');steel.addColorStop(.55,'#6d7480');steel.addColorStop(1,'#3e4450');
     ctx.fillStyle=steel;ctx.fillRect(48,48,160,160);
     for(var ray=0;ray<720;ray++){
       var angle=ray*TAU/720,alpha=.03+((ray*37)%41)/1000;
       var inner=20+(ray%7)*1.1;
-      ctx.beginPath();ctx.moveTo(c+Math.cos(angle)*inner,c+Math.sin(angle)*inner);ctx.lineTo(c+Math.cos(angle)*78,c+Math.sin(angle)*78);
-      ctx.strokeStyle=ray%2?'rgba(255,255,255,'+alpha+')':'rgba(5,7,11,'+alpha+')';ctx.lineWidth=ray%9===0?.65:.32;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(c+Math.cos(angle)*inner,c+Math.sin(angle)*inner);
+      ctx.lineTo(c+Math.cos(angle)*78,c+Math.sin(angle)*78);
+      ctx.strokeStyle=ray%2?'rgba(255,255,255,'+alpha+')':'rgba(5,7,11,'+alpha+')';
+      ctx.lineWidth=ray%9===0?.65:.32;ctx.stroke();
     }
     // Haces cruzados suaves, claros 11–5 y oscuros 2–8.
     ctx.save();ctx.translate(c,c);ctx.rotate(-Math.PI/4);
-    var beam=ctx.createLinearGradient(-78,0,78,0);beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(.5,'rgba(255,255,255,.18)');beam.addColorStop(1,'rgba(255,255,255,0)');
+    var beam=ctx.createLinearGradient(-78,0,78,0);
+    beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(.5,'rgba(255,255,255,.18)');beam.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=beam;ctx.fillRect(-78,-10,156,20);ctx.restore();
     ctx.save();ctx.translate(c,c);ctx.rotate(Math.PI/4);
-    var dark=ctx.createLinearGradient(-78,0,78,0);dark.addColorStop(0,'rgba(0,0,0,0)');dark.addColorStop(.5,'rgba(4,5,8,.24)');dark.addColorStop(1,'rgba(0,0,0,0)');
+    var dark=ctx.createLinearGradient(-78,0,78,0);
+    dark.addColorStop(0,'rgba(0,0,0,0)');dark.addColorStop(.5,'rgba(4,5,8,.24)');dark.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=dark;ctx.fillRect(-78,-8,156,16);ctx.restore();
     // Pozo profundo en el borde superior-izquierdo.
-    var shade=ctx.createRadialGradient(83,79,4,128,128,82);shade.addColorStop(.48,'rgba(4,5,7,0)');shade.addColorStop(.83,'rgba(4,5,7,.20)');shade.addColorStop(1,'rgba(4,5,7,.82)');
-    ctx.fillStyle=shade;ctx.fillRect(48,48,160,160);
-    ctx.restore();
+    var shade=ctx.createRadialGradient(83,79,4,128,128,82);
+    shade.addColorStop(.48,'rgba(4,5,7,0)');shade.addColorStop(.83,'rgba(4,5,7,.20)');shade.addColorStop(1,'rgba(4,5,7,.82)');
+    ctx.fillStyle=shade;ctx.fillRect(48,48,160,160);ctx.restore();
     ring(78,1.2,'rgba(5,6,8,.8)');
     ctx.restore();
   }
