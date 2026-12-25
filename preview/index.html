@@ -764,35 +764,58 @@
   .settings-btn {
     width: 36px;
     height: 34px;
-    display: flex;
+    box-sizing: border-box;
+    position: relative;
+    border-radius: 50%;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
-    border-top: 1px solid #52596b;
-    border-left: 1px solid #3f4554;
-    border-right: 1px solid #090a0d;
-    border-bottom: 1px solid #07080a;
-    border-radius: 6px;
-    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px), linear-gradient(155deg, #343946 0%, #1c1f27 48%, #0f1116 100%);
-    color: #e2e8f0;
-    cursor: pointer;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.85);
-    transition: box-shadow 0.25s ease, border-top-color 0.25s ease, color 0.2s ease;
+    background: radial-gradient(circle at 50% 50%, #1d2026 0%, #111317 56%, #090a0d 61%, #8e96a4 64%, #2c313b 70%, #cfd6e3 76%, #3c424f 83%, #14171d 92%, #0a0b0e 100%);
+    border: 1px solid #2b2638;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1.5px rgba(168, 85, 247, 0.45), 0 0 10px rgba(168, 85, 247, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.9);
+    color: #e9d5ff;
+    transition: box-shadow 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+  }
+  .settings-btn::before,
+  .mini-settings-btn::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.2px solid transparent;
+    border-top-color: #c084fc;
+    border-bottom-color: #a855f7;
+    border-left-color: rgba(192, 132, 252, 0.45);
+    border-right-color: rgba(192, 132, 252, 0.45);
+    filter: drop-shadow(0 0 3px rgba(168, 85, 247, 0.75));
+    pointer-events: none;
+  }
+  .settings-btn::after,
+  .mini-settings-btn::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fed7aa 0%, #f97316 65%, #9a3412 100%);
+    box-shadow: 0 0 4px #fb923c;
+    pointer-events: none;
   }
   .settings-btn:hover,
   body:has(#settingsPopover.open) .settings-btn {
-    border-top-color: #c084fc;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 8px rgba(184, 77, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-    color: #e9d5ff;
+    filter: brightness(1.08);
   }
   .settings-btn:hover svg,
   body:has(#settingsPopover.open) .settings-btn svg {
-    color: #e9d5ff;
     transform: rotate(45deg);
+    filter: drop-shadow(0 0 3.5px #c084fc) drop-shadow(0 0 7px #a855f7);
   }
   .settings-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), inset 0 2px 4px rgba(0, 0, 0, 0.9);
+    transform: scale(0.95);
   }
   .settings-btn:focus-visible {
     outline: 1px solid #C86BFF;
@@ -1052,35 +1075,31 @@
   .mini-settings-btn {
     width: 28px;
     height: 22px;
+    box-sizing: border-box;
+    position: relative;
+    border-radius: 50%;
+    cursor: pointer;
     padding: 0;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-top: 1px solid #52596b;
-    border-left: 1px solid #3f4554;
-    border-right: 1px solid #090a0d;
-    border-bottom: 1px solid #07080a;
-    border-radius: 6px;
-    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px), linear-gradient(155deg, #343946 0%, #1c1f27 48%, #0f1116 100%);
-    color: #e2e8f0;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.85);
-    cursor: pointer;
-    transition: box-shadow 0.25s ease, border-top-color 0.25s ease, color 0.2s ease;
+    background: radial-gradient(circle at 50% 50%, #1d2026 0%, #111317 56%, #090a0d 61%, #8e96a4 64%, #2c313b 70%, #cfd6e3 76%, #3c424f 83%, #14171d 92%, #0a0b0e 100%);
+    border: 1px solid #2b2638;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 0 1.5px rgba(168, 85, 247, 0.45), 0 0 10px rgba(168, 85, 247, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.9);
+    color: #e9d5ff;
+    transition: box-shadow 0.25s ease, filter 0.25s ease, transform 0.25s ease;
   }
   .mini-settings-btn:hover,
   body:has(#settingsPopover.open) .mini-settings-btn {
-    border-top-color: #c084fc;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.95), 0 0 8px rgba(184, 77, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-    color: #e9d5ff;
+    filter: brightness(1.08);
   }
   .mini-settings-btn:hover svg,
   body:has(#settingsPopover.open) .mini-settings-btn svg {
-    color: #e9d5ff;
     transform: rotate(45deg);
+    filter: drop-shadow(0 0 3.5px #c084fc) drop-shadow(0 0 7px #a855f7);
   }
   .mini-settings-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), inset 0 2px 4px rgba(0, 0, 0, 0.9);
+    transform: scale(0.95);
   }
   .mini-settings-btn:focus-visible {
     outline: 2px solid #C86BFF;
@@ -1088,8 +1107,12 @@
   }
   .settings-btn svg,
   .mini-settings-btn svg {
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9));
-    transition: transform 0.25s ease, color 0.2s ease;
+    width: 54%;
+    height: 54%;
+    color: #e9d5ff;
+    stroke: #d8b4fe;
+    filter: drop-shadow(0 0 2.5px #a855f7) drop-shadow(0 0 5px rgba(168, 85, 247, 0.85));
+    transition: transform 0.25s ease, filter 0.25s ease;
   }
 
   .mini-mix-ok {
