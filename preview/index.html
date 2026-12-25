@@ -3320,42 +3320,58 @@ applySelection();
     vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.72,'rgba(0,0,0,.08)');
     vignette.addColorStop(1,'rgba(0,0,0,.62)');ctx.fillStyle=vignette;ctx.fillRect(0,0,256,256);
 
-    // Borde oscuro de contacto exterior del aro.
-    ctx.beginPath();ctx.arc(c,c,90.5,0,TAU);ctx.arc(c,c,86,0,TAU,true);
-    ctx.fillStyle='rgba(0,0,0,.92)';ctx.fill('evenodd');
-    // Anillo cromado de r=135 a r=172, con reflejos cónicos.
+    // Foso profundo entre el aro cromado (r166) y el chasis (r178).
+    ctx.beginPath();ctx.arc(c,c,89,0,TAU);ctx.arc(c,c,83,0,TAU,true);
+    ctx.fillStyle='#040406';ctx.fill('evenodd');
+    // Rebote morado tenue reflejado en el canto interior del foso.
+    ctx.beginPath();ctx.arc(c,c,83.35,0,TAU);ctx.lineWidth=.7;
+    ctx.strokeStyle='rgba(140, 60, 210, 0.25)';ctx.stroke();
+    ctx.beginPath();ctx.arc(c,c,89,0,TAU);ctx.lineWidth=.8;
+    ctx.strokeStyle='rgba(0,0,0,.92)';ctx.stroke();
+
+    // Aro cromado con reflejos cónicos; exterior exacto r=166px.
     var chrome=ctx.createConicGradient(-3*Math.PI/4,c,c);
     chrome.addColorStop(0,'#f4f6fa');chrome.addColorStop(.10,'#aeb4bf');
     chrome.addColorStop(.25,'#787e8a');chrome.addColorStop(.40,'#454952');
     chrome.addColorStop(.62,'#343841');chrome.addColorStop(.75,'#8c93a0');
     chrome.addColorStop(.88,'#555b66');chrome.addColorStop(1,'#f4f6fa');
-    ctx.beginPath();ctx.arc(c,c,86,0,TAU);ctx.arc(c,c,67.5,0,TAU,true);
+    ctx.beginPath();ctx.arc(c,c,83,0,TAU);ctx.arc(c,c,67.5,0,TAU,true);
     ctx.fillStyle=chrome;ctx.fill('evenodd');
-    // Bisel fino exterior e interior y canal hundido interior.
-    ctx.beginPath();ctx.arc(c,c,86,0,TAU);ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.arc(c,c,83,0,TAU);ctx.lineWidth=1.2;
     ctx.strokeStyle='rgba(255,255,255,.48)';ctx.stroke();
     ctx.beginPath();ctx.arc(c,c,67.5,0,TAU);ctx.lineWidth=1.25;
     ctx.strokeStyle='rgba(255,255,255,.58)';ctx.stroke();
     ctx.beginPath();ctx.arc(c,c,67.5,0,TAU);ctx.arc(c,c,64,0,TAU,true);
     ctx.fillStyle='#060608';ctx.fill('evenodd');
-    ctx.beginPath();ctx.arc(c,c,64,0,TAU);ctx.lineWidth=.9;
+    ctx.beginPath();ctx.arc(c,c,67.5,0,TAU);ctx.lineWidth=.9;
     ctx.strokeStyle='rgba(255,255,255,.12)';ctx.stroke();
 
-    // Tres surcos fresados separados, con cuatro capas por segmento.
+    // Franja de aluminio cepillado oscuro limpia entre r178 y r194.
+    // Los surcos fresados independientes comienzan fuera de esta franja.
     var arcs=[[-2.29,-0.86],[-0.38,0.38],[0.89,3.51]];
     arcs.forEach(function(pair){
       var start=pair[0],end=pair[1];ctx.save();ctx.lineCap='round';
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=14/2;
-      ctx.strokeStyle='rgba(255,255,255,0.20)';ctx.shadowBlur=0;ctx.shadowOffsetY=2/2;ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=13/2;
-      ctx.strokeStyle='#060509';ctx.shadowOffsetY=0;ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=10/2;
-      ctx.strokeStyle='rgba(0,0,0,0.98)';ctx.shadowOffsetY=-2/2;ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=5.2/2;
-      ctx.strokeStyle='#a838ff';ctx.shadowOffsetY=0;ctx.shadowBlur=14/2;
-      ctx.shadowColor='rgba(176,66,255,0.92)';ctx.stroke();
-      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=2/2;
-      ctx.strokeStyle='#f6e0ff';ctx.shadowBlur=0;ctx.stroke();ctx.restore();
+      // a) Rebote morado en el canto interior: radio desplazado -1.5px.
+      ctx.beginPath();ctx.arc(c,c,100.75,start,end);ctx.lineWidth=13/2;
+      ctx.strokeStyle='rgba(150, 70, 220, 0.26)';ctx.shadowBlur=0;
+      ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.stroke();
+      // b) Chaflán metálico exterior: radio desplazado +1.5px.
+      ctx.beginPath();ctx.arc(c,c,102.25,start,end);ctx.lineWidth=13/2;
+      ctx.strokeStyle='rgba(255, 255, 255, 0.17)';ctx.stroke();
+      // c) Pared y fondo oscuro de la zanja, envolviendo las puntas.
+      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=10.5/2;
+      ctx.strokeStyle='#07060a';ctx.stroke();
+      // d) Cuerpo cilíndrico acrílico morado, con halo contenido.
+      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=5.4/2;
+      ctx.strokeStyle='#8b36d6';ctx.shadowBlur=4/2;
+      ctx.shadowColor='rgba(165, 75, 245, 0.65)';ctx.stroke();
+      // e) Núcleo brillante interior.
+      ctx.beginPath();ctx.arc(c,c,101.5,start,end);ctx.lineWidth=2.4/2;
+      ctx.strokeStyle='#c87eff';ctx.shadowBlur=0;ctx.stroke();
+      // f) Filamento especular desplazado 0.8px hacia el centro.
+      ctx.beginPath();ctx.arc(c,c,101.1,start,end);ctx.lineWidth=1/2;
+      ctx.strokeStyle='#f3d9ff';ctx.stroke();
+      ctx.restore();
     });
 
     // Pernos Allen: cavidad r27, cuerpo r23 y hueco hexagonal r12.
