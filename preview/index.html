@@ -1879,7 +1879,7 @@
   function setDynamicPlrColor(value){
     var limits=window.activeMeterLimits,color='#34EE77';
     if(value!==null&&isFinite(value)&&limits&&Number.isFinite(limits.plrMin)&&Number.isFinite(limits.plrMax)){
-      color=value<limits.plrMin?'#FF3B30':(value>limits.plrMax?'#F59E0B':'#34EE77');
+      color=value<limits.plrMin||value>limits.plrMax?'#ff2a55':'#34EE77';
     }
     var glow=color+'73';
     ['plrReadout','miniPlrVal'].forEach(function(id){
@@ -1899,7 +1899,7 @@
       return;
     }
     function paint(ids,color){
-      var glow=color==='#FF3B30'?'rgba(255,59,48,0.58)':(color==='#F59E0B'?'rgba(245,158,11,0.48)':'rgba(52,238,119,0.35)');
+      var glow=color==='#ff2a55'?'rgba(255,42,85,0.58)':'rgba(52,238,119,0.35)';
       ids.forEach(function(id){
         var el=byId(id);
         if(el){el.style.color=color;el.style.textShadow='0 0 8px '+glow;}
@@ -1907,13 +1907,13 @@
     }
     function rangeColor(value,min,max){
       if(value===null||!isFinite(value))return '#34EE77';
-      return value<min?'#34EE77':(value>max?'#FF3B30':'#F59E0B');
+      return value<min||value>max?'#ff2a55':'#34EE77';
     }
     if(signalActive)paint(['lufsReadout','miniLufsVal'],rangeColor(lufsVal,limits.lufsMin,limits.lufsMax));
-    paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax?'#FF3B30':'#34EE77');
-    paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax?'#FF3B30':'#34EE77');
+    paint(['peakReadout','miniPeakVal'],isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax?'#ff2a55':'#34EE77');
+    paint(['truePeakReadout'],isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax?'#ff2a55':'#34EE77');
     paint(['rmsReadout','miniRmsVal'],rangeColor(rmsVal,limits.rmsMin,limits.rmsMax));
-    if(signalActive)paint(['plrReadout','miniPlrVal'],plrVal!==null&&isFinite(plrVal)?(plrVal<limits.plrMin?'#FF3B30':(plrVal>limits.plrMax?'#F59E0B':'#34EE77')):'#34EE77');
+    if(signalActive)paint(['plrReadout','miniPlrVal'],plrVal!==null&&isFinite(plrVal)?(plrVal<limits.plrMin||plrVal>limits.plrMax?'#ff2a55':'#34EE77'):'#34EE77');
   }
   function updateMiniMixStatus(lufsVal,samplePeakDb,rmsVal,plrVal,phaseVal){
     var el=byId('mini-mix-status');
@@ -1934,9 +1934,9 @@
     }
     if(limits){
       if((isFinite(samplePeakDb)&&samplePeakDb>limits.peakMax)||(isFinite(maxTruePeakDb)&&maxTruePeakDb>limits.tpMax))alertText='CLIP: PEAK';
-      else if(lufsVal!==null&&isFinite(lufsVal)&&lufsVal>limits.lufsMax)alertText='OVER: LUFS';
-      else if(isFinite(rmsVal)&&rmsVal>limits.rmsMax)alertText='OVER: RMS';
-      else if(plrVal!==null&&isFinite(plrVal)&&plrVal<limits.plrMin)alertText='LOW: PLR';
+      else if(lufsVal!==null&&isFinite(lufsVal)&&(lufsVal<limits.lufsMin||lufsVal>limits.lufsMax))alertText='RANGE: LUFS';
+      else if(isFinite(rmsVal)&&(rmsVal<limits.rmsMin||rmsVal>limits.rmsMax))alertText='RANGE: RMS';
+      else if(plrVal!==null&&isFinite(plrVal)&&(plrVal<limits.plrMin||plrVal>limits.plrMax))alertText='RANGE: PLR';
       else if(isFinite(phaseVal)&&phaseVal<0)alertText='PHASE: ERR';
     }
     if(alertText){
@@ -1986,8 +1986,8 @@
     var limits=window.activeMeterLimits;
     if(!Number.isFinite(rmsDb)||!limits||!Number.isFinite(limits.rmsMin)||!Number.isFinite(limits.rmsMax))return '#34EE77';
     if(rmsDb<limits.rmsMin)return '#34EE77';
-    if(rmsDb>limits.rmsMax)return '#FF3B30';
-    return '#F59E0B';
+    if(rmsDb>limits.rmsMax)return '#ff2a55';
+    return '#B84DFF';
   }
   function paintStrip(col,lvl,color) {
     if(!col)return;
@@ -2479,7 +2479,7 @@
     setText('rmsReadout',formatDb(rmsDisplayDb));
     if(rmsReadout){
       var rmsColor=rmsRangeBarColor(rmsDisplayDb);
-      var rmsGlow=rmsColor==='#FF3B30'?'rgba(255,59,48,0.45)':(rmsColor==='#F59E0B'?'rgba(245,158,11,0.45)':'rgba(52,238,119,0.45)');
+      var rmsGlow=rmsColor==='#ff2a55'?'rgba(255,42,85,0.45)':(rmsColor==='#B84DFF'?'rgba(184,77,255,0.45)':'rgba(52,238,119,0.45)');
       rmsReadout.style.color=rmsColor;
       rmsReadout.style.textShadow='0 0 8px '+rmsGlow;
     }
@@ -2978,6 +2978,7 @@
   if(resetMini)resetMini.addEventListener('click',function(){resetMeters();});
   window.addEventListener('pagehide',stopMic);
   drawSpectrum();drawVector(vectorCtx,260,205,false);drawVector(miniVectorCtx,74,74,true);drawMiniWave();
+  window.latinMetersRefreshActiveLimits=function(){updateDisplays();};
 })();
 </script>
 
@@ -3006,6 +3007,34 @@ const targets={
   'HOUSE':{
     MASTER:{lufsMin:-7.5,lufsMax:-6.0,rmsMin:-8.0,rmsMax:-6.5,peakMax:0.0,tpMax:-0.2,plrMin:6.0,plrMax:7.5},
     MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.5,tpMax:-3.0,plrMin:9.5,plrMax:12.5}
+  },
+  'TECH HOUSE':{
+    MASTER:{lufsMin:-7.5,lufsMax:-6.0,rmsMin:-8.0,rmsMax:-6.2,peakMax:0.0,tpMax:-0.2,plrMin:5.5,plrMax:7.5},
+    MIX:{lufsMin:-15.0,lufsMax:-12.0,rmsMin:-17.0,rmsMax:-13.0,peakMax:-3.5,tpMax:-3.0,plrMin:9.0,plrMax:12.0}
+  },
+  'DRILL':{
+    MASTER:{lufsMin:-8.5,lufsMax:-7.0,rmsMin:-9.0,rmsMax:-7.2,peakMax:-0.1,tpMax:-0.3,plrMin:6.5,plrMax:8.5},
+    MIX:{lufsMin:-16.0,lufsMax:-13.0,rmsMin:-18.0,rmsMax:-14.0,peakMax:-3.5,tpMax:-3.0,plrMin:10.0,plrMax:13.0}
+  },
+  'HIP HOP':{
+    MASTER:{lufsMin:-9.5,lufsMax:-8.0,rmsMin:-10.0,rmsMax:-8.2,peakMax:-0.2,tpMax:-0.5,plrMin:7.5,plrMax:9.5},
+    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.0,tpMax:-3.5,plrMin:10.5,plrMax:13.5}
+  },
+  'AFROBEAT':{
+    MASTER:{lufsMin:-9.5,lufsMax:-8.0,rmsMin:-10.0,rmsMax:-8.0,peakMax:-0.2,tpMax:-0.5,plrMin:7.5,plrMax:9.5},
+    MIX:{lufsMin:-17.0,lufsMax:-14.0,rmsMin:-19.0,rmsMax:-15.0,peakMax:-4.0,tpMax:-3.5,plrMin:11.0,plrMax:14.0}
+  },
+  'CORRIDOS':{
+    MASTER:{lufsMin:-10.5,lufsMax:-8.5,rmsMin:-11.0,rmsMax:-9.0,peakMax:-0.3,tpMax:-0.8,plrMin:8.5,plrMax:11.0},
+    MIX:{lufsMin:-18.0,lufsMax:-15.0,rmsMin:-20.0,rmsMax:-16.0,peakMax:-4.5,tpMax:-3.5,plrMin:11.5,plrMax:14.5}
+  },
+  'R&B / SOUL':{
+    MASTER:{lufsMin:-11.0,lufsMax:-9.0,rmsMin:-11.5,rmsMax:-9.5,peakMax:-0.3,tpMax:-0.8,plrMin:8.5,plrMax:11.0},
+    MIX:{lufsMin:-18.5,lufsMax:-15.5,rmsMin:-20.5,rmsMax:-16.5,peakMax:-4.5,tpMax:-3.5,plrMin:11.5,plrMax:14.5}
+  },
+  'SALSA / TROPICAL':{
+    MASTER:{lufsMin:-12.0,lufsMax:-9.5,rmsMin:-12.5,rmsMax:-10.0,peakMax:-0.5,tpMax:-1.0,plrMin:9.5,plrMax:12.5},
+    MIX:{lufsMin:-19.5,lufsMax:-16.0,rmsMin:-21.5,rmsMax:-17.0,peakMax:-5.0,tpMax:-4.0,plrMin:12.5,plrMax:15.5}
   }
 };
 window.latinMetersTargets=targets;
@@ -3016,7 +3045,7 @@ const lines=[$('gbMixLine'),$('gbPeakLine'),$('gbMasterLine'),$('gbStreamLine')]
 const separators=screen.querySelectorAll('.gb-screen-separator');
 const originalScreenHeight=screen.clientHeight;
 if(originalScreenHeight>0){screen.style.height=originalScreenHeight+'px';screen.style.maxHeight=originalScreenHeight+'px';}
-screen.style.overflowY='auto';screen.style.overflowX='hidden';
+screen.style.overflowY='hidden';screen.style.overflowX='hidden';
 function fmt(v){return Number.isFinite(v)?Number(v).toFixed(1):'--';}
 function showLine(index,text,wrap){
   const el=lines[index];el.textContent=text;el.style.display='block';
@@ -3034,6 +3063,13 @@ function rangeAdvice(label,value,min,max,lowText,highText){
   return label+': OK';
 }
 const recipes={
+  'TECH HOUSE':{MASTER:['KICK 4/4 FIRME, SUB MONO Y SIDECHAIN CONTROLADO','ENERGIA CONSTANTE; LIMITADOR TRANSPARENTE'],MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','SEPARA KICK Y BASS; CONTROLA RESONANCIAS']},
+  'DRILL':{MASTER:['808 PROFUNDO Y CENTRADO, KICK CON ATAQUE','CONTROLA DISTORSION Y CONSERVA TRANSIENTES'],MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','AFINA 808/KICK Y LIMPIA LOW-MIDS']},
+  'HIP HOP':{MASTER:['KICK Y BAJO CON PEGADA; VOZ AL FRENTE','PRESERVA GROOVE Y DINAMICA DEL BEAT'],MIX:['DEJA HEADROOM -4DB SIN LIMITAR','BALANCEA VOZ, BOMBO Y CAJA; REVISA SUB']},
+  'AFROBEAT':{MASTER:['PERCUSION ORGANICA Y BAJO REDONDO','VOZ CLARA; ESTEREO AMPLIO SIN PERDER MONO'],MIX:['DEJA HEADROOM -4DB SIN LIMITAR','SEPARA PERCUSIONES Y CONTROLA EL LOW END']},
+  'CORRIDOS':{MASTER:['VOZ E INSTRUMENTOS ACUSTICOS NATURALES','CONTROLA PICO DE GUITARRAS Y CONSERVA DINAMICA'],MIX:['DEJA HEADROOM -4.5DB SIN LIMITAR','EQ SUTIL; EQUILIBRA VOZ, BAJO Y TARRAJA']},
+  'R&B / SOUL':{MASTER:['VOZ CALIDA Y PRESENTE; GRAVE PROFUNDO','CONSERVA MICRODINAMICA Y SUAVIDAD EN AGUDOS'],MIX:['DEJA HEADROOM -4.5DB SIN LIMITAR','TRABAJA CAPAS VOCALES, ESPACIO Y LOW END']},
+  'SALSA / TROPICAL':{MASTER:['PERCUSION Y METALES DEFINIDOS; VOZ NATURAL','MANTEN TRANSIENTES Y SEPARACION ESTEREO'],MIX:['DEJA HEADROOM -5DB SIN LIMITAR','ORDENA CONGAS, METALES, BAJO Y VOZ']},
   'REGGAETON':{
     MASTER:['KICK/SUB MONO <120HZ, VOCAL AL FRENTE','CONTROL DE SIBILANCIA Y LOW END FIRME'],
     MIX:['DEJA HEADROOM -3.5DB SIN LIMITAR','KICK Y SUB SEPARADOS; VOCAL CENTRADA']
@@ -3067,10 +3103,11 @@ function renderTargets(){
 function renderGenreList(){
   head.textContent='ELIGE GENERO '+(genreCursor+1)+'/'+genres.length;
   lines[0].innerHTML='';lines[0].style.display='block';lines[0].style.whiteSpace='normal';lines[0].style.overflow='visible';
+  lines[0].style.display='grid';lines[0].style.gridTemplateColumns='1fr 1fr';lines[0].style.gap='2px 4px';lines[0].style.fontSize='6.4px';lines[0].style.lineHeight='1.05';
   genres.forEach((name,index)=>{
     const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
     button.textContent=(index===genreCursor?'▶ ':'  ')+name;
-    button.style.cssText='display:block;width:100%;box-sizing:border-box;margin:1px 0;padding:3px 4px;border:0;border-radius:2px;text-align:left;font:900 7.5px/1.25 Consolas,monospace;letter-spacing:-.35px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
+    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:1px 2px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:900 6.4px/1.05 Consolas,monospace;letter-spacing:-.3px;cursor:pointer;color:'+(index===genreCursor?'#0b2508':'#173b0d')+';background:'+(index===genreCursor?'#d5e879':'transparent');
     lines[0].appendChild(button);
   });
   for(let i=1;i<4;i++)hideLine(i);
@@ -3117,7 +3154,9 @@ function renderScreen(){
 }
 function applySelection(){
   const key=genres[genre],limits=targets[key][stage];
-  window.activeMeterLimits=limits;renderScreen();
+  window.activeMeterLimits=limits;
+  if(typeof window.latinMetersRefreshActiveLimits==='function')window.latinMetersRefreshActiveLimits();
+  renderScreen();
 }
 function changeGenre(delta){
   genre=(genre+delta+genres.length)%genres.length;genreCursor=genre;applySelection();
