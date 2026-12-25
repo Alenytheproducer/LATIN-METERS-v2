@@ -3171,83 +3171,53 @@ function renderGenreList(){
 }
 function renderAdvisor(){
   const key=genres[genre],limits=window.activeMeterLimits||targets[key][stage],data=audioSnapshot();
-  head.textContent='FIX '+key+' '+advicePage+'/3';head.style.fontSize='6.4px';head.style.marginBottom='2px';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0.6px 0.6px 0 rgba(15, 56, 15, 0.28)';
-  const fitAdvisorLines=()=>{lines.forEach(line=>{line.style.fontSize='5.65px';line.style.lineHeight='1.15';line.style.letterSpacing='-0.35px';line.style.minHeight='0';line.style.flex='1 1 0';line.style.alignItems='center';line.style.margin='0';line.style.padding='0';line.style.overflow='hidden';if(line.style.display!=='none')line.style.display='flex';});};
+  const lufs=data&&Number.isFinite(data.lufs)?data.lufs:NaN;
+  const rms=data&&Number.isFinite(data.rms)?data.rms:NaN;
+  const peak=data&&Number.isFinite(data.samplePeak)?data.samplePeak:NaN;
+  const tp=data&&Number.isFinite(data.truePeak)?data.truePeak:NaN;
+  const plr=data&&Number.isFinite(data.plr)?data.plr:NaN;
+  const phase=data&&Number.isFinite(data.phase)?data.phase:NaN;
+  const ok1=lufs>=limits.lufsMin&&lufs<=limits.lufsMax&&rms<=limits.rmsMax;
+  const ok2=tp<=limits.tpMax&&peak<=limits.peakMax;
+  const ok3=plr>=limits.plrMin&&plr<=limits.plrMax;
+  const ok4=phase>=0.25;
+  const ok5=ok1&&ok2&&ok3&&ok4;
+  const checks=[ok1,ok2,ok3,ok4,ok5];
+  const titles=['VOLUMEN Y GANANCIA','TECHO Y PICOS','PEGADA Y DINAMICA','ESTEREO Y FASE','REVISION FINAL DEL GENERO'];
+  const instructions=[
+    lufs<limits.lufsMin?'SUBE +'+(limits.lufsMin-lufs).toFixed(1)+' DB '+(stage==='MASTER'?'EN LIMITER':'GAIN'):(lufs>limits.lufsMax||rms>limits.rmsMax?'BAJA -'+Math.max(lufs-limits.lufsMax,rms-limits.rmsMax).toFixed(1)+' DB VOLUMEN':'VOLUMEN OPTIMO CUMPLIDO!'),
+    !ok2?(stage==='MASTER'?'PON LIMITER CEIL '+limits.tpMax.toFixed(2)+' DB':'BAJA PICOS CON CLIPPER'):'PICOS Y TECHO SEGUROS!',
+    plr<limits.plrMin?'SUELTA RELEASE: MAS PUNCH':(plr>limits.plrMax?'COMPRIME BUS +2 DB':'DINAMICA Y PEGADA PRO!'),
+    phase<0.25?'PON BAJOS MONO <120HZ':'FASE Y ESTEREO SOLIDOS!',
+    (recipes[key]&&recipes[key][stage]?recipes[key][stage].join(' / '):'REVISA EL BALANCE Y LA DINAMICA DEL GENERO')+' | '+(ok5?'TRACK LISTO NIVEL PRO!':'SUBE ▲ A CORREGIR [!]')
+  ];
+  const readings=[
+    'LUFS '+fmt(lufs)+' / '+fmt(limits.lufsMin)+' A '+fmt(limits.lufsMax)+' | RMS '+fmt(rms)+' / MAX '+fmt(limits.rmsMax),
+    'TP '+fmt(tp)+' / MAX '+fmt(limits.tpMax)+' DBTP | PEAK '+fmt(peak)+' / MAX '+fmt(limits.peakMax)+' DBFS',
+    'PLR '+fmt(plr)+' / '+fmt(limits.plrMin)+' A '+fmt(limits.plrMax)+' DB',
+    'FASE '+fmt(phase)+' / MIN 0.25',
+    ok5?'LOS 4 PASOS ANTERIORES SIGUEN EN VERDE':'UNO O MAS PASOS NECESITAN CORRECCION'
+  ];
+  const green='#176b16',red='#ff2a55';
+  const styleLine=el=>{el.innerHTML='';el.style.cssText='display:flex;flex:1 1 0;min-height:0;min-width:0;width:100%;margin:0;padding:0;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:clip;font-family:Silkscreen,monospace;font-size:5.7px;line-height:1.15;letter-spacing:-.35px;font-weight:700;';};
+  head.innerHTML='';
+  head.style.cssText='display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;width:100%;min-width:0;margin:0 0 2px;padding:0;font-family:Silkscreen,monospace;font-size:5.7px;line-height:1.2;letter-spacing:-.35px;color:#0f380f;white-space:nowrap;overflow:hidden;';
+  const headLabel=document.createElement('span');headLabel.textContent='ASIST. '+key+' '+advicePage+'/5';headLabel.style.cssText='min-width:0;overflow:hidden;text-overflow:clip;';
+  const headArrow=document.createElement('span');headArrow.textContent=advicePage>1?'▲':' ';headArrow.style.cssText='flex:0 0 auto;padding-left:3px;';
+  head.append(headLabel,headArrow);
+  const titleLine=lines[0],instructionLine=lines[1],readingLine=lines[2],monitorLine=lines[3];
+  [titleLine,instructionLine,readingLine,monitorLine].forEach(styleLine);
+  const title=document.createElement('span');title.textContent='PASO '+advicePage+': '+titles[advicePage-1]+' '+(checks[advicePage-1]?'[✓]':'[!]');title.style.color=checks[advicePage-1]?green:red;titleLine.appendChild(title);
+  const instruction=document.createElement('span');instruction.textContent=data&&data.hasAudio?instructions[advicePage-1]:'REPRODUCE AUDIO PARA ACTIVAR LA VERIFICACION EN VIVO';instructionLine.appendChild(instruction);
+  const reading=document.createElement('span');reading.textContent=readings[advicePage-1];reading.style.color=checks[advicePage-1]?green:red;readingLine.appendChild(reading);
+  monitorLine.style.flexDirection='column';monitorLine.style.alignItems='stretch';monitorLine.style.justifyContent='space-between';
+  const monitor=document.createElement('span');monitor.style.cssText='display:flex;justify-content:space-between;align-items:center;width:100%;min-width:0;flex:1 1 0;';
+  checks.forEach((ok,index)=>{const item=document.createElement('span');item.textContent=(index+1)+(ok?'✓':'!');item.style.color=ok?green:red;monitor.appendChild(item);});
+  const footer=document.createElement('span');footer.style.cssText='display:flex;justify-content:space-between;align-items:center;width:100%;min-width:0;flex:1 1 0;font-family:Silkscreen,monospace;font-size:5.7px;line-height:1.15;letter-spacing:-.35px;';
+  const footerLabel=document.createElement('span');footerLabel.textContent=advicePage>1&&advicePage<5?'▲ SUBIR | ▼ BAJAR':(advicePage===1?'▼ SIGUIENTE PASO':'▲ REVISAR ANTERIOR');
+  const footerArrow=document.createElement('span');footerArrow.textContent=advicePage<5?'▼':' ';
+  footer.append(footerLabel,footerArrow);monitorLine.append(monitor,footer);
   showSeparators(true,true);
-  if(!data||!data.hasAudio){
-    showLine(0,'REPRODUCE LA CANCION PARA RECIBIR PASOS CLAROS',true);
-    hideLine(1);hideLine(2);hideLine(3);fitAdvisorLines();return;
-  }
-  const lufs=data.lufs,rms=data.rms,plr=data.plr,tp=data.truePeak,peak=data.samplePeak,phase=data.phase;
-  if(advicePage===1){
-    showLine(0,'1) AJUSTA EL VOLUMEN GENERAL',true);
-    showLine(1,rangeAdvice('VOLUMEN',lufs,limits.lufsMin,limits.lufsMax,'SUBE LA GANANCIA +{n} dB','BAJA LA GANANCIA -{n} dB')+' (actual: '+fmt(lufs)+')',true);
-    showLine(2,rangeAdvice('NIVEL MEDIO',rms,limits.rmsMin,limits.rmsMax,'MEZCLA BAJA: SUBE +{n} dB','MEZCLA ALTA: BAJA -{n} dB')+' (actual: '+fmt(rms)+')',true);
-    showLine(3,(plr<limits.plrMin?'HAY DEMASIADA COMPRESION: REDUCE UN POCO EL COMPRESOR O LIMITADOR':(plr>limits.plrMax?'FALTA CUERPO: PRUEBA COMPRESION SUAVE':'DINAMICA CORRECTA: CONSERVA EL MOVIMIENTO'))+' · [A] SIG.',true);
-  }else if(advicePage===2){
-    showLine(0,'2) PROTEGE EL VOLUMEN Y REVISA ESTEREO',true);
-    showLine(1,(tp>limits.tpMax?'PICO REAL ALTO: PON EL TECHO DEL LIMITADOR EN -0.2 dB Y BAJA SU ENTRADA SI SIGUE ALTO':'PICO REAL: CORRECTO; CONSERVA EL TECHO DEL LIMITADOR EN -0.2 dB')+' (actual: '+fmt(tp)+' dB)',true);
-    showLine(2,(peak>limits.peakMax?'PICO ALTO: BAJA LA GANANCIA ANTES DEL LIMITADOR '+fmt(peak-limits.peakMax)+' dB':'PICOS DE LA MEZCLA: CORRECTOS')+' (actual: '+fmt(peak)+' dB)',true);
-    showLine(3,(phase<0?'ESTEREO EN RIESGO: DESACTIVA EL ENSANCHADOR Y PRUEBA LA MEZCLA EN MONO':'ESTEREO: CORRECTO; COMPRUEBA QUE LA VOZ Y EL BAJO SIGAN CLAROS EN MONO')+' · [A] SIG.',true);
-  }else{
-    const guides={
-      'REGGAETON':{
-        MASTER:['Deja el bombo y el bajo firmes, pero evita que golpeen al mismo tiempo. Mantén el bajo centrado.','Sube la voz al frente y controla las “s” si suenan muy fuertes. Usa el limitador al final con techo de -0.2 dB.'],
-        MIX:['Ajusta bombo y bajo por separado para que no se tapen. Mantén el bajo centrado y la voz clara.','Deja los picos del master cerca de -3.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'TRAP':{
-        MASTER:['Haz que el bajo 808 se sienta profundo y centrado. Si tapa al bombo, baja un poco el bajo o acorta su duración.','Conserva el golpe del bombo y deja la voz al frente. Al final, usa el limitador con techo de -0.2 dB.'],
-        MIX:['Ajusta el volumen del 808 y del bombo para que cada golpe se entienda. Evita que el grave distorsione.','Deja los picos del master cerca de -3.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'DEMBOW':{
-        MASTER:['Mantén el bombo con fuerza y el bajo centrado. Si el grave retumba, baja su volumen hasta que se entienda mejor.','Deja la voz por encima de la percusión y conserva el golpe de bombo y caja. Limita al final a -0.2 dB.'],
-        MIX:['Equilibra bombo, caja y percusión antes de subir el volumen general. Evita que el bajo cubra el ritmo.','Deja los picos del master cerca de -3.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'POP LATINO':{
-        MASTER:['Haz que la voz sea lo primero que se escuche. Mantén el bajo limpio y evita graves que retumben.','Suaviza los agudos si molestan y conserva los cambios naturales de volumen. Techo del limitador: -0.2 dB.'],
-        MIX:['Ajusta primero la voz y después acompaña con instrumentos y bajo. Deja espacio para que cada parte se entienda.','Deja los picos del master cerca de -4 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'HOUSE':{
-        MASTER:['Mantén el bombo y el bajo firmes y centrados. Ajusta sus volúmenes para que no se tapen.','Controla los agudos si cansan al escuchar. Usa el limitador al final con techo de -0.2 dB.'],
-        MIX:['Ajusta bombo y bajo hasta que trabajen juntos sin distorsionar. No pongas limitador en el master durante la mezcla.','Deja los picos del master cerca de -3.5 dB antes de masterizar.']
-      },
-      'TECH HOUSE':{
-        MASTER:['Mantén el bombo firme y el bajo centrado. Si el grave bombea demasiado, reduce el efecto que baja el bajo con cada bombo.','Evita agudos molestos y conserva el golpe del ritmo. Techo del limitador: -0.2 dB.'],
-        MIX:['Ajusta bombo y bajo para que cada uno tenga su espacio. Corrige sonidos que retumban demasiado.','Deja los picos del master cerca de -3.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'DRILL':{
-        MASTER:['Mantén el 808 profundo y centrado. Si distorsiona o tapa al bombo, baja su volumen hasta que se escuchen ambos.','Conserva el golpe del bombo y deja la voz clara. Usa el limitador al final con techo de -0.2 dB.'],
-        MIX:['Ajusta el 808 y el bombo por separado. Limpia los graves que retumban y evita subirlos hasta que distorsionen.','Deja los picos del master cerca de -3.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'HIP HOP':{
-        MASTER:['Dale fuerza al bombo y al bajo sin tapar la voz. Mantén el ritmo natural de la instrumental.','Si la mezcla pierde movimiento, reduce un poco la compresión. Techo del limitador al final: -0.2 dB.'],
-        MIX:['Equilibra voz, bombo y caja. Baja el bajo si tapa la voz o hace que el grave retumbe.','Deja los picos del master cerca de -4 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'AFROBEAT':{
-        MASTER:['Mantén el bajo redondo y la percusión clara. Evita que el grave tape los tambores.','Deja la voz al frente y comprueba que la mezcla siga clara al escucharla en mono. Techo del limitador: -0.2 dB.'],
-        MIX:['Equilibra tambores, percusiones y bajo. Baja cualquier elemento que tape el ritmo o la voz.','Deja los picos del master cerca de -4 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'CORRIDOS':{
-        MASTER:['Mantén la voz y los instrumentos acústicos naturales. Baja las guitarras si sus golpes sobresalen demasiado.','Evita comprimir en exceso para conservar el movimiento de la interpretación. Techo del limitador: -0.2 dB.'],
-        MIX:['Ajusta la voz, el bajo y las guitarras para que ninguno tape a los demás. Corrige sonidos que retumban.','Deja los picos del master cerca de -4.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'R&B / SOUL':{
-        MASTER:['Mantén la voz cálida y clara, con un bajo profundo pero controlado. Evita que los graves retumben.','Conserva los matices de la voz y suaviza los agudos si molestan. Techo del limitador: -0.2 dB.'],
-        MIX:['Ordena las voces principales y coros para que se entiendan. Deja espacio para los instrumentos y el bajo.','Deja los picos del master cerca de -4.5 dB antes de masterizar. No pongas limitador en el master.']
-      },
-      'SALSA / TROPICAL':{
-        MASTER:['Mantén la voz, los metales y la percusión definidos. Baja cualquier instrumento que tape a la voz.','Conserva el golpe de congas y timbales sin aplastar la mezcla. Techo del limitador: -0.2 dB.'],
-        MIX:['Equilibra congas, metales, bajo y voz. Ajusta sus volúmenes para que cada parte se escuche con claridad.','Deja los picos del master cerca de -5 dB antes de masterizar. No pongas limitador en el master.']
-      }
-    };
-    const guide=(guides[key]||{MASTER:['Equilibra graves, medios y agudos sin perder claridad ni dinámica.','Controla los picos y evita compresión o limitación innecesarias.'],MIX:['Equilibra los instrumentos y la voz; controla los graves que se enmascaran.','Conserva margen antes de masterizar y evita limitar el bus master.']})[stage];
-    const ready=inRange(lufs,limits.lufsMin,limits.lufsMax)&&inRange(rms,limits.rmsMin,limits.rmsMax)&&Number.isFinite(plr)&&inRange(plr,limits.plrMin,limits.plrMax)&&Number.isFinite(peak)&&peak<=limits.peakMax&&Number.isFinite(tp)&&tp<=limits.tpMax&&Number.isFinite(phase)&&phase>=0;
-    showLine(0,'3) PASOS PARA '+key+' ('+(stage==='MASTER'?'MASTERIZAR':'MEZCLAR')+')',true);
-    showLine(1,guide[0],true);
-    showLine(2,guide[1],true);
-    showLine(3,(ready?'MEDICIONES DENTRO DEL OBJETIVO':'SIGUE LOS PASOS Y VUELVE A REVISAR')+' · [A] FIN',true);
-  }
-  fitAdvisorLines();
 }
 function renderScreen(){
   screen.classList.toggle('gb-night',light===1);screen.classList.toggle('gb-off',light===2);screen.style.opacity=light===2?'0.72':'1';
@@ -3272,10 +3242,11 @@ function moveCursorHorizontal(delta){
 function setStage(value){if(value!=='MASTER'&&value!=='MIX')return;stage=value;applySelection();}
 function refreshAdvisor(){if(screenPage===2&&!listOpen)renderAdvisor();}
 window.latinBoyRefresh=refreshAdvisor;
+$('gbStart').addEventListener('click',()=>{if(!listOpen){screenPage=screenPage===1?2:1;advicePage=1;renderScreen();}});
 $('gbLeft').addEventListener('click',()=>{if(listOpen){genreCursor=(genreCursor+9)%18;renderScreen();}else changeGenre(-1);});
 $('gbRight').addEventListener('click',()=>{if(listOpen){genreCursor=(genreCursor+9)%18;renderScreen();}else changeGenre(1);});
-$('gbDown').addEventListener('click',()=>{if(listOpen)moveCursor(1);});
-$('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);});
+$('gbDown').addEventListener('click',()=>{if(listOpen)moveCursor(1);else if(screenPage===2){advicePage=Math.min(5,advicePage+1);renderScreen();}});
+$('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);else if(screenPage===2){advicePage=Math.max(1,advicePage-1);renderScreen();}});
 $('gbB').addEventListener('click',()=>{if(listOpen){listOpen=false;renderScreen();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
 $('gbA').addEventListener('click',()=>{if(listOpen){genre=genreCursor;listOpen=false;applySelection();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
 screen.addEventListener('click',event=>{
