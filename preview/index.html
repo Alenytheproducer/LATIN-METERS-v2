@@ -3229,7 +3229,7 @@ function renderAdvisor(){
   head.append(headLabel,headArrow);
   const titleLine=lines[0],instructionLine=lines[1],readingLine=lines[2],monitorLine=lines[3];
   [titleLine,instructionLine,readingLine,monitorLine].forEach(setLine);
-  const title=document.createElement('span');title.textContent=key.slice(0,10)+' '+titles[advicePage-1]+' '+(checks[advicePage-1]?'✓':'!');title.style.color=checks[advicePage-1]?green:red;titleLine.appendChild(title);
+  const title=document.createElement('span');title.textContent=key.split(' ')[0]+' '+['HEADROOM','BASS','MID','HIGH','DINAMICA'][advicePage-1]+' '+(checks[advicePage-1]?'✓':'!');title.style.color=checks[advicePage-1]?green:red;titleLine.appendChild(title);
   const instruction=document.createElement('span');instruction.textContent=tips[advicePage-1].slice(0,24);instructionLine.appendChild(instruction);
   const reading=document.createElement('span');reading.textContent=readings[advicePage-1].slice(0,24);reading.style.color=checks[advicePage-1]?green:red;readingLine.appendChild(reading);
   monitorLine.style.flexDirection='column';monitorLine.style.alignItems='stretch';monitorLine.style.justifyContent='space-between';
