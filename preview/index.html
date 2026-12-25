@@ -1290,6 +1290,8 @@
 
   .gb-lcd-screen, .gb-lcd-screen * { font-family: 'Silkscreen', 'Consolas', monospace; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
   .gb-lcd-screen .gb-screen-head { font-family: 'Silkscreen', 'Consolas', monospace; color: inherit; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
+  .gb-lcd-screen { font-size: 5.3px; line-height: 1.15; gap: 2px; }
+  .gb-lcd-screen .gb-screen-line { font-size: 5.3px; line-height: 1.15; }
   .gb-screen.gb-night, .gb-screen.gb-night * { color: #a8f3c2 !important; text-shadow: 0 0 6px rgba(168, 243, 194, 0.35) !important; }
   .gb-screen.gb-off, .gb-screen.gb-off * { color: #26302a !important; text-shadow: none !important; }
 </style>
@@ -3121,11 +3123,11 @@ const recipes={
 function renderTargets(){
   const key=genres[genre],limits=targets[key][stage];
   head.textContent=key+' '+stage;head.style.fontSize='6.4px';head.style.fontFamily="'Silkscreen', 'Consolas', monospace";head.style.color='#0f380f';head.style.textShadow='0.6px 0.6px 0 rgba(15, 56, 15, 0.28)';
-  lines.forEach(line=>line.style.fontSize='6.2px');
-  showLine(0,'LUFS: '+fmt(limits.lufsMin)+' a '+fmt(limits.lufsMax),false);
-  showLine(1,'RMS: '+fmt(limits.rmsMin)+' a '+fmt(limits.rmsMax),false);
-  showLine(2,'PEAK: '+fmt(limits.peakMax)+' DB | TP: '+fmt(limits.tpMax),false);
-  showLine(3,'PLR: '+fmt(limits.plrMin)+' a '+fmt(limits.plrMax)+' dB'+(live?' · LIVE':''),false);
+  lines.forEach(line=>line.style.fontSize='5.3px');
+  showLine(0,'RMS: '+fmt(limits.rmsMin)+' A '+fmt(limits.rmsMax)+' DB',false);
+  showLine(1,'LUFS: '+fmt(limits.lufsMin)+' A '+fmt(limits.lufsMax),false);
+  showLine(2,'PEAK: '+Number(limits.peakMax).toFixed(2)+' DBFS',false);
+  showLine(3,'TRUE PEAK: '+Number(limits.tpMax).toFixed(2)+' DBTP\\nDYNAMIC: '+fmt(limits.plrMin)+' A '+fmt(limits.plrMax)+' DB',true);
   showSeparators(true,true);
 }
 function renderGenreList(){
