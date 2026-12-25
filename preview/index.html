@@ -3242,25 +3242,23 @@ function changeGenre(delta){
 function moveCursor(delta){genreCursor=(genreCursor+delta+genres.length)%genres.length;renderScreen();}
 function moveCursorHorizontal(delta){
   if(!listOpen){changeGenre(delta);return;}
-  const half=Math.ceil(genres.length/2);
-  genreCursor=(genreCursor+(delta<0?-half:half)+genres.length)%genres.length;
-  renderScreen();
+  moveCursor(delta<0?-1:1);
 }
 function setStage(value){if(value!=='MASTER'&&value!=='MIX')return;stage=value;applySelection();}
 function refreshAdvisor(){if(screenPage===2&&!listOpen)renderAdvisor();}
 window.latinBoyRefresh=refreshAdvisor;
 $('gbLeft').addEventListener('click',()=>moveCursorHorizontal(-1));
 $('gbRight').addEventListener('click',()=>moveCursorHorizontal(1));
-$('gbDown').addEventListener('click',()=>{if(!listOpen){listOpen=true;genreCursor=genre;renderScreen();}else moveCursor(1);});
-$('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);else{screenPage=screenPage===1?2:1;advicePage=1;applySelection();}});
-$('gbB').addEventListener('click',()=>{if(listOpen){listOpen=false;genreCursor=genre;applySelection();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
-$('gbA').addEventListener('click',()=>{if(listOpen){genre=genreCursor;listOpen=false;applySelection();}else if(screenPage===2){advicePage=advicePage%3+1;renderScreen();}});
+$('gbDown').addEventListener('click',()=>{if(listOpen)moveCursor(1);});
+$('gbUp').addEventListener('click',()=>{if(listOpen)moveCursor(-1);});
+$('gbB').addEventListener('click',()=>{if(listOpen){listOpen=false;renderScreen();}else setStage(stage==='MASTER'?'MIX':'MASTER');});
+$('gbA').addEventListener('click',()=>{if(listOpen){genre=genreCursor;listOpen=false;applySelection();}});
 screen.addEventListener('click',event=>{
   const button=event.target.closest('[data-gb-genre]');if(!button)return;
   const index=Number(button.dataset.gbGenre);if(!Number.isInteger(index)||index<0||index>=genres.length)return;
   genre=index;genreCursor=index;listOpen=false;applySelection();
 });
-$('gbSelect').addEventListener('click',()=>{live=!live;applySelection();});
+$('gbSelect').addEventListener('click',()=>{listOpen=!listOpen;if(listOpen)genreCursor=genre;renderScreen();});
 $('gbPowerRow').addEventListener('click',()=>{light=(light+1)%3;applySelection();});
 applySelection();
 })();
