@@ -1363,7 +1363,7 @@
     pointer-events: none;
   }
   .cfg-gear-cv {
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     transform-origin: 50% 50%;
   }
   .settings-btn:hover .cfg-gear-cv,
@@ -3368,11 +3368,25 @@ applySelection();
     top=Math.max(pad,Math.min(window.innerHeight-height-pad,top));
     popover.style.left=left+'px';popover.style.top=top+'px';
   }
-  function closePopover(){popover.classList.remove('open');popover.setAttribute('aria-hidden','true');}
+  function setSettingsOpen(isOpen){
+    triggers.forEach(function(trigger){
+      if(!trigger)return;
+      trigger.classList.toggle('open',isOpen);
+      var gear=trigger.querySelector('.cfg-gear-cv');
+      if(gear)gear.style.transform=isOpen?'rotate(45deg)':'rotate(0deg)';
+    });
+  }
+  function closePopover(){
+    popover.classList.remove('open');
+    popover.setAttribute('aria-hidden','true');
+    setSettingsOpen(false);
+  }
   function togglePopover(trigger){
     var wasOpen=popover.classList.contains('open');
     if(wasOpen){closePopover();return;}
-    popover.classList.add('open');popover.setAttribute('aria-hidden','false');
+    popover.classList.add('open');
+    popover.setAttribute('aria-hidden','false');
+    setSettingsOpen(true);
     positionPopover(trigger);
   }
   triggers.forEach(function(trigger){if(trigger)trigger.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();togglePopover(trigger);});});
