@@ -496,7 +496,7 @@
 
   /* LATIN BOY · acabado LATIN BOY negro */
   .gb-panel{min-width:0;min-height:0;padding:7px;box-sizing:border-box;position:relative}
-  .gb-power-row{height:12px;flex:0 0 12px;display:flex;align-items:center;gap:5px;padding-left:2px;color:#737b8b;font:700 7px/1 Arial,sans-serif;letter-spacing:.7px}
+  .gb-power-row{height:12px;flex:0 0 12px;display:flex;align-items:center;gap:5px;padding-left:2px;color:#737b8b;font:700 7px/1 Arial,sans-serif;letter-spacing:.7px;cursor:pointer}
   .gb-led{width:6px;height:6px;border-radius:50%;background:#54ff73;box-shadow:0 0 4px #54ff73,0 0 8px #54ff73aa}
   .gb-screen-frame,.gb-screen-bezel{box-sizing:border-box;flex:0 0 auto;min-height:0;width:100%;padding:5px 5px 6px;border:1px solid #323947;border-radius:7px 7px 20px 7px;background:#1f242e;box-shadow:inset 0 3px 8px rgba(0,0,0,.95);display:flex;flex-direction:column;overflow:hidden}
   .gb-screen,.gb-lcd-screen{box-sizing:border-box;flex:0 0 auto;min-width:0;min-height:auto;height:auto;width:100%;padding:7px 5px;background:linear-gradient(145deg,#9bbc0f,#8bac0f);color:#0f380f;border-radius:3px;box-shadow:inset 0 0 0 1px #d5e87999,inset 0 3px 12px #26380066;font-family:'Consolas','Liberation Mono',monospace;font-size:7.5px;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;overflow:hidden;letter-spacing:-.45px}
@@ -1289,7 +1289,9 @@
   #settingsPopover button:focus-visible,#settingsPopover input:focus-visible { outline:2px solid #C86BFF; outline-offset:2px; }
 
   .gb-lcd-screen, .gb-lcd-screen * { font-family: 'Silkscreen', 'Consolas', monospace; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
-  .gb-lcd-screen .gb-screen-head { font-family: 'Silkscreen', 'Consolas', monospace; color: #0f380f; text-shadow: 0 1px 0 rgba(213, 232, 121, 0.45); }
+  .gb-lcd-screen .gb-screen-head { font-family: 'Silkscreen', 'Consolas', monospace; color: inherit; text-shadow: 0.6px 0.6px 0 rgba(15, 56, 15, 0.28); }
+  .gb-screen.gb-night, .gb-screen.gb-night * { color: #a8f3c2 !important; text-shadow: 0 0 6px rgba(168, 243, 194, 0.35) !important; }
+  .gb-screen.gb-off, .gb-screen.gb-off * { color: #26302a !important; text-shadow: none !important; }
 </style>
 </head>
 <body>
@@ -1430,7 +1432,7 @@
             <div class="tonal-panel gb-panel">
               <div class="spec-title">LATIN BOY</div>
               <div class="gb-shell gb-pocket-shell">
-                <div class="gb-power-row"><span>OFF</span><span class="gb-led" aria-hidden="true"></span><span>ON</span></div>
+                <div class="gb-power-row" id="gbPowerRow"><span>OFF</span><span class="gb-led" aria-hidden="true"></span><span>ON</span></div>
                 <div class="gb-screen-frame gb-screen-bezel">
                   <div class="gb-screen gb-lcd-screen" id="gbScreen">
                     <div class="gb-screen-head" id="gbModeLabel">REGGAETON [MIX/MASTER]</div>
@@ -3134,10 +3136,10 @@ function renderGenreList(){
   genres.forEach((name,index)=>{
     const button=document.createElement('button');button.type='button';button.dataset.gbGenre=String(index);
     button.textContent=(index===genreCursor?'▶ ':'  ')+(name==='SALSA / TROPICAL'?'SALSA/TROP.':name==='HIP HOP'?'HIP-HOP':name);
-    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.25px 3px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:700 5.5px/1.05 "Silkscreen",monospace;letter-spacing:-.35px;cursor:pointer;appearance:none;-webkit-appearance:none;background:'+(index===genreCursor?'#d5e879':'transparent');
+    button.style.cssText='display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0.25px 3px;border:0;border-radius:2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;font:700 5.5px/1.05 "Silkscreen",monospace;letter-spacing:-.35px;cursor:pointer;appearance:none;-webkit-appearance:none;background:'+(index===genreCursor?(light===0?'#d5e879':light===1?'#24485e':'#111614'):'transparent');
     button.style.fontFamily=genreLineStyle.fontFamily;
     button.style.textShadow=genreLineStyle.textShadow;
-    button.style.color=index===genreCursor?'#0b2508':'#0f380f';
+    button.style.color=light===0?(index===genreCursor?'#0b2508':'#0f380f'):light===1?(index===genreCursor?'#ffffff':'#a8f3c2'):(index===genreCursor?'#36453c':'#26302a');
     lines[0].appendChild(button);
   });
   for(let i=1;i<4;i++)hideLine(i);
@@ -3224,6 +3226,8 @@ function renderAdvisor(){
 }
 function renderScreen(){
   screen.classList.toggle('gb-night',light===1);screen.classList.toggle('gb-off',light===2);screen.style.opacity=light===2?'0.72':'1';
+  const led=document.querySelector('.gb-power-row .gb-led');
+  if(led){led.style.background=light===0?'#54ff73':light===1?'#38bdf8':'#262b34';led.style.boxShadow=light===0?'0 0 4px #54ff73, 0 0 8px #54ff73aa':light===1?'0 0 4px #38bdf8, 0 0 8px #38bdf8aa':'none';}
   if(listOpen)renderGenreList();else if(screenPage===1)renderTargets();else renderAdvisor();
 }
 function applySelection(){
@@ -3257,7 +3261,7 @@ screen.addEventListener('click',event=>{
   genre=index;genreCursor=index;listOpen=false;applySelection();
 });
 $('gbSelect').addEventListener('click',()=>{live=!live;applySelection();});
-$('gbStart').addEventListener('click',()=>{light=(light+1)%3;applySelection();});
+$('gbPowerRow').addEventListener('click',()=>{light=(light+1)%3;applySelection();});
 applySelection();
 })();
 </script>
