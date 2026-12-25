@@ -1371,8 +1371,8 @@
 <linearGradient id="cfgScrewMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5c6370"/><stop offset="52%" stop-color="#3a414d"/><stop offset="100%" stop-color="#1c2026"/></linearGradient>
 <linearGradient id="cfgChrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="15%" stop-color="#ffffff" stop-opacity=".15"/><stop offset="34%" stop-color="#a1a8b5"/><stop offset="58%" stop-color="#22262f"/><stop offset="82%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#161920"/></linearGradient>
 <linearGradient id="cfgInnerBevel" x1="100%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#94a3b8"/><stop offset="55%" stop-color="#343a46"/><stop offset="100%" stop-color="#111318"/></linearGradient>
-<radialGradient id="cfgDiscMetal" cx="50%" cy="50%" r="72%"><stop offset="0%" stop-color="#6b7280"/><stop offset="52%" stop-color="#464c58"/><stop offset="100%" stop-color="#232730"/></radialGradient>
-<linearGradient id="cfgGearMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#646b78"/><stop offset="52%" stop-color="#454c58"/><stop offset="100%" stop-color="#2b303a"/></linearGradient>
+<radialGradient id="cfgDiscMetal" cx="50%" cy="50%" r="72%"><stop offset="0%" stop-color="#9ca3af"/><stop offset="55%" stop-color="#6d7480"/><stop offset="100%" stop-color="#3e4450"/></radialGradient>
+<linearGradient id="cfgGearMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9198a4"/><stop offset="50%" stop-color="#636a76"/><stop offset="100%" stop-color="#383e4a"/></linearGradient>
 <radialGradient id="cfgHubMetal" cx="28%" cy="22%" r="88%"><stop offset="0%" stop-color="#a1aab8"/><stop offset="40%" stop-color="#68717e"/><stop offset="100%" stop-color="#4b5260"/></radialGradient>
 <linearGradient id="cfgAmber" x1="10%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="48%" stop-color="#fdba74"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
 <radialGradient id="cfgAmberReflection" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".26"/><stop offset="100%" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
@@ -1387,21 +1387,24 @@
 <circle cx="50" cy="50" r="45" fill="none" stroke="#060709" stroke-width="4.2"/>
 <!-- Tres arcos morados, abiertos alrededor de los nichos -->
 <g fill="none" stroke-linecap="round">
- <path d="M 27.5 11.0 A 45 45 0 0 1 72.5 11.0" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgPurpleGlow)"/>
- <path d="M 27.5 11.0 A 45 45 0 0 1 72.5 11.0" stroke="#f5d0fe" stroke-width="0.55"/>
- <path d="M 89.0 27.5 A 45 45 0 0 1 89.0 72.5" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgPurpleGlow)"/>
- <path d="M 89.0 27.5 A 45 45 0 0 1 89.0 72.5" stroke="#f5d0fe" stroke-width="0.55"/>
- <circle cx="50" cy="50" r="45" stroke="#c084fc" stroke-width="1.65" stroke-dasharray="152 131" transform="rotate(59 50 50)" filter="url(#cfgPurpleGlow)"/>
- <circle cx="50" cy="50" r="45" stroke="#f5d0fe" stroke-width="0.55" stroke-dasharray="152 131" transform="rotate(59 50 50)"/>
+ <path d="M 29.3 15.6 A 41.4 41.4 0 0 1 70.7 15.6" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgPurpleGlow)"/>
+ <path d="M 29.3 15.6 A 41.4 41.4 0 0 1 70.7 15.6" stroke="#f5d0fe" stroke-width="0.55"/>
+ <path d="M 84.4 29.3 A 41.4 41.4 0 0 1 84.4 70.7" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgPurpleGlow)"/>
+ <path d="M 84.4 29.3 A 41.4 41.4 0 0 1 84.4 70.7" stroke="#f5d0fe" stroke-width="0.55"/>
+ <circle cx="50" cy="50" r="41.4" stroke="#c084fc" stroke-width="1.65" stroke-dasharray="140 120" transform="rotate(59 50 50)" filter="url(#cfgPurpleGlow)"/>
+ <circle cx="50" cy="50" r="41.4" stroke="#f5d0fe" stroke-width="0.55" stroke-dasharray="140 120" transform="rotate(59 50 50)"/>
 </g>
 <!-- Pernos Allen hundidos en nichos -->
 <g>
+ <g transform="translate(-5 -5)">
  <circle cx="17.5" cy="17.5" r="5.8" fill="#050608" stroke="#080a0e" stroke-width=".7"/>
  <path d="M11.7 17.5 A5.8 5.8 0 0 1 17.5 11.7" fill="none" stroke="#050608" stroke-width=".8"/>
  <path d="M17.5 23.3 A5.8 5.8 0 0 0 23.3 17.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width=".75"/>
  <circle cx="17.5" cy="17.5" r="4.2" fill="url(#cfgScrewMetal)" stroke="#252a33" stroke-width=".4"/>
  <path d="M17.5 15.3 L19.4 16.4 L19.4 18.6 L17.5 19.7 L15.6 18.6 L15.6 16.4Z" fill="#07080a" stroke="#717988" stroke-width=".65" stroke-linejoin="round"/>
  <path d="M15.9 16.5 L17.5 15.55 L19.1 16.5" fill="none" stroke="#aab3c1" stroke-width=".3" opacity=".55"/>
+ </g>
+ <g transform="translate(5 5)">
  <circle cx="82.5" cy="82.5" r="5.8" fill="#050608" stroke="#080a0e" stroke-width=".7"/>
  <path d="M76.7 82.5 A5.8 5.8 0 0 1 82.5 76.7" fill="none" stroke="#050608" stroke-width=".8"/>
  <path d="M82.5 88.3 A5.8 5.8 0 0 0 88.3 82.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width=".75"/>
@@ -1409,17 +1412,19 @@
  <path d="M82.5 80.3 L84.4 81.4 L84.4 83.6 L82.5 84.7 L80.6 83.6 L80.6 81.4Z" fill="#07080a" stroke="#717988" stroke-width=".65" stroke-linejoin="round"/>
  <path d="M80.9 81.5 L82.5 80.55 L84.1 81.5" fill="none" stroke="#aab3c1" stroke-width=".3" opacity=".55"/>
 </g>
+</g>
 <!-- LED y reflejo cálido sobre el bisel -->
-<circle cx="74" cy="26" r="11" fill="url(#cfgAmberReflection)"/>
-<circle cx="82" cy="18" r="3.4" fill="#060709" stroke="#050608" stroke-width=".65"/>
-<circle cx="82" cy="18" r="2.3" fill="url(#cfgAmber)"/>
+<circle cx="72" cy="28" r="11" fill="url(#cfgAmberReflection)" opacity=".38"/>
+<circle cx="85.5" cy="14.5" r="3.4" fill="#060709" stroke="#050608" stroke-width=".65"/>
+<circle cx="85.5" cy="14.5" r="2.3" fill="url(#cfgAmber)"/>
 <circle cx="81.3" cy="17.3" r=".62" fill="#fffbeb" opacity=".9"/>
 <!-- Triple escalón metálico -->
 <circle cx="50" cy="50" r="36.2" fill="none" stroke="url(#cfgChrome)" stroke-width="6.4" filter="url(#cfgDrop)"/>
 <circle cx="50" cy="50" r="32.1" fill="none" stroke="#060709" stroke-width="2.2"/>
 <circle cx="50" cy="50" r="30.6" fill="none" stroke="url(#cfgInnerBevel)" stroke-width="1.4"/>
 <!-- Disco central plateado cepillado -->
-<circle cx="50" cy="50" r="30" fill="url(#cfgDiscMetal)" filter="url(#cfgInnerSunken)"/>
+<circle cx="50" cy="50" r="30" fill="url(#cfgDiscMetal)"/>
+<path d="M20 50 A30 30 0 0 0 80 50" fill="none" stroke="#060709" stroke-width="2.2" opacity=".75"/>
 <g clip-path="url(#cfgDiscClip)">
  <path d="M14 14 L50 50 L86 86 L79 93 L43 57 L7 21 Z" fill="#ffffff" opacity=".22" filter="url(#cfgCrossBlur)"/>
  <path d="M14 86 L50 50 L86 14 L93 21 L57 57 L21 93 Z" fill="#090a0d" opacity=".38" filter="url(#cfgCrossBlur)"/>
@@ -1427,15 +1432,18 @@
 </g>
 <circle cx="50" cy="50" r="30" fill="none" stroke="#111318" stroke-width=".65" opacity=".7"/>
 <!-- Engranaje grande grabado en acero -->
-<g transform="translate(50 50) scale(1.24)">
+<g transform="translate(50 50) scale(1.22)">
+ <g class="cfg-gear">
  <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#07080b" opacity=".9" transform="translate(.9 1.4)"/>
  <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width=".8" transform="translate(-.4 -.5)"/>
  <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="url(#cfgGearMetal)" stroke="#d8b4fe" stroke-width="1.6" stroke-linejoin="round" filter="url(#cfgPurpleGlow)"/>
  <circle cx="0" cy="0" r="7.6" fill="#3b4350" stroke="#d8b4fe" stroke-width="1.6" filter="url(#cfgPurpleGlow)"/>
- <circle cx="0" cy="0" r="6.5" fill="url(#cfgHubMetal)" filter="url(#cfgInnerSunken)"/>
+ <circle cx="0" cy="0" r="6.5" fill="url(#cfgHubMetal)"/>
+ <path d="M-6.5 0 A6.5 6.5 0 0 0 6.5 0" fill="none" stroke="#060709" stroke-width="2.2" opacity=".75"/>
  <path d="M-4.6 -4.6 A6.5 6.5 0 0 1 4.6 -4.6" fill="none" stroke="#050608" stroke-width=".8" opacity=".82"/>
  <path d="M-4.5 4.5 A6.5 6.5 0 0 0 4.5 4.5" fill="none" stroke="#dbe3ed" stroke-width=".45" opacity=".5"/>
  <path d="M-3.8 -3.8 L3.8 3.8 M3.8 -3.8 L-3.8 3.8" fill="none" stroke="#cbd5e1" stroke-width=".5" opacity=".18" filter="url(#cfgCrossBlur)"/>
+ </g>
 </g>
 </svg>
          </button>
@@ -1653,8 +1661,8 @@
 <linearGradient id="cfgMiniScrewMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5c6370"/><stop offset="52%" stop-color="#3a414d"/><stop offset="100%" stop-color="#1c2026"/></linearGradient>
 <linearGradient id="cfgMiniChrome" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="15%" stop-color="#ffffff" stop-opacity=".15"/><stop offset="34%" stop-color="#a1a8b5"/><stop offset="58%" stop-color="#22262f"/><stop offset="82%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#161920"/></linearGradient>
 <linearGradient id="cfgMiniInnerBevel" x1="100%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#94a3b8"/><stop offset="55%" stop-color="#343a46"/><stop offset="100%" stop-color="#111318"/></linearGradient>
-<radialGradient id="cfgMiniDiscMetal" cx="50%" cy="50%" r="72%"><stop offset="0%" stop-color="#6b7280"/><stop offset="52%" stop-color="#464c58"/><stop offset="100%" stop-color="#232730"/></radialGradient>
-<linearGradient id="cfgMiniGearMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#646b78"/><stop offset="52%" stop-color="#454c58"/><stop offset="100%" stop-color="#2b303a"/></linearGradient>
+<radialGradient id="cfgMiniDiscMetal" cx="50%" cy="50%" r="72%"><stop offset="0%" stop-color="#9ca3af"/><stop offset="55%" stop-color="#6d7480"/><stop offset="100%" stop-color="#3e4450"/></radialGradient>
+<linearGradient id="cfgMiniGearMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9198a4"/><stop offset="50%" stop-color="#636a76"/><stop offset="100%" stop-color="#383e4a"/></linearGradient>
 <radialGradient id="cfgMiniHubMetal" cx="28%" cy="22%" r="88%"><stop offset="0%" stop-color="#a1aab8"/><stop offset="40%" stop-color="#68717e"/><stop offset="100%" stop-color="#4b5260"/></radialGradient>
 <linearGradient id="cfgMiniAmber" x1="10%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="48%" stop-color="#fdba74"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
 <radialGradient id="cfgMiniAmberReflection" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".26"/><stop offset="100%" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
@@ -1669,21 +1677,24 @@
 <circle cx="50" cy="50" r="45" fill="none" stroke="#060709" stroke-width="4.2"/>
 <!-- Tres arcos morados, abiertos alrededor de los nichos -->
 <g fill="none" stroke-linecap="round">
- <path d="M 27.5 11.0 A 45 45 0 0 1 72.5 11.0" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgMiniPurpleGlow)"/>
- <path d="M 27.5 11.0 A 45 45 0 0 1 72.5 11.0" stroke="#f5d0fe" stroke-width="0.55"/>
- <path d="M 89.0 27.5 A 45 45 0 0 1 89.0 72.5" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgMiniPurpleGlow)"/>
- <path d="M 89.0 27.5 A 45 45 0 0 1 89.0 72.5" stroke="#f5d0fe" stroke-width="0.55"/>
- <circle cx="50" cy="50" r="45" stroke="#c084fc" stroke-width="1.65" stroke-dasharray="152 131" transform="rotate(59 50 50)" filter="url(#cfgMiniPurpleGlow)"/>
- <circle cx="50" cy="50" r="45" stroke="#f5d0fe" stroke-width="0.55" stroke-dasharray="152 131" transform="rotate(59 50 50)"/>
+ <path d="M 29.3 15.6 A 41.4 41.4 0 0 1 70.7 15.6" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgMiniPurpleGlow)"/>
+ <path d="M 29.3 15.6 A 41.4 41.4 0 0 1 70.7 15.6" stroke="#f5d0fe" stroke-width="0.55"/>
+ <path d="M 84.4 29.3 A 41.4 41.4 0 0 1 84.4 70.7" stroke="#c084fc" stroke-width="1.65" filter="url(#cfgMiniPurpleGlow)"/>
+ <path d="M 84.4 29.3 A 41.4 41.4 0 0 1 84.4 70.7" stroke="#f5d0fe" stroke-width="0.55"/>
+ <circle cx="50" cy="50" r="41.4" stroke="#c084fc" stroke-width="1.65" stroke-dasharray="140 120" transform="rotate(59 50 50)" filter="url(#cfgMiniPurpleGlow)"/>
+ <circle cx="50" cy="50" r="41.4" stroke="#f5d0fe" stroke-width="0.55" stroke-dasharray="140 120" transform="rotate(59 50 50)"/>
 </g>
 <!-- Pernos Allen hundidos en nichos -->
 <g>
+ <g transform="translate(-5 -5)">
  <circle cx="17.5" cy="17.5" r="5.8" fill="#050608" stroke="#080a0e" stroke-width=".7"/>
  <path d="M11.7 17.5 A5.8 5.8 0 0 1 17.5 11.7" fill="none" stroke="#050608" stroke-width=".8"/>
  <path d="M17.5 23.3 A5.8 5.8 0 0 0 23.3 17.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width=".75"/>
  <circle cx="17.5" cy="17.5" r="4.2" fill="url(#cfgMiniScrewMetal)" stroke="#252a33" stroke-width=".4"/>
  <path d="M17.5 15.3 L19.4 16.4 L19.4 18.6 L17.5 19.7 L15.6 18.6 L15.6 16.4Z" fill="#07080a" stroke="#717988" stroke-width=".65" stroke-linejoin="round"/>
  <path d="M15.9 16.5 L17.5 15.55 L19.1 16.5" fill="none" stroke="#aab3c1" stroke-width=".3" opacity=".55"/>
+ </g>
+ <g transform="translate(5 5)">
  <circle cx="82.5" cy="82.5" r="5.8" fill="#050608" stroke="#080a0e" stroke-width=".7"/>
  <path d="M76.7 82.5 A5.8 5.8 0 0 1 82.5 76.7" fill="none" stroke="#050608" stroke-width=".8"/>
  <path d="M82.5 88.3 A5.8 5.8 0 0 0 88.3 82.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width=".75"/>
@@ -1691,17 +1702,19 @@
  <path d="M82.5 80.3 L84.4 81.4 L84.4 83.6 L82.5 84.7 L80.6 83.6 L80.6 81.4Z" fill="#07080a" stroke="#717988" stroke-width=".65" stroke-linejoin="round"/>
  <path d="M80.9 81.5 L82.5 80.55 L84.1 81.5" fill="none" stroke="#aab3c1" stroke-width=".3" opacity=".55"/>
 </g>
+</g>
 <!-- LED y reflejo cálido sobre el bisel -->
-<circle cx="74" cy="26" r="11" fill="url(#cfgMiniAmberReflection)"/>
-<circle cx="82" cy="18" r="3.4" fill="#060709" stroke="#050608" stroke-width=".65"/>
-<circle cx="82" cy="18" r="2.3" fill="url(#cfgMiniAmber)"/>
+<circle cx="72" cy="28" r="11" fill="url(#cfgMiniAmberReflection)" opacity=".38"/>
+<circle cx="85.5" cy="14.5" r="3.4" fill="#060709" stroke="#050608" stroke-width=".65"/>
+<circle cx="85.5" cy="14.5" r="2.3" fill="url(#cfgMiniAmber)"/>
 <circle cx="81.3" cy="17.3" r=".62" fill="#fffbeb" opacity=".9"/>
 <!-- Triple escalón metálico -->
 <circle cx="50" cy="50" r="36.2" fill="none" stroke="url(#cfgMiniChrome)" stroke-width="6.4" filter="url(#cfgMiniDrop)"/>
 <circle cx="50" cy="50" r="32.1" fill="none" stroke="#060709" stroke-width="2.2"/>
 <circle cx="50" cy="50" r="30.6" fill="none" stroke="url(#cfgMiniInnerBevel)" stroke-width="1.4"/>
 <!-- Disco central plateado cepillado -->
-<circle cx="50" cy="50" r="30" fill="url(#cfgMiniDiscMetal)" filter="url(#cfgMiniInnerSunken)"/>
+<circle cx="50" cy="50" r="30" fill="url(#cfgMiniDiscMetal)"/>
+<path d="M20 50 A30 30 0 0 0 80 50" fill="none" stroke="#060709" stroke-width="2.2" opacity=".75"/>
 <g clip-path="url(#cfgMiniDiscClip)">
  <path d="M14 14 L50 50 L86 86 L79 93 L43 57 L7 21 Z" fill="#ffffff" opacity=".22" filter="url(#cfgMiniCrossBlur)"/>
  <path d="M14 86 L50 50 L86 14 L93 21 L57 57 L21 93 Z" fill="#090a0d" opacity=".38" filter="url(#cfgMiniCrossBlur)"/>
@@ -1709,15 +1722,18 @@
 </g>
 <circle cx="50" cy="50" r="30" fill="none" stroke="#111318" stroke-width=".65" opacity=".7"/>
 <!-- Engranaje grande grabado en acero -->
-<g transform="translate(50 50) scale(1.24)">
+<g transform="translate(50 50) scale(1.22)">
+ <g class="cfg-gear">
  <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="#07080b" opacity=".9" transform="translate(.9 1.4)"/>
  <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width=".8" transform="translate(-.4 -.5)"/>
  <path d="M -3.4 -19.5 L 3.4 -19.5 L 4.4 -15.2 A 15.8 15.8 0 0 1 8.2 -13.6 L 12.1 -15.8 L 15.8 -12.1 L 13.6 -8.2 A 15.8 15.8 0 0 1 15.2 -4.4 L 19.5 -3.4 L 19.5 3.4 L 15.2 4.4 A 15.8 15.8 0 0 1 13.6 8.2 L 15.8 12.1 L 12.1 15.8 L 8.2 13.6 A 15.8 15.8 0 0 1 4.4 15.2 L 3.4 19.5 L -3.4 19.5 L -4.4 15.2 A 15.8 15.8 0 0 1 -8.2 13.6 L -12.1 15.8 L -15.8 12.1 L -13.6 8.2 A 15.8 15.8 0 0 1 -15.2 4.4 L -19.5 3.4 L -19.5 -3.4 L -15.2 -4.4 A 15.8 15.8 0 0 1 -13.6 -8.2 L -15.8 -12.1 L -12.1 -15.8 L -8.2 -13.6 A 15.8 15.8 0 0 1 -4.4 -15.2 Z" fill="url(#cfgMiniGearMetal)" stroke="#d8b4fe" stroke-width="1.6" stroke-linejoin="round" filter="url(#cfgMiniPurpleGlow)"/>
  <circle cx="0" cy="0" r="7.6" fill="#3b4350" stroke="#d8b4fe" stroke-width="1.6" filter="url(#cfgMiniPurpleGlow)"/>
- <circle cx="0" cy="0" r="6.5" fill="url(#cfgMiniHubMetal)" filter="url(#cfgMiniInnerSunken)"/>
+ <circle cx="0" cy="0" r="6.5" fill="url(#cfgMiniHubMetal)"/>
+ <path d="M-6.5 0 A6.5 6.5 0 0 0 6.5 0" fill="none" stroke="#060709" stroke-width="2.2" opacity=".75"/>
  <path d="M-4.6 -4.6 A6.5 6.5 0 0 1 4.6 -4.6" fill="none" stroke="#050608" stroke-width=".8" opacity=".82"/>
  <path d="M-4.5 4.5 A6.5 6.5 0 0 0 4.5 4.5" fill="none" stroke="#dbe3ed" stroke-width=".45" opacity=".5"/>
  <path d="M-3.8 -3.8 L3.8 3.8 M3.8 -3.8 L-3.8 3.8" fill="none" stroke="#cbd5e1" stroke-width=".5" opacity=".18" filter="url(#cfgMiniCrossBlur)"/>
+ </g>
 </g>
 </svg></button>
             <div class="mini-mix-ok" id="mini-mix-status">MIX: OK</div>
