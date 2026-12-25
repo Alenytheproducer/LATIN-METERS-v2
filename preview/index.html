@@ -3300,29 +3300,46 @@ applySelection();
   var triggers=[document.getElementById('settingsBtn'),document.getElementById('miniSettingsBtn')];
   if(!root||!popover||!slider||!valueLabel)return;
 
-  // Renderiza los PNG transparentes originales en los canvas CFG de 512x512.
-  function drawCfgImage(canvas,src){
+  // Carga y dibuja la base transparente del control CFG.
+  function drawCfgBase(canvas){
     if(!canvas||!canvas.getContext)return;
     var ctx=canvas.getContext('2d');
     if(!ctx)return;
-    var image=new Image();
-    image.onload=function(){
+    var baseImg=new Image();
+    baseImg.onload=function(){
       ctx.clearRect(0,0,512,512);
-      ctx.imageSmoothingEnabled=true;
-      ctx.imageSmoothingQuality='high';
-      ctx.drawImage(image,0,0,512,512);
+      ctx.drawImage(baseImg,0,0,512,512);
     };
-    image.src=src;
+    baseImg.src='./cfg-base.png';
   }
+
+  // Recorta el engranaje en círculo y lo centra dentro del aro cromado.
+  function drawCfgGear(canvas){
+    if(!canvas||!canvas.getContext)return;
+    var ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    var gearImg=new Image();
+    gearImg.onload=function(){
+      ctx.clearRect(0,0,512,512);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(256,256,108,0,Math.PI*2);
+      ctx.clip();
+      ctx.drawImage(gearImg,136,136,240,240);
+      ctx.restore();
+    };
+    gearImg.src='./cfg-gear.png';
+  }
+
   function renderCfgCanvases(){
     document.querySelectorAll('.settings-btn, .mini-settings-btn').forEach(function(button){
-      drawCfgImage(button.querySelector('.cfg-base-cv'),'./cfg-base.png');
-      drawCfgImage(button.querySelector('.cfg-gear-cv'),'./cfg-gear.png');
+      drawCfgBase(button.querySelector('.cfg-base-cv'));
+      drawCfgGear(button.querySelector('.cfg-gear-cv'));
     });
   }
   renderCfgCanvases();
 
-  var storageKey='latinMetersUiScale';
+    var storageKey='latinMetersUiScale';
   var currentScale=1;
   try{
     var saved=localStorage.getItem(storageKey);
