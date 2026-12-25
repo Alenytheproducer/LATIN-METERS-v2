@@ -2205,7 +2205,7 @@
     var d=r*0.70710678;ctx.beginPath();ctx.setLineDash([2,4]);
     ctx.moveTo(cx-d,cy-d);ctx.lineTo(cx+d,cy+d);ctx.moveTo(cx+d,cy-d);ctx.lineTo(cx-d,cy+d);ctx.stroke();ctx.setLineDash([]);
     [0.33,0.66].forEach(function(v){ctx.beginPath();ctx.arc(cx,cy,r*v,0,Math.PI*2);ctx.strokeStyle='rgba(148, 163, 184, 0.16)';ctx.lineWidth=1;ctx.stroke();});
-    ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();ctx.strokeStyle='rgba(148, 163, 184, 0.28)';ctx.lineWidth=1;ctx.setLineDash([]);ctx.stroke();
+    // Contorno diamante oculto: la geometría queda definida solo por los puntos.
     if(showLabels){
       ctx.fillStyle='#cbd5e1';ctx.font='9.5px ui-monospace, SFMono-Regular, Menlo, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText('M',cx,cy-r-10);ctx.fillText('-S',cx-r-10,cy);ctx.fillText('S',cx+r+10,cy);ctx.fillText('-M',cx,cy+r+10);
