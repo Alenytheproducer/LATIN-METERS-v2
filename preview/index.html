@@ -2190,6 +2190,7 @@
     }
     var miniWaveHistory=drawMiniWave.miniWaveHistory;
     if(!Number.isFinite(drawMiniWave.miniWaveEnvelopeAmp))drawMiniWave.miniWaveEnvelopeAmp=0;
+    if(!Number.isFinite(drawMiniWave.miniWaveAttackGain))drawMiniWave.miniWaveAttackGain=0;
     var hasAudioData=!!(leftTime&&leftTime.length&&drawMiniWave.pendingSubBlockPeaks&&drawMiniWave.pendingSubBlockPeaks.length===4);
     var hasRightChannel=!!(stereoAvailable&&rightTime&&rightTime.length);
     var subBlockPeaks=drawMiniWave.pendingSubBlockPeaks;
@@ -2215,13 +2216,11 @@
       if(subBlockPeaks&&subBlockPeaks.length>historyStep&&subBlockPeaks[historyStep]<=0.002)signedSample=0;
       var targetAmp=Math.abs(signedSample);
       if(targetAmp>0.002){
-        if(targetAmp>drawMiniWave.miniWaveEnvelopeAmp){
-          drawMiniWave.miniWaveEnvelopeAmp+=(targetAmp-drawMiniWave.miniWaveEnvelopeAmp)*0.45;
-        }else{
-          drawMiniWave.miniWaveEnvelopeAmp+=(targetAmp-drawMiniWave.miniWaveEnvelopeAmp)*0.25;
-        }
+        drawMiniWave.miniWaveAttackGain=Math.min(1,drawMiniWave.miniWaveAttackGain+1/6);
+        drawMiniWave.miniWaveEnvelopeAmp=targetAmp*drawMiniWave.miniWaveAttackGain;
       }else{
         drawMiniWave.miniWaveEnvelopeAmp*=0.86;
+        drawMiniWave.miniWaveAttackGain=0;
         if(drawMiniWave.miniWaveEnvelopeAmp<0.002)drawMiniWave.miniWaveEnvelopeAmp=0;
       }
       miniWaveHistory.shift();
@@ -2246,10 +2245,10 @@
         gradient.addColorStop(0.0,'rgba(0, 255, 120, 0.42)');
         gradient.addColorStop(0.5,'rgba(0, 255, 120, 0.0)');
         gradient.addColorStop(1.0,'rgba(0, 255, 120, 0.42)');
-        ctx.fillStyle=gradient;
+        ctx.fillStyle=color==='#ff2a55'?color:gradient;
         var runStart=-1;
         for(var runIndex=0;runIndex<historyLength;runIndex++){
-          var active=points[runIndex].amp>0.002;
+          var active=color==='#ff2a55'?points[runIndex].amp>=0.99:points[runIndex].amp>0.002;
           if(active&&runStart<0)runStart=runIndex;
           if((!active||runIndex===historyLength-1)&&runStart>=0){
             var runEnd=active?runIndex:runIndex-1;
@@ -2271,6 +2270,7 @@
         for(var p=0;p<historyLength-1;p++){
           var first=points[p],second=points[p+1];
           if(first.amp<=0.002||second.amp<=0.002)continue;
+          if(color==='#ff2a55'&&first.amp<0.99&&second.amp<0.99)continue;
           ctx.beginPath();
           ctx.moveTo(first.x,first.topY);
           ctx.lineTo(second.x,second.topY);
@@ -2285,16 +2285,16 @@
     ctx.save();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawWave('#ffffff',true,false);
+    drawWave('rgba(150, 255, 195, 0.75)',true,true);
     ctx.restore();
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0,0,gw,top);
-    ctx.rect(0,bot,gw,h-bot);
+    ctx.rect(0,0,gw,top+1.5);
+    ctx.rect(0,bot-1.5,gw,h-(bot-1.5));
     ctx.clip();
     ctx.shadowColor='transparent';
     ctx.shadowBlur=0;
-    drawWave('#ff2a55',false,true);
+    drawWave('#ff2a55',true,true);
     ctx.restore();
     ctx.save();
     ctx.strokeStyle='rgba(255, 255, 255, 0.2)';
