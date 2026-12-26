@@ -162,44 +162,23 @@
 
   .brand-container {
     position: absolute;
-    top: 23px;
+    top: 5px;
     left: 44px;
+    width: 260px;
+    height: 108px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
     z-index: 5;
   }
 
-  .latin-logo {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: 2.2px;
-    transform: scaleX(1.08);
-    transform-origin: left center;
-    color: #FFFFFF;
-    text-shadow:
-      0 0 6px rgba(255, 255, 255, 0.8),
-      0 0 16px rgba(184, 77, 255, 0.95),
-      0 0 30px rgba(168, 85, 247, 0.7);
-    line-height: 1;
-  }
-
-  .king-badge {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2.6px;
-    color: #5EEAD4;
-    background: linear-gradient(180deg, rgba(46, 230, 107, 0.14) 0%, rgba(16, 185, 129, 0.04) 100%);
-    border: 1px solid rgba(52, 211, 153, 0.65);
-    border-radius: 4px;
-    padding: 5px 15px;
-    box-shadow:
-      0 0 12px rgba(46, 230, 107, 0.25),
-      inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    line-height: 1;
+  .brand-logo-image {
+    display: block;
+    width: 260px;
+    height: auto;
+    max-height: 108px;
+    object-fit: contain;
+    object-position: left center;
   }  .recess-inner {
     padding: 10px;
     display: flex;
@@ -1401,8 +1380,7 @@
     <!-- FRANJA SUPERIOR -->
     <div class="top-plate">
       <div class="brand-container">
-        <div class="latin-logo">LATIN METERS</div>
-        <div class="king-badge">KINGMUSIC</div>
+        <img class="brand-logo-image" src="brand-logo.png" alt="LATIN METERS KINGMUSIC">
       </div>
       <div class="screw inner tp-tl"></div>
       <div class="screw inner tp-tr"></div>
