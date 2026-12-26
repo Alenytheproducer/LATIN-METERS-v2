@@ -1426,7 +1426,7 @@
           <div class="modules-stage">
             <div class="spec-panel">
               <div class="spec-title">ANALYZER</div>
-              <div class="analyzer-controls">
+              <div class="analyzer-controls" style="display:none;">
                 <select id="analyzerBands" aria-label="Resolución del Analyzer"><option value="31">31 BANDS</option><option value="63">63 BANDS</option></select>
                 <select id="analyzerMode" aria-label="Detector del Analyzer"><option value="peak">PEAK</option><option value="rms-fast">RMS FAST</option><option value="rms-slow" selected>RMS SLOW</option></select>
                 <select id="analyzerChannel" aria-label="Canal del Analyzer"><option value="lrmax" selected>LR MAX</option><option value="left">LEFT</option><option value="right">RIGHT</option><option value="mono">MONO</option></select>
@@ -2117,12 +2117,9 @@
     var ctx=spectrumCtx,w=330,h=215,left=30,right=7,top=12,bottom=25,gw=w-left-right,gh=h-top-bottom,now=performance.now();
     var dt=spectrumLastTime?clamp((now-spectrumLastTime)/1000,0.001,0.1):1/60;spectrumLastTime=now;
     // Default: 31 ISO third-octave bands, peak detector, summed stereo (Both).
-    if(!drawSpectrum.defaultsApplied){
-      if(analyzerBandsSelect)analyzerBandsSelect.value='31';
-      if(analyzerModeSelect)analyzerModeSelect.value='peak';
-      if(analyzerChannelSelect)analyzerChannelSelect.value='lrmax';
-      drawSpectrum.defaultsApplied=true;
-    }
+    if(analyzerBandsSelect)analyzerBandsSelect.value='31';
+    if(analyzerModeSelect)analyzerModeSelect.value='peak';
+    if(analyzerChannelSelect)analyzerChannelSelect.value='lrmax';
     var bandCount=31,centers=tonalSpectrumCenters,channel0=leftFreq,channel1=rightFreq,channelCount=(leftFreq?1:0)+(rightFreq?1:0);
     var hasSignal=channelCount>0&&(leftRms>1e-7||rightRms>1e-7);
     if(!analyzerSmoothValues||analyzerSmoothValues.length!==31){
