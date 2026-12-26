@@ -1494,11 +1494,11 @@
                 <span>STEREO VECTORSCOPE</span>
                 <span id="vecModeControls" style="display:flex;align-items:center;gap:3px;">
                   <button type="button" data-vec-mode="0" aria-label="DOTS" aria-pressed="true" style="font:700 7px/1 Arial,sans-serif;padding:4px 6px;border:1px solid #a855f7;border-radius:3px;background:#10151b;color:#a855f7;">DOTS</button>
-                  <button type="button" data-vec-mode="1" aria-label="DEPTH" aria-pressed="false" style="font:700 7px/1 Arial,sans-serif;padding:4px 6px;border:1px solid #394150;border-radius:3px;background:#10151b;color:#94a3b8;">DEPTH</button>
+                  <button type="button" data-vec-mode="1" aria-label="DEPTH" aria-pressed="false" style="display:none;">DEPTH</button>
                 </span>
               </div>
               <div class="vec-canvas-wrap">
-                <canvas id="vectorscopeCanvas" role="button" tabindex="0" aria-label="Stereo vectorscope. Toca para cambiar el modo visual." style="cursor:pointer;"></canvas>
+                <canvas id="vectorscopeCanvas" role="button" tabindex="0" aria-label="Stereo vectorscope. Toca para cambiar el modo visual." style="cursor:default;"></canvas>
               </div>
               <div class="phase-section">
                 <div class="phase-labels">
@@ -2178,40 +2178,10 @@
     if(!hasSignal&&spectrumReleaseActive&&frameId){var settled=true;for(var si=0;si<31;si++){if(analyzerSmoothValues[si]>-46.01){settled=false;break;}}if(settled)spectrumReleaseActive=false;}
   }
   var vectorVisualMode=0;
-  var vectorOrbitState={mid:0.28,side:0.52,tilt:0.08,peak:0.72,rotation:0};
-  var vectorDepthState={height:0.5,depth:0.35,side:0.08,rotation:0,selected:-1,hitNodes:[],bands:[{level:0,depth:0.5,balance:0},{level:0,depth:0.5,balance:0},{level:0,depth:0.5,balance:0},{level:0,depth:0.5,balance:0},{level:0,depth:0.5,balance:0}]};
   var vectorCorrelationSmooth=null,vectorLowCorrelationSmooth=null,vectorRmsSmooth=0,vectorRingSeveritySmooth=0;
-  function setVectorMode(mode){
-    vectorVisualMode=((mode%2)+2)%2;
-    document.querySelectorAll('#vecModeControls [data-vec-mode]').forEach(function(btn){
-      var active=Number(btn.getAttribute('data-vec-mode'))===vectorVisualMode;
-      btn.style.borderColor=active?'#a855f7':'#394150';btn.style.color=active?'#a855f7':'#94a3b8';
-      btn.style.boxShadow=active?'0 0 6px rgba(168,85,247,0.42)':'none';btn.setAttribute('aria-pressed',active?'true':'false');
-    });
-    [vectorCanvas,miniVectorCanvas].forEach(function(c){if(c){var x=c.getContext('2d');if(x){x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle='#0b0e14';x.fillRect(0,0,c.width,c.height);x.restore();}}});
-  }
+  function setVectorMode(){vectorVisualMode=0;}
   var vecControls=document.getElementById('vecModeControls');
-  if(vecControls)vecControls.addEventListener('click',function(ev){var btn=ev.target.closest('[data-vec-mode]');if(btn)setVectorMode(Number(btn.getAttribute('data-vec-mode')));});
-  if(vectorCanvas){
-    vectorCanvas.addEventListener('click',function(ev){
-      if(vectorVisualMode===1)return;
-      var rect=vectorCanvas.getBoundingClientRect(),px=ev.clientX-rect.left,py=ev.clientY-rect.top;
-      var radius=Math.min(rect.width,rect.height)*0.365,cx=rect.width/2,cy=rect.height/2;
-      if(Math.hypot(px-cx,py-cy)<=radius)setVectorMode(vectorVisualMode+1);
-    });
-    function inspectDepthPointer(clientX,clientY){
-      if(vectorVisualMode!==1)return;
-      var rect=vectorCanvas.getBoundingClientRect(),px=(clientX-rect.left)*260/rect.width,py=(clientY-rect.top)*205/rect.height;
-      var nodes=vectorDepthState.hitNodes||[],best=-1,bestDistance=Infinity;
-      nodes.forEach(function(node,index){var distance=Math.hypot(px-node.x,py-node.y);if(distance<Math.max(13,node.r+6)&&distance<bestDistance){best=index;bestDistance=distance;}});
-
-      if(vectorDepthState.selected!==best){vectorDepthState.selected=best;drawVector(vectorCtx,260,205,false);}
-    }
-    vectorCanvas.addEventListener('mousemove',function(ev){inspectDepthPointer(ev.clientX,ev.clientY);});
-    vectorCanvas.addEventListener('touchstart',function(ev){if(ev.touches&&ev.touches[0]){inspectDepthPointer(ev.touches[0].clientX,ev.touches[0].clientY);}}, {passive:true});
-    vectorCanvas.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches[0]){inspectDepthPointer(ev.touches[0].clientX,ev.touches[0].clientY);}}, {passive:true});
-    vectorCanvas.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setVectorMode(vectorVisualMode+1);}});
-  }
+  if(vecControls)vecControls.addEventListener('click',function(ev){var btn=ev.target.closest('[data-vec-mode]');if(btn)setVectorMode();});
   function drawGrid(ctx,w,h,r,cx,cy,showLabels){
     ctx.save();ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(148, 163, 184, 0.16)';ctx.lineWidth=1;ctx.setLineDash([]);
     ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
@@ -2229,7 +2199,7 @@
     if(!ctx)return;
     var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.365);
     ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(11, 14, 20, 0.36)';ctx.fillRect(0,0,w,h);ctx.restore();
-    if(vectorVisualMode===0)drawGrid(ctx,w,h,r,cx,cy,!mini);
+    drawGrid(ctx,w,h,r,cx,cy,!mini);
     var hasSignal=!!leftTime,hasRight=stereoAvailable&&rightTime,n=hasSignal?(hasRight?Math.min(leftTime.length,rightTime.length):leftTime.length):0;
     var sumLR=0,sumLL=0,sumRR=0,sumMid=0,sumSide=0,sumLowLR=0,sumLowLL=0,sumLowRR=0,lowL=0,lowR=0;
     var lowAlpha=1-Math.exp(-2*Math.PI*150/sampleRate),rms=0,corr=1,lowCorr=1,midRms=0,sideRms=0,leftRmsNow=0,rightRmsNow=0;
@@ -2263,181 +2233,25 @@
         phaseBar.style.left=(mw/2+travel*clamp((vectorCorrelationSmooth+1)*0.5,0,1))+'px';phaseBar.style.transform='translateX(-50%)';
         phaseBar.style.background=ringColor;phaseBar.style.boxShadow='0 0 8px '+ringGlow;}
     }
-    ctx.save();if(vectorVisualMode===0){ctx.beginPath();ctx.arc(cx,cy,Math.max(1,r-2.5),0,Math.PI*2);ctx.clip();}ctx.globalCompositeOperation='source-over';ctx.lineCap='round';ctx.lineJoin='round';
-    if(vectorVisualMode===1){
-      var bandDefs=[
-        {name:'SUB',lo:20,hi:80,y:0.88,color:'#00d4ff',kind:'sub'},
-        {name:'PUNCH',lo:80,hi:250,y:0.74,color:'#1eff7a',kind:'punch'},
-        {name:'LOW-MID',lo:250,hi:800,y:0.58,color:'#88e638',kind:'lowmid'},
-        {name:'PRESENCE',lo:800,hi:3500,y:0.42,color:'#f2ffff',kind:'presence'},
-        {name:'HIGH',lo:3500,hi:10000,y:0.28,color:'#3898ff',kind:'high'},
-        {name:'AIR/TAIL',lo:10000,hi:20000,y:0.18,color:'#a838ff',kind:'air'}
-      ];
-      var front={x:w*0.075,y:h*0.055,w:w*0.85,h:h*0.91};
-      var back={x:w*0.315,y:h*0.18,w:w*0.37,h:h*0.43};
-      var vanishX=back.x+back.w*0.5,vanishY=back.y+back.h*0.5;
-      var roomBottom=h-3,bandData=[],filterStates=vectorDepthState.filters;
-      if(!filterStates||vectorDepthState.filterRate!==sampleRate){
-        filterStates=bandDefs.map(function(bd){
-          var center=Math.sqrt(bd.lo*bd.hi),q=center/(bd.hi-bd.lo),omega=2*Math.PI*center/sampleRate,alpha=Math.sin(omega)/(2*q),a0=1+alpha;
-          return {b0:alpha/a0,b1:0,b2:-alpha/a0,a1:(-2*Math.cos(omega))/a0,a2:(1-alpha)/a0,
-            l1:0,l2:0,r1:0,r2:0,m1:0,m2:0,s1:0,s2:0};
-        });
-        vectorDepthState.filters=filterStates;vectorDepthState.filterRate=sampleRate;
-      }
-      function filterDepthSample(x,state,prefix,coeff){
-        var y=coeff.b0*x+state[prefix+'1'];
-        state[prefix+'1']=coeff.b1*x-coeff.a1*y+state[prefix+'2'];
-        state[prefix+'2']=coeff.b2*x-coeff.a2*y;
-        return y;
-      }
-      for(var bi=0;bi<bandDefs.length;bi++){
-        var bd=bandDefs[bi],fs=filterStates[bi],sumL=0,sumR=0,sumM=0,sumS=0,peak=0;
-        if(n>0){
-          for(var si=0;si<n;si++){
-            var sl=leftTime[si],sr=hasRight?rightTime[si]:sl,sm=(sl+sr)*0.5,ss=(sl-sr)*0.5;
-            var fl=filterDepthSample(sl,fs,'l',fs),fr=filterDepthSample(sr,fs,'r',fs);
-            var fm=filterDepthSample(sm,fs,'m',fs),fside=filterDepthSample(ss,fs,'s',fs);
-            sumL+=fl*fl;sumR+=fr*fr;sumM+=fm*fm;sumS+=fside*fside;
-            peak=Math.max(peak,Math.abs(fm));
-          }
-        }
-        var meanPower=(sumL+sumR)/(2*Math.max(1,n));
-        var bandDb=10*Math.log10(meanPower+1e-12);
-        var bandLevel=clamp((bandDb+48)/45,0,1);
-        var midRmsBand=Math.sqrt(sumM/Math.max(1,n)),sideRmsBand=Math.sqrt(sumS/Math.max(1,n));
-        var spread=clamp(sideRmsBand/(midRmsBand+sideRmsBand+1e-9),0,1);
-        var panBalance=clamp((sumR-sumL)/(sumR+sumL+1e-12),-1,1);
-        var crest=clamp((peak/(Math.sqrt(sumM/Math.max(1,n))+1e-9)-1.2)/5,0,1);
-        var depth=0.42;
-        if(bd.kind==='sub')depth=clamp(0.05+spread*0.16,0.03,0.24);
-        else if(bd.kind==='punch')depth=clamp(0.10+(1-crest)*0.18+spread*0.12,0.06,0.42);
-        else if(bd.kind==='lowmid')depth=clamp(0.28+spread*0.24,0.20,0.62);
-        else if(bd.kind==='presence')depth=clamp(0.10+(1-crest)*0.62+spread*0.20,0.06,0.92);
-        else if(bd.kind==='high')depth=clamp(0.22+spread*0.56,0.16,0.88);
-        else depth=clamp(0.72+spread*0.20,0.70,0.98);
-        var smooth=vectorDepthState.bands[bi]||(vectorDepthState.bands[bi]={level:0,depth:0.5,balance:0,spread:0,pan:0,tail:0});
-        var prior=smooth.level,attack=bd.kind==='punch'?0.62:0.28,release=bd.kind==='air'?0.045:0.10;
-        smooth.level+=(bandLevel-smooth.level)*(bandLevel>smooth.level?attack:release);
-        smooth.depth+=(depth-smooth.depth)*(depth>smooth.depth?0.14:0.055);
-        smooth.balance+=(panBalance-smooth.balance)*0.20;
-        smooth.pan+=(panBalance-smooth.pan)*0.20;
-        if(bd.kind==='air'){
-          smooth.tail+=(spread-smooth.tail)*(1-Math.exp(-1/(0.45*60)));
-          smooth.spread=smooth.tail;
-        }else smooth.spread+=(spread-smooth.spread)*0.18;
-        smooth.transient=Math.max(0,smooth.level-prior);
-        bandData.push({def:bd,level:smooth.level,depth:smooth.depth,balance:smooth.balance,pan:smooth.pan,spread:smooth.spread,transient:smooth.transient,db:bandDb,mid:midRmsBand,side:sideRmsBand});
-      }
-      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=1;
-      ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.strokeRect(front.x,front.y,front.w,front.h);
-      [[front.x,front.y,back.x,back.y],[front.x+front.w,front.y,back.x+back.w,back.y],[front.x,front.y+front.h,back.x,back.y+back.h],[front.x+front.w,front.y+front.h,back.x+back.w,back.y+back.h]].forEach(function(p){ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[2],p[3]);ctx.stroke();});
-      ctx.strokeStyle='rgba(255,255,255,0.20)';ctx.strokeRect(back.x,back.y,back.w,back.h);
-      ctx.fillStyle='rgba(168,56,255,0.025)';ctx.fillRect(back.x,back.y,back.w,back.h);
-      var floorFrontY=front.y+front.h,floorBackY=back.y+back.h;
-      ctx.save();ctx.strokeStyle='rgba(168,56,255,0.22)';ctx.lineWidth=0.8;
-      for(var gx=0;gx<6;gx++){var fx=front.x+front.w*gx/5;ctx.beginPath();ctx.moveTo(fx,floorFrontY);ctx.lineTo(vanishX,floorBackY);ctx.stroke();}
-      for(var gy=1;gy<=4;gy++){var t=gy/5,yy=floorFrontY+(floorBackY-floorFrontY)*t,leftX=front.x+(back.x-front.x)*t,rightX=front.x+front.w+(back.x+back.w-front.x-front.w)*t;ctx.beginPath();ctx.moveTo(leftX,yy);ctx.lineTo(rightX,yy);ctx.stroke();}
-      ctx.restore();
-      ctx.font=(mini?'5px':'7px')+' ui-monospace,monospace';ctx.fillStyle='rgba(220,225,238,0.72)';ctx.textBaseline='middle';ctx.textAlign='center';
-      ctx.fillText('AIR',cx,front.y+5);ctx.fillText('SUB',cx,roomBottom-5);ctx.fillText('DEEP',cx,back.y+6);
-      ctx.textAlign='left';ctx.fillText('-S',front.x+3,cy);ctx.textAlign='right';ctx.fillText('S',front.x+front.w-3,cy);
-      var hitNodes=[];
-      function drawDepthNode(node,x,y,depthScale,alphaBoost){
-        var d=node.def,z=clamp(depthScale,0,1),scale=Math.max(0.30,1-z*0.70);
-        var rx=((mini?3.2:6.5)+node.level*(mini?5.5:13))*(0.22+node.spread*1.08)*scale;
-        rx=Math.max(mini?2.5:5,rx);
-        var ry=Math.max(mini?2:4,rx*0.34),alpha=clamp((0.18+node.level*0.82)*alphaBoost,0,1);
-        ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha;
-        ctx.shadowColor=d.color;ctx.shadowBlur=(mini?5:14)*scale;
-        var halo=ctx.createRadialGradient(x,y,Math.max(1,ry*0.12),x,y,rx*1.6);
-        halo.addColorStop(0,'rgba(255,255,255,0.34)');halo.addColorStop(0.30,d.color+'99');halo.addColorStop(1,d.color+'00');
-        ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(x,y,rx*1.6,ry*2.2,0,0,Math.PI*2);ctx.fill();
-        var body=ctx.createLinearGradient(x,y-ry,x,y+ry);
-        body.addColorStop(0,'rgba(255,255,255,0.78)');body.addColorStop(0.24,d.color);body.addColorStop(0.76,d.color+'cc');body.addColorStop(1,'rgba(5,8,18,0.14)');
-        ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
-        ctx.restore();
-        var floorY=floorFrontY-(floorFrontY-floorBackY)*z*0.78,shadowY=clamp(floorY, floorBackY+2,floorFrontY-1);
-        ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=clamp(alpha*0.42,0,0.42);
-        var shadow=ctx.createRadialGradient(x,shadowY,1,x,shadowY,rx*1.35);
-        shadow.addColorStop(0,d.color+'66');shadow.addColorStop(1,d.color+'00');
-        ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(x,shadowY,rx*1.35,Math.max(2,ry*0.60),0,0,Math.PI*2);ctx.fill();ctx.restore();
-        hitNodes.push({name:d.name,color:d.color,x:x,y:y,r:Math.max(9,rx*1.25),depth:z,plane:z>0.58?'DEEP':'FRONT',db:node.db});
-      }
-      for(var ni=0;ni<bandData.length;ni++){
-        var node=bandData[ni],d=node.def,z=clamp(node.depth,0,1);
-        if(node.level<=0.08)continue;
-        var y0=front.y+front.h*d.y,centerX=cx+node.balance*front.w*0.30;
-        var x=clamp(centerX+(vanishX-centerX)*z*0.78,front.x+4,front.x+front.w-4);
-        var y=clamp(y0+(vanishY-y0)*z*0.78,back.y+3,roomBottom-4);
-        if(d.kind==='sub')x=cx+(vanishX-cx)*z*0.30;
-        if(d.kind==='air')x=clamp(vanishX+node.pan*front.w*0.10,back.x+4,back.x+back.w-4);
-        drawDepthNode(node,x,y,z,1);
-      }
-      if(!mini&&vectorDepthState.selected>=0&&vectorDepthState.selected<hitNodes.length){
-        var focused=hitNodes[vectorDepthState.selected],cardText=focused.name+' · '+focused.plane+' · '+focused.db.toFixed(1)+' dBFS';
-        ctx.font='8px monospace';var cardW=ctx.measureText(cardText).width+14,cardX=clamp(focused.x-cardW/2,3,w-cardW-3),cardY=clamp(focused.y-focused.r-18,3,h-20);
-        ctx.save();ctx.fillStyle='rgba(5,7,12,0.96)';ctx.fillRect(cardX,cardY,cardW,15);ctx.strokeStyle=focused.color;ctx.lineWidth=0.8;ctx.strokeRect(cardX,cardY,cardW,15);
-        ctx.font='8px monospace';ctx.fillStyle='#f4f6fb';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cardText,cardX+cardW/2,cardY+7.5);ctx.restore();
-      }
-      if(!mini)vectorDepthState.hitNodes=hitNodes;
-      ctx.restore();
-    }else if(hasSignal&&vectorVisualMode===0){
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,Math.max(1,r-2.5),0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='source-over';ctx.lineCap='round';ctx.lineJoin='round';
+    if(hasSignal){
       var sampleCount=Math.min(260,n),lastIndex=Math.max(0,n-1);
-      ctx.shadowBlur=mini?3.5:6;
       for(var i=0;i<sampleCount;i++){
         var sampleIndex=sampleCount===1?0:Math.round(i*lastIndex/(sampleCount-1));
         var sourceL=leftTime[sampleIndex],sourceR=hasRight?rightTime[sampleIndex]:sourceL;
         var L=isMonoActive?0.5*(sourceL+sourceR):(isSidesActive?0.5*(sourceL-sourceR):sourceL),R=isMonoActive?L:(isSidesActive?-L:sourceR);
-        var absL=Math.abs(L),absR=Math.abs(R);
-        var mid=(L+R)*0.7071;
-        var side=(L-R)*0.7071;
-        var nx=side*1.35,ny=mid*1.35;
-        var diamondMagnitude=Math.abs(nx)+Math.abs(ny);
+        var mid=(L+R)*0.7071,side=(L-R)*0.7071;
+        var nx=side*1.35,ny=mid*1.35,diamondMagnitude=Math.abs(nx)+Math.abs(ny);
         if(diamondMagnitude>1){var diamondScale=1/diamondMagnitude;nx*=diamondScale;ny*=diamondScale;}
-        var px=cx+nx*r;
-        var py=cy-ny*r;
-        var midEnergy=Math.abs(mid);
-        var sideEnergy=Math.abs(side);
-        var pointColor=L*R<0?'rgba(255, 42, 85, 0.92)':(sideEnergy>midEnergy*0.55?'rgba(192, 38, 211, 0.88)':'rgba(0, 255, 136, 0.85)');
+        var px=cx+nx*r,py=cy-ny*r;
+        var pointColor=L*R<0?'rgba(255, 42, 85, 0.92)':(Math.abs(side)>Math.abs(mid)*0.55?'rgba(192, 38, 211, 0.88)':'rgba(0, 255, 136, 0.85)');
         var pointSize=1.3+Math.random()*0.9;
         ctx.fillStyle=pointColor;ctx.shadowColor=pointColor;ctx.shadowBlur=mini?2.5:5;
         ctx.beginPath();ctx.arc(px,py,pointSize/2,0,Math.PI*2);ctx.fill();
       }
-    }else if(hasSignal){
-      var balanceNow=(rightRmsNow-leftRmsNow)/(rightRmsNow+leftRmsNow+1e-9);
-      var sideRatio=sideRms/(midRms+sideRms+1e-9);
-      var tiltAngle=clamp(balanceNow,-1,1)*0.65;
-      var pulse=clamp(midRms*3.4,0.08,0.92);
-      var orbitAttack=0.42,orbitRelease=0.16;
-      var orbitMidTau=pulse>vectorOrbitState.mid?orbitAttack:orbitRelease,orbitSideTarget=clamp(sideRatio,0.08,0.92),orbitSideTau=orbitSideTarget>vectorOrbitState.side?orbitAttack:orbitRelease;
-      vectorOrbitState.mid+=(pulse-vectorOrbitState.mid)*orbitMidTau;
-      vectorOrbitState.side+=(orbitSideTarget-vectorOrbitState.side)*orbitSideTau;
-      var orbitTiltTau=Math.abs(tiltAngle)>Math.abs(vectorOrbitState.tilt)?orbitAttack:orbitRelease;
-      vectorOrbitState.tilt+=(tiltAngle-vectorOrbitState.tilt)*orbitTiltTau;
-      vectorOrbitState.rotation+=0.012+(Math.abs(balanceNow)*0.004);
-      var rot=vectorOrbitState.rotation,tilt=vectorOrbitState.tilt;
-      var orbitX=cx+clamp(balanceNow,-1,1)*r*0.10;
-      var orbitY=cy+clamp((sideRms-midRms)/(midRms+sideRms+1e-9),-1,1)*r*0.08;
-      function orbit(rx,ry,angle,color,width,glow){
-        ctx.save();ctx.translate(orbitX,orbitY);ctx.rotate(angle);
-        ctx.beginPath();ctx.ellipse(0,0,clamp(rx,2,r*0.76),clamp(ry,2,r*0.76),0,0,Math.PI*2);
-        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.shadowColor=color;ctx.shadowBlur=glow;ctx.stroke();ctx.restore();
-      }
-      var coreRx=r*(0.22+vectorOrbitState.mid*0.18),coreRy=r*(0.22+vectorOrbitState.mid*0.60);
-      var fieldRx=r*(0.30+vectorOrbitState.side*0.38),fieldRy=r*(0.22+vectorOrbitState.side*0.38);
-      var extremeRx=r*(0.42+vectorOrbitState.side*0.40),extremeRy=r*(0.32+vectorOrbitState.side*0.50);
-      var extremeColor=(sideRatio>0.48||vectorCorrelationSmooth<0)?'rgba(255, 42, 85, 0.78)':'rgba(34, 211, 238, 0.52)';
-      orbit(coreRx,coreRy,-0.10+Math.sin(rot)*0.035,'rgba(0, 255, 136, 0.90)',1.6,mini?4:7);
-      orbit(fieldRx,fieldRy,tilt+rot*0.22,'rgba(192, 38, 211, 0.88)',1.6,mini?4:7);
-      orbit(extremeRx,extremeRy,-tilt*0.55-rot*0.12,extremeColor,1.25,mini?3:5);
-      var nodeAngle=-Math.PI/2+(-0.10+Math.sin(rot)*0.035);
-      var nodeX=orbitX+Math.cos(nodeAngle)*coreRx*Math.cos(-0.10+Math.sin(rot)*0.035)-Math.sin(nodeAngle)*coreRy*Math.sin(-0.10+Math.sin(rot)*0.035);
-      var nodeY=orbitY+Math.sin(nodeAngle)*coreRx*Math.cos(-0.10+Math.sin(rot)*0.035)+Math.cos(nodeAngle)*coreRy*Math.sin(-0.10+Math.sin(rot)*0.035);
-      ctx.beginPath();ctx.arc(nodeX,nodeY,2.2,0,Math.PI*2);ctx.fillStyle='#d1fae5';ctx.shadowColor='#00ff88';ctx.shadowBlur=mini?6:11;ctx.fill();
     }
     ctx.restore();
-    if(vectorVisualMode===0){ctx.save();ctx.globalCompositeOperation='source-over';ctx.shadowColor=ringGlow;ctx.shadowBlur=mini?5:10;
+    {ctx.save();ctx.globalCompositeOperation='source-over';ctx.shadowColor=ringGlow;ctx.shadowBlur=mini?5:10;
     ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=ringColor;ctx.lineWidth=2.2;ctx.stroke();ctx.restore();}
   }
   function drawMiniWave(){
