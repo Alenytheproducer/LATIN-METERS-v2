@@ -221,6 +221,7 @@
     padding: 11px 12px 9px 12px;
     display: flex;
     flex-direction: column;
+    min-height: 0;
   }
 
   .spec-title {
@@ -247,7 +248,9 @@
   .analyzer-controls option { background: #130E1F; color: #F3F4F6; }
 
   .spec-canvas-wrap {
-    height: 215px;
+    flex: 1;
+    height: 100%;
+    min-height: 0;
     position: relative;
     width: 100%;
     overflow: hidden;
@@ -1434,7 +1437,7 @@
               <div class="spec-canvas-wrap">
                 <canvas id="spectrumCanvas"></canvas>
               </div>
-              <div class="spec-footer">PEAK HOLD · TOP 0 dBFS · RANGE 80 dB</div>
+              <div class="spec-footer" style="display:none;">PEAK HOLD · TOP 0 dBFS · RANGE 80 dB</div>
             </div>
 
             <div class="loud-panel">
@@ -1753,7 +1756,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return ctx;
   }
-  var spectrumCtx = sizeCanvas(spectrumCanvas, 330, 215);
+  var spectrumCtx = spectrumCanvas ? spectrumCanvas.getContext('2d') : null;
   var vectorCtx = sizeCanvas(vectorCanvas, 260, 205);
   var miniWaveCtx = sizeCanvas(miniWaveCanvas, 295, 92);
   var miniVectorCtx = sizeCanvas(miniVectorCanvas, 74, 74);
@@ -2114,7 +2117,12 @@
   }
   function drawSpectrum(){
     if(!spectrumCtx)return;
-    var ctx=spectrumCtx,w=330,h=215,left=30,right=7,top=12,bottom=25,gw=w-left-right,gh=h-top-bottom,now=performance.now();
+    var dpr=window.devicePixelRatio||1,canvasWidth=spectrumCanvas.clientWidth,canvasHeight=spectrumCanvas.clientHeight;
+    if(canvasWidth<1||canvasHeight<1)return;
+    var pixelWidth=Math.round(canvasWidth*dpr),pixelHeight=Math.round(canvasHeight*dpr);
+    if(spectrumCanvas.width!==pixelWidth||spectrumCanvas.height!==pixelHeight){spectrumCanvas.width=pixelWidth;spectrumCanvas.height=pixelHeight;}
+    var ctx=spectrumCtx;ctx.setTransform(dpr,0,0,dpr,0,0);
+    var w=canvasWidth,h=canvasHeight,left=30,right=7,top=12,bottom=25,gw=w-left-right,gh=h-top-bottom,now=performance.now();
     var dt=spectrumLastTime?clamp((now-spectrumLastTime)/1000,0.001,0.1):1/60;spectrumLastTime=now;
     // Default: 31 ISO third-octave bands, peak detector, summed stereo (Both).
     if(analyzerBandsSelect)analyzerBandsSelect.value='31';
