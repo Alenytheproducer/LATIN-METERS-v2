@@ -2212,7 +2212,7 @@
       if(vectorCanvas.width!==pixelWidth||vectorCanvas.height!==pixelHeight){vectorCanvas.width=pixelWidth;vectorCanvas.height=pixelHeight;}
       ctx.setTransform(dpr,0,0,dpr,0,0);w=canvasWidth;h=canvasHeight;
     }
-    var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.455),scale=mini?1:r/(205*0.365);
+    var cx=w/2,cy=h/2,r=Math.min(w,h)*(mini?0.40:0.38),scale=mini?1:r/(205*0.365);
     ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(11, 14, 20, 0.36)';ctx.fillRect(0,0,w,h);ctx.restore();
     drawGrid(ctx,w,h,r,cx,cy,!mini,scale);
     var hasSignal=!!leftTime,hasRight=stereoAvailable&&rightTime,n=hasSignal?(hasRight?Math.min(leftTime.length,rightTime.length):leftTime.length):0;
