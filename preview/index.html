@@ -2322,8 +2322,10 @@
         smooth.depth+=(depth-smooth.depth)*(depth>smooth.depth?0.14:0.055);
         smooth.balance+=(panBalance-smooth.balance)*0.20;
         smooth.pan+=(panBalance-smooth.pan)*0.20;
-        smooth.spread+=(spread-smooth.spread)*0.18;
-        if(bd.kind==='air')smooth.tail+=(spread-smooth.tail)*(1-Math.exp(-1/(0.45*60)));
+        if(bd.kind==='air'){
+          smooth.tail+=(spread-smooth.tail)*(1-Math.exp(-1/(0.45*60)));
+          smooth.spread=smooth.tail;
+        }else smooth.spread+=(spread-smooth.spread)*0.18;
         smooth.transient=Math.max(0,smooth.level-prior);
         bandData.push({def:bd,level:smooth.level,depth:smooth.depth,balance:smooth.balance,pan:smooth.pan,spread:smooth.spread,transient:smooth.transient,db:bandDb,mid:midRmsBand,side:sideRmsBand});
       }
@@ -2356,7 +2358,7 @@
         ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
         ctx.restore();
         var floorY=floorFrontY-(floorFrontY-floorBackY)*z*0.78,shadowY=clamp(floorY, floorBackY+2,floorFrontY-1);
-        ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=clamp(alpha*0.34,0,0.34);
+        ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=clamp(alpha*0.42,0,0.42);
         var shadow=ctx.createRadialGradient(x,shadowY,1,x,shadowY,rx*1.35);
         shadow.addColorStop(0,d.color+'66');shadow.addColorStop(1,d.color+'00');
         ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(x,shadowY,rx*1.35,Math.max(2,ry*0.60),0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -2374,7 +2376,7 @@
       }
       if(!mini&&vectorDepthState.selected>=0&&vectorDepthState.selected<hitNodes.length){
         var focused=hitNodes[vectorDepthState.selected],cardText=focused.name+' · '+focused.plane+' · '+focused.db.toFixed(1)+' dBFS';
-        var cardW=ctx.measureText(cardText).width+14,cardX=clamp(focused.x-cardW/2,3,w-cardW-3),cardY=clamp(focused.y-focused.r-18,3,h-20);
+        ctx.font='8px monospace';var cardW=ctx.measureText(cardText).width+14,cardX=clamp(focused.x-cardW/2,3,w-cardW-3),cardY=clamp(focused.y-focused.r-18,3,h-20);
         ctx.save();ctx.fillStyle='rgba(5,7,12,0.96)';ctx.fillRect(cardX,cardY,cardW,15);ctx.strokeStyle=focused.color;ctx.lineWidth=0.8;ctx.strokeRect(cardX,cardY,cardW,15);
         ctx.font='8px monospace';ctx.fillStyle='#f4f6fb';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cardText,cardX+cardW/2,cardY+7.5);ctx.restore();
       }
